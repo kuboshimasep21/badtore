@@ -14635,32 +14635,38 @@ function sharePoseResultImage() {
 (function(){
   "use strict";
   if (window.__bt_beta_notice) return; window.__bt_beta_notice = true;
-  // ベータ版の間だけ出す案内バナーと、バージョン表示横の「（ベータ版）」表記を制御する単一フラグ。
-  // 正式リリース時はここを false にすれば、バナーとベータ表記が一括で消える（AI_CONSULT_COMING_SOON と同じパターン）。
-  // バナーは開くたびに必ず出す仕様のため、「次回から表示しない」のような保存は一切しない。
+  // ベータ版の間だけ出す案内ポップアップと、バージョン表示横の「（ベータ版）」表記を制御する単一フラグ。
+  // 正式リリース時はここを false にすれば、ポップアップとベータ表記が一括で消える（AI_CONSULT_COMING_SOON と同じパターン）。
+  // ポップアップは開くたびに必ず出す仕様のため、「次回から表示しない」のような保存は一切しない（閉じる操作はそのセッション内のみ有効）。
   window.BETA_NOTICE = true;
   if (!window.BETA_NOTICE) return;
 
-  function buildBanner(){
-    if (document.getElementById('betaNoticeBanner')) return;
-    var sticky = document.querySelector('.bt-sticky-top');
-    if (!sticky || !sticky.parentNode) return;
-    var bar = document.createElement('div');
-    bar.id = 'betaNoticeBanner';
-    bar.style.cssText = 'position:relative;background:var(--bg-surface);border:1px solid var(--accent-highlight);border-radius:10px;margin:10px 10px 0;padding:calc(8px + env(safe-area-inset-top, 0px)) 28px 8px 10px;font-size:13px;line-height:1.45;color:var(--text-primary);';
-    bar.innerHTML =
-      '<button type="button" id="betaNoticeClose" aria-label="閉じる" style="position:absolute;top:calc(6px + env(safe-area-inset-top, 0px));right:5px;background:none;border:none;color:var(--text-secondary);font-size:0.9rem;cursor:pointer;padding:3px 5px;">✕</button>' +
-      '<div style="font-weight:900;font-size:14px;margin-bottom:1px;">🧪 ベータ版</div>' +
+  function buildPopup(){
+    if (document.getElementById('betaNoticeOverlay')) return;
+    if (!document.body) return;
+    var overlay = document.createElement('div');
+    overlay.id = 'betaNoticeOverlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    var card = document.createElement('div');
+    card.style.cssText = 'position:relative;background:var(--bg-surface);border:1px solid var(--accent-highlight);border-radius:14px;max-width:420px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;padding:18px 16px 14px;font-size:13px;line-height:1.5;color:var(--text-primary);box-shadow:0 12px 32px rgba(0,0,0,0.35);';
+    card.innerHTML =
+      '<button type="button" id="betaNoticeClose" aria-label="閉じる" style="position:absolute;top:8px;right:8px;background:none;border:none;color:var(--text-secondary);font-size:1rem;cursor:pointer;padding:4px 6px;">✕</button>' +
+      '<div style="font-weight:900;font-size:15px;margin-bottom:4px;">🧪 ベータ版</div>' +
       '<div>現在開発中のため、動かない・使い辛い等、改善点があれば、是非下記フォームよりフィードバックしていただけると幸いです。</div>' +
-      '<div style="margin-top:4px;">また、現在のAI機能は無料枠のものを使用していますので、理論値での回答になる場合が多くなります。参考程度にご利用ください。※AIアップグレードは検討中です。</div>' +
+      '<div style="margin-top:6px;">また、現在のAI機能は無料枠のものを使用していますので、理論値での回答になる場合が多くなります。参考程度にご利用ください。※AIアップグレードは検討中です。</div>' +
       '<div>※未ログインの場合、記録はこの端末内にのみ保存されます。</div>' +
-      '<div style="margin-top:4px;">皆様からのご意見・ご感想をお待ちしています。' +
-      '<button type="button" class="btn btn-cyan-outline" id="betaNoticeFeedbackBtn" style="padding:5px 10px;font-size:12px;margin-left:6px;">💬 フィードバックを送る</button></div>';
-    sticky.parentNode.insertBefore(bar, sticky);
-    document.getElementById('betaNoticeClose').addEventListener('click', function(){
-      bar.style.display = 'none';
-    });
+      '<div style="margin-top:6px;">皆様からのご意見・ご感想をお待ちしています。</div>' +
+      '<div style="display:flex;gap:8px;margin-top:12px;">' +
+      '<button type="button" class="btn btn-cyan-outline" id="betaNoticeFeedbackBtn" style="flex:1;padding:8px 10px;font-size:12px;">💬 フィードバックを送る</button>' +
+      '<button type="button" class="btn" id="betaNoticeOkBtn" style="flex:1;padding:8px 10px;font-size:12px;">閉じる</button></div>';
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+    function close(){ if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }
+    document.getElementById('betaNoticeClose').addEventListener('click', close);
+    document.getElementById('betaNoticeOkBtn').addEventListener('click', close);
+    overlay.addEventListener('click', function(e){ if (e.target === overlay) close(); });
     document.getElementById('betaNoticeFeedbackBtn').addEventListener('click', function(){
+      close();
       var g = document.getElementById('tfGuideBtn');
       if (g) { g.click(); return; }
       if (typeof switchTab === 'function') switchTab('tab-profile');
@@ -14671,8 +14677,8 @@ function sharePoseResultImage() {
     });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildBanner);
-  else buildBanner();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildPopup);
+  else buildPopup();
   console.log('[badtore beta-notice] loaded');
 })();
 </script>
@@ -14721,6 +14727,10 @@ function sharePoseResultImage() {
      レシーブを小さなスイングで速く平たく打つ4ドリルを追加（合計14メニュー
      ＋1プログラム／59ドリル）。参考動画は videos 配列で日本人チャンネルを
      中心に、実際に開いてタイトル・内容を確認できた動画だけを採用している
+   - 自宅トレーニング追加（2026-11-29）：怪我予防・下半身強化メニュー
+     （自宅）として7ドリルを追加（合計15メニュー＋1プログラム／66ドリル）。
+     アプリ独自メニュー（originType: 'original'）で、回数の目安はアプリ
+     独自のもの。参考動画は YouTube のみ
    ========================================================================= */
 (function(){
   'use strict';
@@ -14839,6 +14849,14 @@ function sharePoseResultImage() {
       type: 'pack',
       description: '拾い続ける守備の土台——深いランジ、低い重心、全身の筋力——を鍛えるメニューです。本人の発信（週3回の全身筋トレ等）と、映像分析で知られる守備の型をもとに構成しました。',
       drillIds: ['drill_wall_lunge','drill_wall_defense_fw','drill_wall_fullbody','drill_wall_hill_dash']
+    },
+    {
+      menuId: 'menu_home_strength',
+      title: '怪我予防・下半身強化メニュー（自宅）',
+      referenceLabel: 'アプリ独自メニュー',
+      type: 'pack',
+      description: '自宅でできる怪我予防と下半身強化のメニューです。片脚の安定、着地のコントロール、ハムストリングスの強化を軸に構成しました。週2〜3回・20分程度が目安で、道具は椅子と、任意で軽いダンベルだけです。回数の目安はアプリ独自のものです。',
+      drillIds: ['drill_home_balance_reach','drill_home_single_leg_rdl','drill_home_bulgarian','drill_home_nordic','drill_home_lateral_stick','drill_home_calf_toe','drill_home_side_plank']
     },
     {
       menuId: 'menu_doubles',
@@ -16715,6 +16733,199 @@ function sharePoseResultImage() {
       ],
       link: { type: 'footwork', target: '' },
       poseChecks: ['contact_front','form_consistency']
+    },
+    {
+      id: 'drill_home_balance_reach',
+      name: '片足バランス＆リーチ',
+      menuId: 'menu_home_strength',
+      category: '筋力・フィジカル',
+      level: ['初級'],
+      target: '片脚支持の安定性を高め、足首・股関節のブレを減らして怪我を予防する',
+      steps: [
+        '片足で立ち、浮いた足と反対の手を前・横の目印に向けて伸ばす',
+        '体が大きく傾かない範囲でリーチし、元の姿勢に戻る',
+        '軸足の膝は軽く曲げ、つま先・膝・股関節の向きを揃える',
+        'ふらついたら足をついてやり直してよい'
+      ],
+      dose: {
+        standard: '各脚30秒×2セット',
+        junior: '各脚20秒×2セットから。壁の近くで行う',
+        note: '足裏全体で床を感じることが目的。速さより安定を優先する'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      video: null,
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_home_single_leg_rdl',
+      name: 'シングルレッグRDL',
+      menuId: 'menu_home_strength',
+      category: '筋力・フィジカル',
+      level: ['初級','中級'],
+      target: 'ハムストリングスと臀部を片脚で鍛え、片脚支持の安定と怪我予防につなげる',
+      steps: [
+        '片足で立ち、軸足の膝を軽く曲げる',
+        '背中をまっすぐに保ち、お尻を後ろへ引くように股関節から前傾する。浮いた脚は後ろへまっすぐ伸ばし、上体と一直線に保つ',
+        '太もも裏の伸びを感じるところまで倒したら、軸足で床を押して戻る',
+        '骨盤が横に開かないよう、両方の腰骨が床を向いたままを保つ'
+      ],
+      dose: {
+        standard: '各脚8回×3セット',
+        junior: '各脚6回×2セットから。自重のみで行う',
+        note: '「膝を曲げる」ではなく「お尻を後ろに引く」動き。慣れたら2kg程度のダンベルを片手に持つ'
+      },
+      durationMin: 8,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      videos: [
+        { label: 'シングルレッグ・ルーマニアンデッドリフトのやり方（STEADY）', url: 'https://www.youtube.com/embed/GoKjrvJi-Iw' }
+      ],
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_home_bulgarian',
+      name: 'ブルガリアンスクワット',
+      menuId: 'menu_home_strength',
+      category: '筋力・フィジカル',
+      level: ['初級','中級'],
+      target: '前脚一本で体重を支える片脚筋力を高め、下半身強化と方向転換の安定につなげる',
+      steps: [
+        '椅子やソファの前に立ち、後ろ足の甲を乗せる。前足の位置は、椅子に浅く腰掛けて脚を伸ばし、かかとがつく位置が目安',
+        '前足に体重の8割を乗せ、真下に腰を落とす。前足の太ももが床と平行くらいまで下ろす',
+        '前足のかかとで床を押して立ち上がる',
+        '膝はつま先と同じ向きに保ち、内側に入れない'
+      ],
+      dose: {
+        standard: '各脚8〜10回×3セット',
+        junior: '自重で各脚6回×2セットから。乗せる台は低めを使う',
+        note: '後ろ足は「置くだけ」で蹴らない。上体はやや前傾（スネと平行くらい）が安定する'
+      },
+      durationMin: 8,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      videos: [
+        { label: 'ブルガリアンスクワットの正しいやり方', url: 'https://www.youtube.com/watch?v=AqKiDWd5WDw' }
+      ],
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_home_nordic',
+      name: 'ノルディックハムストリング（浅め）',
+      menuId: 'menu_home_strength',
+      category: '筋力・フィジカル',
+      level: ['中級'],
+      target: 'ハムストリングスを伸ばされながら力を出す動きで鍛え、肉離れなどの怪我を予防する',
+      steps: [
+        '膝の下にクッションを敷いて膝立ちになる。足首はソファの下に挟むか、家族に押さえてもらう',
+        '膝から頭までを一直線に保ち、お尻に力を入れる',
+        '板のように一直線のまま、太もも裏でブレーキをかけながらゆっくり前に倒れる',
+        '支えきれなくなったら手で床を受け、腕で押して膝立ちに戻る'
+      ],
+      dose: {
+        standard: '3〜5回×2セット、週1〜2回',
+        junior: '浅い角度までで2〜3回×2セットから',
+        note: '負荷が非常に高い種目。最初は浅い角度で十分で、倒れる角度を少しずつ深くしていく'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      videos: [
+        { label: 'ノルディックハムストリングのやり方（北野カラダづくりラボ）', url: 'https://www.youtube.com/embed/rtduNzx0ipI' }
+      ],
+      link: { type: 'footwork', target: '' },
+      poseChecks: [],
+      safetyNote: '高負荷種目。股関節で折れて「くの字」にならないよう注意し、太もも裏に痛みがあれば中止すること'
+    },
+    {
+      id: 'drill_home_lateral_stick',
+      name: '横ジャンプ＆スティック',
+      menuId: 'menu_home_strength',
+      category: '筋力・フィジカル',
+      level: ['初級','中級'],
+      target: '横方向への着地をコントロールし、膝が内側に入らない着地の型を身につけて怪我を予防する',
+      steps: [
+        '片足で立ち、真横に跳んで反対の足で着地する',
+        '着地したらその場でピタッと2秒止まる',
+        '着地は静かに（音を立てない）。着地した脚の膝はつま先と同じ向きに保つ',
+        '止まれなかったら、跳ぶ距離を短くしてやり直す'
+      ],
+      dose: {
+        standard: '左右各5回×2セット',
+        junior: '跳ぶ距離は短めにし、止まれる距離だけに絞る',
+        note: '「跳ぶ」練習ではなく「止まる」練習。距離より止まれることを優先する'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      video: null,
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_home_calf_toe',
+      name: 'カーフレイズ（片足）＋つま先上げ',
+      menuId: 'menu_home_strength',
+      category: '筋力・フィジカル',
+      level: ['初級'],
+      target: 'ふくらはぎと前脛骨筋を鍛え、着地・切り返しの土台とシンスプリント予防につなげる',
+      steps: [
+        'カーフレイズ：片足で立ち、かかとをゆっくり上げ下げする。一番上と一番下で1秒止める（壁に手をついてバランス補助をしてよい）',
+        'つま先上げ：かかとを床につけたまま、つま先をゆっくり持ち上げて下ろす'
+      ],
+      dose: {
+        standard: '各15回×2セット',
+        junior: '各10回×2セットから',
+        note: 'つま先上げはスネの前側（前脛骨筋）を鍛える。2つをセットで行う'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      video: null,
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_home_side_plank',
+      name: 'サイドプランク',
+      menuId: 'menu_home_strength',
+      category: '筋力・フィジカル',
+      level: ['初級'],
+      target: 'お尻の外側（中殿筋）と体幹の側面を鍛え、片脚動作での膝の安定につなげる',
+      steps: [
+        '横向きに寝て、肘を肩の真下につく',
+        '体を一直線に持ち上げ、上の脚を下の脚に重ねる',
+        '腰が落ちたり反ったりしない範囲で姿勢を保つ'
+      ],
+      dose: {
+        standard: '各30秒×2セット',
+        junior: '各20秒×2セットから。膝をつく軽い形でもよい',
+        note: '腰が落ちたら時間を短くしてよい。一直線を保つことが目的'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      video: null,
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
     }
   ];
 
@@ -17157,7 +17368,7 @@ function sharePoseResultImage() {
 
   /* メニュー一覧の内部グループ（phys=フィジカル系／court=コート系）。一覧の見出し分け専用で、メニューカードには付けない */
   var BT_DRILL_MENU_GROUP = {
-    menu_footwork_thorough: 'phys', menu_power: 'phys', menu_endurance: 'phys', menu_wall: 'phys',
+    menu_footwork_thorough: 'phys', menu_power: 'phys', menu_endurance: 'phys', menu_wall: 'phys', menu_home_strength: 'phys',
     menu_technique: 'court', menu_doubles: 'court', menu_multifeed: 'court', menu_net: 'court',
     menu_jump_smash_style: 'court', program_jump_smash: 'court', menu_serve: 'court',
     menu_allcourt: 'court', menu_feint: 'court', menu_rally_counter: 'court', menu_compact: 'court'
