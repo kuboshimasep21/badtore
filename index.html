@@ -7176,7 +7176,17 @@
 
           if (shotType === 'ready_stance') {
 
-            frameComposite = aiMetrics.wristKeepPt * 0.35 + aiMetrics.wristStandPt * 0.15 + aiMetrics.kneePt * 0.3 + (typeof aiMetrics.stabilityPt === 'number' ? aiMetrics.stabilityPt : 90) * 0.2;
+            // 安定度が未測定（null）の間は代用値（旧実装の90）を使わず、その成分を除いて残りの配分で再配分する（監査 B-7 の方針に統一。2026-11-30 Phase 1）
+
+            if (typeof aiMetrics.stabilityPt === 'number') {
+
+              frameComposite = aiMetrics.wristKeepPt * 0.35 + aiMetrics.wristStandPt * 0.15 + aiMetrics.kneePt * 0.3 + aiMetrics.stabilityPt * 0.2;
+
+            } else {
+
+              frameComposite = (aiMetrics.wristKeepPt * 0.35 + aiMetrics.wristStandPt * 0.15 + aiMetrics.kneePt * 0.3) / 0.8;
+
+            }
 
           } else if (shotType === 'serve_short') {
 
@@ -9025,15 +9035,31 @@
 
       // 立っているだけの録画に点数を付けないよう、測定不成立として扱う（ランク・弱点判定・ベスト保存はしない）
 
-      if ((shot === 'serve_short' || shot === 'serve_long') && lastServeAnalysis && !lastServeAnalysis.detected && lastServeAnalysis.reason === 'no-swing') {
+      // 2026-11-30 Phase 1: 対象を no-swing のみから「未検出すべて（no-window / few-samples / no-landmarks を含む）」に拡大。
 
-        lastPoseDiagnosisResult = { ok: false, score: null, shot: shot, reason: 'no-swing' };
+      // 打球ウィンドウが立たない録画は「サーブ動作があったか自体が未確認」であり、構え＋コントロールの再配分で採点しない。
+
+      if ((shot === 'serve_short' || shot === 'serve_long') && lastServeAnalysis && !lastServeAnalysis.detected) {
+
+        const serveMissReason = lastServeAnalysis.reason;
+
+        const serveMissGuide = serveMissReason === 'few-samples'
+
+          ? '録画が短く、サーブの動きを確認できませんでした。今回は採点していません。サーブを打つ場面を含めて、もう少し長く撮り直してください。'
+
+          : serveMissReason === 'no-landmarks'
+
+            ? '全身の関節が十分に映っておらず、サーブの動きを確認できませんでした。今回は採点していません。頭から足首まで映る画角で撮り直してください。'
+
+            : 'スイングらしい動き（手首の速い動き）が確認できなかったため、今回は採点していません。サーブを打つ場面が入るように撮り直してください。';
+
+        lastPoseDiagnosisResult = { ok: false, score: null, shot: shot, reason: serveMissReason };
 
         document.getElementById('aiSummaryContent').innerHTML = `
 
           <div style="color:#f43f5e; font-weight:800;">⚠️ サーブの動きが検出できませんでした</div>
 
-          <div>スイングらしい動き（手首の速い動き）が確認できなかったため、今回は採点していません。サーブを打つ場面が入るように撮り直してください。</div>
+          <div>${serveMissGuide}</div>
 
         `;
 
@@ -9287,6 +9313,8 @@
 
           // 打点が検出できない場合：打点要素を0点で押し切らず、残りの要素に換算して評価する
 
+          // ※ 2026-11-30 Phase 1 以降、未検出のサーブは上の妥当性ゲートで測定不成立として終了するため、通常はここに到達しない（防御的に残置）
+
           if (isLongServe) {
 
             if (basePt !== null) {
@@ -9481,7 +9509,7 @@
 
         </div>
 
-        ${lastImpactWindowInfo ? `<div style="margin-bottom:5px; font-size:0.85rem;">🎯 打球の瞬間前後で判定しています：スイング速度が最大になった場面を中心に、前${BT_IMPACT_WINDOW_PRE_SEC}秒・後${BT_IMPACT_WINDOW_POST_SEC}秒のフレームだけで集計しました（シャトル拾いなど、打球と無関係な動きは集計から除かれます）。</div>` : ``}
+        ${lastImpactWindowInfo ? `<div style="margin-bottom:5px; font-size:0.85rem;">🎯 打球の瞬間前後で判定しています：スイング速度が最大になった場面を中心に、前${BT_IMPACT_WINDOW_PRE_SEC}秒・後${BT_IMPACT_WINDOW_POST_SEC}秒のフレームだけで集計しました（シャトル拾いなど、打球と無関係な動きは集計から除かれます）。</div>` : (shot !== 'ready_stance' ? `<div style="margin-bottom:5px; font-size:0.85rem;">🎯 打球の瞬間を特定できなかったため、録画全体の動きで集計しました（シャトル拾いなど、打球と無関係な動きも含まれる場合があります）。</div>` : ``)}
 
         ${activeInputType === 'video' ? `<div style="margin-bottom:5px; font-size:0.85rem;">⚠️ この診断は通常速度で撮影した動画を前提にしています。スローモーション撮影の動画では、踏み切り・着地・速度など時間を使う判定がずれます。</div>` : ``}
 
