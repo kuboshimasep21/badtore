@@ -14762,11 +14762,20 @@ function sharePoseResultImage() {
       try { if (localStorage.getItem('badtore_beta_notice_off') === '1') return true; } catch (e) {}
       return false;
     }
+    var gb = document.getElementById('betaNoticeGuideBtn');
     if (isStandalone()) {
       section.style.display = 'none';
-      var gb = document.getElementById('betaNoticeGuideBtn');
       if (gb) gb.style.display = 'none';
       return true;
+    }
+    // アプリ化の案内は一度開いたら、次回以降は案内ボタン自体を出さない（ベータ案内は従来どおり表示する）。
+    // 開いた記録は端末ローカルの badtore_install_guide_seen に保存し、クラウド同期対象には含めない。
+    if (gb) {
+      try { if (localStorage.getItem('badtore_install_guide_seen') === '1') gb.style.display = 'none'; } catch (e) {}
+      if (!gb.__btSeenHook) {
+        gb.__btSeenHook = true;
+        gb.addEventListener('click', function(){ try { localStorage.setItem('badtore_install_guide_seen', '1'); } catch (e) {} });
+      }
     }
     applyUa(document.getElementById('btInstallIos'), document.getElementById('btInstallAndroid'));
     return true;
