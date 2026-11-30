@@ -14654,12 +14654,13 @@ function sharePoseResultImage() {
   if (window.__bt_beta_notice) return; window.__bt_beta_notice = true;
   // ベータ版の間だけ出す案内ポップアップと、バージョン表示横の「（ベータ版）」表記を制御する単一フラグ。
   // 正式リリース時はここを false にすれば、ポップアップとベータ表記が一括で消える（AI_CONSULT_COMING_SOON と同じパターン）。
-  // ポップアップは開くたびに必ず出す仕様のため、「次回から表示しない」のような保存は一切しない（閉じる操作はそのセッション内のみ有効）。
+  // 「今後は表示しない」チェックを入れて閉じた場合のみ、localStorage（badtore_beta_notice_off）に保存し、次回以降は表示しない。
   window.BETA_NOTICE = true;
   if (!window.BETA_NOTICE) return;
 
   function buildPopup(){
     if (document.getElementById('betaNoticeOverlay')) return;
+    try { if (localStorage.getItem('badtore_beta_notice_off') === '1') return; } catch (e) {}
     if (!document.body) return;
     var overlay = document.createElement('div');
     overlay.id = 'betaNoticeOverlay';
@@ -14668,6 +14669,7 @@ function sharePoseResultImage() {
     card.style.cssText = 'position:relative;background:var(--bg-surface);border:1px solid var(--accent-highlight);border-radius:14px;max-width:420px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;padding:18px 16px 14px;font-size:13px;line-height:1.5;color:var(--text-primary);box-shadow:0 12px 32px rgba(0,0,0,0.35);';
     card.innerHTML =
       '<button type="button" id="betaNoticeClose" aria-label="閉じる" style="position:absolute;top:8px;right:8px;background:none;border:none;color:var(--text-secondary);font-size:1rem;cursor:pointer;padding:4px 6px;">✕</button>' +
+      '<div id="btNoticePage1">' +
       '<div style="font-weight:900;font-size:15px;margin-bottom:4px;">🧪 ベータ版</div>' +
       '<div>現在開発中のため、動かない・使い辛い等、改善点があれば、是非下記フォームよりフィードバックしていただけると幸いです。</div>' +
       '<div style="margin-top:6px;">また、現在のAI機能は無料枠のものを使用していますので、理論値での回答になる場合が多くなります。参考程度にご利用ください。※AIアップグレードは検討中です。</div>' +
@@ -14676,8 +14678,10 @@ function sharePoseResultImage() {
       '<div style="display:flex;gap:8px;margin-top:12px;">' +
       '<button type="button" class="btn btn-cyan-outline" id="betaNoticeFeedbackBtn" style="flex:1;padding:8px 10px;font-size:12px;">💬 フィードバックを送る</button>' +
       '<button type="button" class="btn" id="betaNoticeOkBtn" style="flex:1;padding:8px 10px;font-size:12px;">閉じる</button></div>' +
+      '<button type="button" class="btn btn-cyan-outline" id="betaNoticeGuideBtn" style="width:100%;padding:8px 10px;font-size:12px;margin-top:8px;">📱 アプリ化の案内を見る</button>' +
+      '</div>' +
+      '<div id="btNoticePage2" style="display:none;">' +
       '<div id="btInstallSection">' +
-      '<hr style="border:none;border-top:1px solid var(--border-subtle);margin:14px 0 10px;">' +
       '<div style="font-weight:900;font-size:14px;margin-bottom:6px;">📱 ホーム画面に追加すると、アプリみたいに開けます</div>' +
       '<div id="btInstallIos">' +
       '<div style="font-weight:700;margin-top:8px;">iPhone（Safari）の場合</div>' +
@@ -14697,12 +14701,25 @@ function sharePoseResultImage() {
       '<img src="data:image/jpeg;base64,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" alt="バドトレPROのアイコン" style="width:76px;height:76px;border-radius:18px;display:block;margin:0 auto;">' +
       '<div style="margin-top:6px;">ホーム画面にこんなアイコンができます</div>' +
       '</div>' +
+      '</div>' +
+      '<button type="button" class="btn" id="btInstallBackBtn" style="width:100%;padding:8px 10px;font-size:12px;margin-top:12px;">← 戻る</button>' +
+      '</div>' +
+      '<div style="margin-top:12px;text-align:right;">' +
+      '<label style="font-size:12px;color:var(--text-secondary);cursor:pointer;"><input type="checkbox" id="betaNoticeOffChk" style="vertical-align:middle;margin-right:4px;">今後は表示しない</label>' +
       '</div>';
     overlay.appendChild(card);
     document.body.appendChild(overlay);
-    function close(){ if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }
+    function close(){
+      var chk = document.getElementById('betaNoticeOffChk');
+      if (chk && chk.checked) { try { localStorage.setItem('badtore_beta_notice_off', '1'); } catch (e) {} }
+      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    }
     document.getElementById('betaNoticeClose').addEventListener('click', close);
     document.getElementById('betaNoticeOkBtn').addEventListener('click', close);
+    var btPage1 = document.getElementById('btNoticePage1');
+    var btPage2 = document.getElementById('btNoticePage2');
+    document.getElementById('betaNoticeGuideBtn').addEventListener('click', function(){ btPage1.style.display = 'none'; btPage2.style.display = ''; card.scrollTop = 0; });
+    document.getElementById('btInstallBackBtn').addEventListener('click', function(){ btPage2.style.display = 'none'; btPage1.style.display = ''; card.scrollTop = 0; });
     overlay.addEventListener('click', function(e){ if (e.target === overlay) close(); });
     document.getElementById('betaNoticeFeedbackBtn').addEventListener('click', function(){
       close();
@@ -14726,20 +14743,103 @@ function sharePoseResultImage() {
 (function(){
   "use strict";
   if (window.__bt_install_guide) return; window.__bt_install_guide = true;
-  // ベータポップアップ内の「ホーム画面に追加」セクションの表示制御だけを行う独立スクリプト。
+  // ベータポップアップ内「ホーム画面に追加」セクション（2ページ目）と、ガイドタブの同内容カードの表示制御を行う独立スクリプト。
   // ポップアップ本体の表示制御（BETA_NOTICE等）には干渉しない。
-  function apply(){
-    var section = document.getElementById('btInstallSection');
-    if (!section) return false;
-    var standalone = (window.navigator.standalone === true) ||
+  // ガイド側の画像はポップアップ側 img の data URI をコピーして使い、base64 をファイル内に複製しない。
+  function isStandalone(){
+    return (window.navigator.standalone === true) ||
       (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-    if (standalone) { section.style.display = 'none'; return true; }
+  }
+  function applyUa(iosEl, andEl){
     var ua = window.navigator.userAgent || '';
-    var ios = document.getElementById('btInstallIos');
-    var and = document.getElementById('btInstallAndroid');
-    if (/iPhone|iPad|iPod/.test(ua)) { if (and) and.style.display = 'none'; }
-    else if (/Android/.test(ua)) { if (ios) ios.style.display = 'none'; }
+    if (/iPhone|iPad|iPod/.test(ua)) { if (andEl) andEl.style.display = 'none'; }
+    else if (/Android/.test(ua)) { if (iosEl) iosEl.style.display = 'none'; }
+  }
+  function applyPopup(){
+    var section = document.getElementById('btInstallSection');
+    if (!section) {
+      // 「今後は表示しない」が有効な場合はポップアップ自体が出ないので完了扱い
+      try { if (localStorage.getItem('badtore_beta_notice_off') === '1') return true; } catch (e) {}
+      return false;
+    }
+    if (isStandalone()) {
+      section.style.display = 'none';
+      var gb = document.getElementById('betaNoticeGuideBtn');
+      if (gb) gb.style.display = 'none';
+      return true;
+    }
+    applyUa(document.getElementById('btInstallIos'), document.getElementById('btInstallAndroid'));
     return true;
+  }
+  // ポップアップ側 img の data URI を [手順1, 手順2, アイコン] の順で返す。
+  // ポップアップが表示されていない場合は beta-notice スクリプト内の data URI から取得する（base64の複製は作らない）。
+  function popupImageSrcs(){
+    var srcs = [null, null, null];
+    var sec = document.getElementById('btInstallSection');
+    if (sec) {
+      var imgs = sec.querySelectorAll('img');
+      for (var i = 0; i < imgs.length && i < 3; i++) srcs[i] = imgs[i].getAttribute('src');
+    }
+    if (!srcs[0] || !srcs[1] || !srcs[2]) {
+      var s = document.getElementById('badtore-beta-notice');
+      if (s) {
+        var m = s.textContent.match(/data:image\/jpeg;base64,[A-Za-z0-9+/=]+/g);
+        if (m && m.length >= 3) { srcs[0] = srcs[0] || m[0]; srcs[1] = srcs[1] || m[1]; srcs[2] = srcs[2] || m[2]; }
+      }
+    }
+    return srcs;
+  }
+  function buildGuideCard(){
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.id = 'btGuideInstallCard';
+    card.innerHTML =
+      '<div class="card-header"><div class="card-title"><span>📱 ホーム画面に追加すると、アプリみたいに開けます</span></div></div>' +
+      '<div id="btGuideIos">' +
+      '<div style="font-weight:700;margin-top:8px;">iPhone（Safari）の場合</div>' +
+      '<div style="margin-top:6px;">1. メニューから「共有」をタッチ</div>' +
+      '<img alt="共有をタッチする場所" style="width:100%;border-radius:10px;display:block;margin:6px 0 10px;">' +
+      '<div>2. 「ホーム画面に追加」をタッチ</div>' +
+      '<img alt="ホーム画面に追加をタッチする場所" style="width:100%;border-radius:10px;display:block;margin:6px 0 10px;">' +
+      '<div>3. 右上の「追加」をタッチ。これでホーム画面にアイコンができます</div>' +
+      '</div>' +
+      '<div id="btGuideAndroid">' +
+      '<div style="font-weight:700;margin-top:8px;">Android（Chrome）の場合</div>' +
+      '<div style="margin-top:6px;">1. 右上の「⋮」をタッチ</div>' +
+      '<div style="margin-top:6px;">2. 「ホーム画面に追加」（または「アプリをインストール」）をタッチ</div>' +
+      '<div style="margin-top:6px;">3. 「追加」をタッチ。これでホーム画面にアイコンができます</div>' +
+      '</div>' +
+      '<div style="text-align:center;margin-top:14px;">' +
+      '<img alt="バドトレPROのアイコン" style="width:76px;height:76px;border-radius:18px;display:block;margin:0 auto;">' +
+      '<div style="margin-top:6px;">ホーム画面にこんなアイコンができます</div>' +
+      '</div>';
+    return card;
+  }
+  function applyGuide(){
+    var sec = document.getElementById('tab-guide');
+    if (!sec || !sec.querySelector) return false;
+    var card = document.getElementById('btGuideInstallCard');
+    if (!card) {
+      // ガイド本文（upgradeGuideTabContent）が入るまで待つ
+      if (!sec.querySelector('.card')) return false;
+      card = buildGuideCard();
+      sec.appendChild(card);
+    }
+    var srcs = popupImageSrcs();
+    var imgs = card.querySelectorAll('img');
+    var ok = true;
+    for (var i = 0; i < imgs.length; i++) {
+      if (srcs[i]) { if (imgs[i].getAttribute('src') !== srcs[i]) imgs[i].src = srcs[i]; }
+      else ok = false;
+    }
+    // ガイド側は standalone でも隠さない（見返せるように）。UAによる出し分けのみ適用。
+    applyUa(document.getElementById('btGuideIos'), document.getElementById('btGuideAndroid'));
+    return ok;
+  }
+  function apply(){
+    var a = applyPopup();
+    var b = applyGuide();
+    return a && b;
   }
   function tryApply(n){
     if (apply()) return;
