@@ -2394,7 +2394,7 @@
 
             <div class="form-group" style="margin-bottom:10px;">
 
-              <label>① コースプリセット（実戦ランダム ＆ ジュニア基礎反復）</label>
+              <label>① コースのおすすめ設定（実戦ランダム ＆ ジュニア基礎反復）</label>
 
               <select id="fwCoursePreset" onchange="applyFwCoursePreset()">
 
@@ -3355,7 +3355,7 @@
 
               <div class="metric-box">
 
-                <div class="metric-title" id="mTitle2">肩挙上角（打点/構え高）</div>
+                <div class="metric-title" id="mTitle2">肩の上がり具合（打点/構えの高さ）</div>
 
                 <div class="metric-val" style="color:#60a5fa;" id="valShoulderDeg">-- °</div>
 
@@ -3371,7 +3371,7 @@
 
                 <div class="metric-val" style="color:var(--accent-highlight);" id="valKneeDeg">-- °</div>
 
-                <div class="metric-peak" id="maxKneeDeg">最深膝角: --°</div>
+                <div class="metric-peak" id="maxKneeDeg">膝の曲がり具合: --°</div>
 
                 <div class="metric-score-tag" id="ptKnee">下半身: -- 点</div>
 
@@ -3379,7 +3379,7 @@
 
               <div class="metric-box">
 
-                <div class="metric-title" id="mTitle4">速度指数 / スタンス比</div>
+                <div class="metric-title" id="mTitle4">スイングの速さ / スタンス比</div>
 
                 <div class="metric-val" style="color:#f43f5e;" id="valSpeedPt">-- 点</div>
 
@@ -3469,7 +3469,7 @@
 
                 <div class="bar-label">
 
-                  <span id="bdLabel3">③ 最大スイング速度指数（30%）</span>
+                  <span id="bdLabel3">③ スイングの速さ（30%）</span>
 
                   <span id="bdSpeedText">-- / 100</span>
 
@@ -3660,7 +3660,7 @@
 
             <button class="btn" onclick="swapInitialPairPos()">🔄 左右入替</button>
 
-            <button class="btn" onclick="toggleServeRight()">🏸 サーブ権切替</button>
+            <button class="btn" onclick="toggleServeRight()">🏸 サーブ交代</button>
 
             <button class="btn btn-rose" onclick="resetMatchScore()">0-0 リセット</button>
 
@@ -3792,7 +3792,7 @@
 
             <div class="btn-group">
 
-              <button class="btn btn-cyan-outline" onclick="exportAllAppData()">📤 引き継ぎコードを書き出してコピー</button>
+              <button class="btn btn-cyan-outline" onclick="exportAllAppData()">📤 引き継ぎコードを作る</button>
 
               <button class="btn btn-emerald" onclick="importAllAppData()">📥 貼り付けたコードを読み込む</button>
 
@@ -6078,7 +6078,7 @@
 
         <div style="font-weight:800; color:#34d399; margin-bottom:5px;">
 
-          🏆 平均反応: ${avgMs} ms（最速 ${rxState.bestMs} ms）｜ 構え安定度: ${avgStance} 点 ｜ 総合: ${combinedPt} 点
+          🏆 平均反応: ${avgMs} ms（最速 ${rxState.bestMs} ms）｜ 体のブレの少なさ: ${avgStance} 点 ｜ 総合: ${combinedPt} 点
 
         </div>
 
@@ -6122,7 +6122,7 @@
 
         focus: "stance", idealShoulder: 55, idealElbow: 105, idealKnee: 140, idealStance: 1.45,
 
-        desc: "🛡️ <b>基本の構え100点基準:</b> ①ラケット(手首)の高さキープ＆手首を立てる（45%）、②膝のゆとり角（30%）、③小刻みな上下バウンドのない静止安定度（25%）を採点します（スタンス幅は採点には含まず、文章アドバイスの参考値です）。"
+        desc: "🛡️ <b>基本の構え100点基準:</b> ①ラケット(手首)の高さキープ＆手首を立てる（45%）、②膝のゆとり角（30%）、③小刻みな上下バウンドのない体のブレの少なさ（25%）を採点します（スタンス幅は採点には含まず、文章アドバイスの参考値です）。"
 
       },
 
@@ -6132,7 +6132,7 @@
 
         focus: "overhead", idealShoulder: 145, idealElbow: 162, idealKnee: 132,
 
-        desc: "🎯 <b>スマッシュ100点基準:</b> ①上半身（最大肩挙上角・最大肘伸展を理想値と比べる：40%）、②下半身（最深膝角のタメ：30%）、③最大スイング速度指数（30%）で採点します。"
+        desc: "🎯 <b>スマッシュ100点基準:</b> ①上半身（肩の上がり具合・肘の伸びを理想値と比べる：40%）、②下半身（膝の曲がり具合のタメ：30%）、③スイングの速さ（30%）で採点します。"
 
       },
 
@@ -6142,7 +6142,7 @@
 
         focus: "overhead", idealShoulder: 148, idealElbow: 165, idealKnee: 130,
 
-        desc: "🎯 <b>ハイクリア100点基準:</b> 深いテイクバックからの最高打点を、①上半身（最大肩挙上角・最大肘伸展：40%）、②下半身（最深膝角のタメ：30%）、③最大スイング速度指数（30%）で採点します。"
+        desc: "🎯 <b>ハイクリア100点基準:</b> 深いテイクバック（ラケットを引く動き）からの最高打点を、①上半身（肩の上がり具合・肘の伸び：40%）、②下半身（膝の曲がり具合のタメ：30%）、③スイングの速さ（30%）で採点します。"
 
       },
 
@@ -6152,7 +6152,7 @@
 
         focus: "overhead", idealShoulder: 138, idealElbow: 148, idealKnee: 136,
 
-        desc: "🎯 <b>ドロップ100点基準:</b> クリアと同じ高い準備打点を、①上半身（最大肩挙上角・最大肘伸展：40%）、②下半身（最深膝角のタメ：30%）、③最大スイング速度指数（30%）で採点します。"
+        desc: "🎯 <b>ドロップ100点基準:</b> クリアと同じ高い準備打点を、①上半身（肩の上がり具合・肘の伸び：40%）、②下半身（膝の曲がり具合のタメ：30%）、③スイングの速さ（30%）で採点します。"
 
       },
 
@@ -6162,7 +6162,7 @@
 
         focus: "lower", idealShoulder: 95, idealElbow: 138, idealKnee: 122,
 
-        desc: "🎯 <b>レシーブ＆ロブ100点基準:</b> ①下半身（最深膝角の沈み込み：基準122°：55%）、②最大スイング速度指数（45%）で採点します。"
+        desc: "🎯 <b>レシーブ＆ロブ100点基準:</b> ①下半身（膝の曲がり具合の沈み込み：基準122°：55%）、②スイングの速さ（45%）で採点します。"
 
       },
 
@@ -6172,7 +6172,7 @@
 
         focus: "lower", idealShoulder: 105, idealElbow: 132, idealKnee: 130,
 
-        desc: "🎯 <b>ドライブ＆プッシュ100点基準:</b> ①下半身（最深膝角の沈み込み：基準130°：55%）、②最大スイング速度指数（45%）で採点します。"
+        desc: "🎯 <b>ドライブ＆プッシュ100点基準:</b> ①下半身（膝の曲がり具合の沈み込み：基準130°：55%）、②スイングの速さ（45%）で採点します。"
 
       },
 
@@ -6182,7 +6182,7 @@
 
         focus: "serve", idealShoulder: 45, idealElbow: 120, idealKnee: 145,
 
-        desc: "🎾 <b>ショートサーブ100点基準:</b> ショートサーブ（バックハンドが主流）は速さではなくコントロールを採点します。①下半身・構えの安定（最深膝角が基準145°に近いことと、腰のふらつきの少なさを半々で評価：35%）、②打点の低さ（スイングが最速になった瞬間、ラケット側の手首が腰ラインより下にあるか：35%）、③スイングのコントロール（最大速度指数が適正範囲20〜62点に収まるか。大きく振りすぎると減点：30%）で採点します。ネット際ギリギリを狙うため、コンパクトに押し出す打ち方が高得点の目安です。②はサーブの打点上限（1.15mルール）をカメラ映像から推し量るための目安で、数値基準はすべてアプリ独自の目安です。打点が検出できない場合は①と③を55%・45%に換算して評価し、その旨を結果に表示します。"
+        desc: "🎾 <b>ショートサーブ100点基準:</b> ショートサーブ（バックハンドが主流）は速さではなくコントロールを採点します。①下半身・構えの安定（膝の曲がり具合が基準145°に近いことと、腰のふらつきの少なさを半々で評価：35%）、②打点の低さ（スイングが最速になった瞬間、ラケット側の手首が腰ラインより下にあるか：35%）、③スイングのコントロール（スイングの速さが適正範囲20〜62点に収まるか。大きく振りすぎると減点：30%）で採点します。ネット際ギリギリを狙うため、コンパクトに押し出す打ち方が高得点の目安です。②はサーブの打点上限（1.15mルール）をカメラ映像から推し量るための目安で、数値基準はすべてアプリ独自の目安です。打点が検出できない場合は①と③を55%・45%に換算して評価し、その旨を結果に表示します。"
 
       },
 
@@ -6192,7 +6192,7 @@
 
         focus: "serve_long", idealShoulder: 115, idealElbow: 150, idealKnee: 145,
 
-        desc: "🎾 <b>ロングサーブ100点基準:</b> ロングサーブ（フォアハンド）は、大きくテイクバックして下から大きな弧を描くスイングを採点します。①下半身・構えの安定（最深膝角が基準145°に近いことと、腰のふらつきの少なさを半々で評価：25%）、②打点の低さ（スイングが最速になった瞬間、ラケット側の手首が腰ラインより下にあるか：30%）、③スイングの大きさ（最大速度指数がロングサーブの適正範囲50〜92点に収まるか。振りが小さいと減点：25%）、④フォロースルー（打球後、ラケット側の手首が肩ラインより上まで到達したか：20%）で採点します。②はサーブの打点上限（1.15mルール）をカメラ映像から推し量るための目安で、数値基準はすべてアプリ独自の目安です。体重移動そのものはカメラ映像からは測れないため、採点には含めていません。打点が検出できない場合は①と③を50%ずつに換算して評価し、その旨を結果に表示します。"
+        desc: "🎾 <b>ロングサーブ100点基準:</b> ロングサーブ（フォアハンド）は、ラケットを大きく引く動き（テイクバック）で、下から大きな弧を描くスイングを採点します。①下半身・構えの安定（膝の曲がり具合が基準145°に近いことと、腰のふらつきの少なさを半々で評価：25%）、②打点の低さ（スイングが最速になった瞬間、ラケット側の手首が腰ラインより下にあるか：30%）、③スイングの大きさ（スイングの速さがロングサーブの適正範囲50〜92点に収まるか。振りが小さいと減点：25%）、④打ち終わりの振り（フォロースルー）（打球後、ラケット側の手首が肩ラインより上まで到達したか：20%）で採点します。②はサーブの打点上限（1.15mルール）をカメラ映像から推し量るための目安で、数値基準はすべてアプリ独自の目安です。体重移動そのものはカメラ映像からは測れないため、採点には含めていません。打点が検出できない場合は①と③を50%ずつに換算して評価し、その旨を結果に表示します。"
 
       },
 
@@ -6202,7 +6202,7 @@
 
         focus: "lower", idealShoulder: 85, idealElbow: 115, idealKnee: 124,
 
-        desc: "🎯 <b>リアクション［軽く沈む］100点基準:</b> ①下半身（最深膝角の沈み込み：基準124°：55%）、②最大速度指数（腰の落下速度＋手首速度：45%）で採点します。"
+        desc: "🎯 <b>リアクション［軽く沈む］100点基準:</b> ①下半身（膝の曲がり具合の沈み込み：基準124°：55%）、②動き出しの速さ（腰の落下速度＋手首速度：45%）で採点します。"
 
       },
 
@@ -6212,7 +6212,7 @@
 
         focus: "lower", idealShoulder: 90, idealElbow: 120, idealKnee: 120,
 
-        desc: "🎯 <b>リアクション［飛び込み］100点基準:</b> ①下半身（最深膝角のタメ：基準120°：55%）、②最大速度指数（45%）で採点します。"
+        desc: "🎯 <b>リアクション［飛び込み］100点基準:</b> ①下半身（膝の曲がり具合のタメ：基準120°：55%）、②動き出しの速さ（45%）で採点します。"
 
       },
 
@@ -6222,7 +6222,7 @@
 
         focus: "overhead", idealShoulder: 142, idealElbow: 155, idealKnee: 134,
 
-        desc: "🎯 <b>カット100点基準:</b> スマッシュと見分けがつかない高い打点を、①上半身（最大肩挙上角・最大肘伸展：40%）、②下半身（最深膝角のタメ：30%）、③最大スイング速度指数（30%）で採点します。"
+        desc: "🎯 <b>カット100点基準:</b> スマッシュと見分けがつかない高い打点を、①上半身（肩の上がり具合・肘の伸び：40%）、②下半身（膝の曲がり具合のタメ：30%）、③スイングの速さ（30%）で採点します。"
 
       },
 
@@ -6232,7 +6232,7 @@
 
         focus: "lower", idealShoulder: 92, idealElbow: 145, idealKnee: 118,
 
-        desc: "🎯 <b>クロスヘアピン100点基準:</b> ①下半身（最深膝角の沈み込み：基準118°：55%）、②最大スイング速度指数（45%）で採点します。"
+        desc: "🎯 <b>クロスヘアピン100点基準:</b> ①下半身（膝の曲がり具合の沈み込み：基準118°：55%）、②スイングの速さ（45%）で採点します。"
 
       },
 
@@ -6242,7 +6242,7 @@
 
         focus: "overhead", idealShoulder: 148, idealElbow: 163, idealKnee: 130,
 
-        desc: "🚀 <b>ジャンピングスマッシュ100点基準:</b> ①上半身（空中での最大肩挙上角・最大肘伸展：30%）、②下半身（踏み切り前の最深膝角のタメ：20%）、③最大スイング速度指数（20%）、④ジャンプ要素（両足踏み切りの同期・滞空・着地の吸収と安定：30%）で採点します。④の数値基準はすべてアプリ独自の目安です。ジャンプ（両足の浮き上がり）が検出できない場合は、通常スマッシュと同じ配点（①40%・②30%・③30%）で評価し、その旨を結果に表示します。"
+        desc: "🚀 <b>ジャンピングスマッシュ100点基準:</b> ①上半身（空中での肩の上がり具合・肘の伸び：30%）、②下半身（踏み切り前の膝の曲がり具合のタメ：20%）、③スイングの速さ（20%）、④ジャンプ要素（両足踏み切りの同期・滞空・着地の吸収と安定：30%）で採点します。④の数値基準はすべてアプリ独自の目安です。ジャンプ（両足の浮き上がり）が検出できない場合は、通常スマッシュと同じ配点（①40%・②30%・③30%）で評価し、その旨を結果に表示します。"
 
       }
 
@@ -7614,7 +7614,7 @@
 
         ctx.font = 'bold 11px sans-serif';
 
-        ctx.fillText(`🎯目標膝角 ${model.idealKnee}° (現在 ${aiMetrics.kneeDeg}°)`, kx + 30, ky - 5);
+        ctx.fillText(`🎯目標の膝の角度 ${model.idealKnee}° (現在 ${aiMetrics.kneeDeg}°)`, kx + 30, ky - 5);
 
         if (bestRec && bestRec.minKn) {
 
@@ -7808,7 +7808,7 @@
 
       document.getElementById('maxKneeDeg').textContent =
 
-        `最深膝角: ${aiMetrics.minKneeDeg === 180 ? '--' : aiMetrics.minKneeDeg} °`;
+        `膝の曲がり具合: ${aiMetrics.minKneeDeg === 180 ? '--' : aiMetrics.minKneeDeg} °`;
 
       document.getElementById('ptKnee').textContent = `下半身: ${aiMetrics.kneePt} 点`;
 
@@ -7988,7 +7988,7 @@
 
         document.getElementById('bdLabel2').textContent = "② 膝のゆとり角（30%）";
 
-        document.getElementById('bdLabel3').textContent = "③ 無駄な上下動のない静止安定度（25%）";
+        document.getElementById('bdLabel3').textContent = "③ 無駄な上下動のない体のブレの少なさ（25%）";
 
       } else {
 
@@ -8016,7 +8016,7 @@
 
           document.getElementById('bdLabel2').textContent = "② 打点の低さ（30%）※詳細は診断結果に表示";
 
-          document.getElementById('bdLabel3').textContent = "③ スイングの大きさ（25%）＋④フォロースルー（20%）※④の詳細は診断結果に表示";
+          document.getElementById('bdLabel3').textContent = "③ スイングの大きさ（25%）＋④打ち終わりの振り（フォロースルー）（20%）※④の詳細は診断結果に表示";
 
         } else if (model.focus === 'lower') {
 
@@ -8024,7 +8024,7 @@
 
           document.getElementById('bdLabel2').textContent = "② 下半身・膝のタメ（55%）";
 
-          document.getElementById('bdLabel3').textContent = "③ 最大スイング速度指数（45%）";
+          document.getElementById('bdLabel3').textContent = "③ スイングの速さ（45%）";
 
         } else {
 
@@ -8032,7 +8032,7 @@
 
           document.getElementById('bdLabel2').textContent = "② 下半身・膝のタメ（30%）";
 
-          document.getElementById('bdLabel3').textContent = "③ スイングの最大速度指数（30%）";
+          document.getElementById('bdLabel3').textContent = "③ スイングの速さ（30%）";
 
         }
 
@@ -8108,7 +8108,7 @@
 
             <tr>
 
-              <td style="font-weight:800;">肩挙上 / 構え高</td>
+              <td style="font-weight:800;">肩の上がり具合 / 構えの高さ</td>
 
               <td>${model.idealShoulder}°</td>
 
@@ -8120,7 +8120,7 @@
 
             <tr>
 
-              <td style="font-weight:800;">肘伸展角</td>
+              <td style="font-weight:800;">肘の伸び</td>
 
               <td>${model.idealElbow}°</td>
 
@@ -8132,7 +8132,7 @@
 
             <tr>
 
-              <td style="font-weight:800;">最深膝角（タメ）</td>
+              <td style="font-weight:800;">膝の曲がり具合（タメ）</td>
 
               <td>${model.idealKnee}°</td>
 
@@ -9055,9 +9055,9 @@
 
           <div><b>🎯 ベスト瞬間の関節データ:</b></div>
 
-          <div>・肩挙上角: <b style="color:#38bdf8;">${aiMetrics.bestSnapshotMeta.shoulderDeg}°</b> ｜ 肘伸展: <b style="color:#34d399;">${aiMetrics.bestSnapshotMeta.elbowDeg}°</b></div>
+          <div>・肩の上がり具合: <b style="color:#38bdf8;">${aiMetrics.bestSnapshotMeta.shoulderDeg}°</b> ｜ 肘の伸び: <b style="color:#34d399;">${aiMetrics.bestSnapshotMeta.elbowDeg}°</b></div>
 
-          <div>・膝沈み込み角: <b style="color:var(--accent-highlight);">${aiMetrics.bestSnapshotMeta.kneeDeg}°</b> ｜ 速度指数: <b>${aiMetrics.bestSnapshotMeta.speedPt}点</b></div>
+          <div>・膝の曲がり具合: <b style="color:var(--accent-highlight);">${aiMetrics.bestSnapshotMeta.kneeDeg}°</b> ｜ スイングの速さ: <b>${aiMetrics.bestSnapshotMeta.speedPt}点</b></div>
 
           <div>・手首を立てる: <b>${aiMetrics.bestSnapshotMeta.wristStandOk ? '🟢 良好' : '⚠️ 手首寝すぎ'}</b></div>
 
@@ -9105,15 +9105,15 @@
 
         else if (minKn >= 120 && minKn <= 155 && aiMetrics.stanceRatio >= 1.15) goodPoints.push(`膝のゆとり角度（${aiMetrics.kneeDeg}°）とスタンス幅（肩幅の${aiMetrics.stanceRatio}倍）のバランスが良く、どの方向にもすぐ軽く沈んで動けます。`);
 
-        else improvePoints.push(`膝角度（現在${aiMetrics.kneeDeg}°）または足幅（肩幅の${aiMetrics.stanceRatio}倍）を見直しましょう。足幅を肩幅の約1.4倍に広げ、膝を軽く緩める（約140°）と一歩目が劇的に速くなります。`);
+        else improvePoints.push(`膝の角度（現在${aiMetrics.kneeDeg}°）または足幅（肩幅の${aiMetrics.stanceRatio}倍）を見直しましょう。足幅を肩幅の約1.4倍に広げ、膝を軽く緩める（約140°）と一歩目が劇的に速くなります。`);
 
 
 
-        if (!stabilityMeasured) improvePoints.push(`静止安定度は測定できませんでした（有効なフレームが少なく、安定度を計算できませんでした）。`);
+        if (!stabilityMeasured) improvePoints.push(`体のブレの少なさは測定できませんでした（有効なフレームが少なく、安定度を計算できませんでした）。`);
 
-        else if (aiMetrics.stabilityPt >= 82) goodPoints.push(`待機中の小刻みな上下バウンドが少なく（静止安定度 ${aiMetrics.stabilityPt}点）、目線と体幹軸（傾き${aiMetrics.coreTiltDeg}°）が安定しています。`);
+        else if (aiMetrics.stabilityPt >= 82) goodPoints.push(`待機中の小刻みな上下バウンドが少なく（体のブレの少なさ ${aiMetrics.stabilityPt}点）、目線と体幹軸（傾き${aiMetrics.coreTiltDeg}°）が安定しています。`);
 
-        else improvePoints.push(`待機中に小刻みに上下に跳ねすぎる傾向があります（静止安定度 ${aiMetrics.stabilityPt}点）。待つときは静かに構え、相手が打つ瞬間にだけスッと軽く沈みましょう。`);
+        else improvePoints.push(`待機中に小刻みに上下に跳ねすぎる傾向があります（体のブレの少なさ ${aiMetrics.stabilityPt}点）。待つときは静かに構え、相手が打つ瞬間にだけスッと軽く沈みましょう。`);
 
 
 
@@ -9141,7 +9141,7 @@
 
         if (!kneeMeasured) improvePoints.push(`膝の沈み込みは測定できませんでした。下半身まで映る画角で撮り直すと採点できます。`);
 
-        else if (Math.abs(minKn - model.idealKnee) <= 8) goodPoints.push(`下半身の沈み込み（最深膝角 ${minKn}°）が目標基準（${model.idealKnee}°）に達しており、低い重心から安定したラケット面が作れています。`);
+        else if (Math.abs(minKn - model.idealKnee) <= 8) goodPoints.push(`下半身の沈み込み（膝の曲がり具合 ${minKn}°）が目標基準（${model.idealKnee}°）に達しており、低い重心から安定したラケット面が作れています。`);
 
         else if (minKn > model.idealKnee) improvePoints.push(`膝の沈み込みが最深 ${minKn}° でした。目標基準（${model.idealKnee}°）のようにあと${minKn - model.idealKnee}°ほど腰を落とすとレシーブやネット前の安定感が向上します。`);
 
@@ -9177,9 +9177,9 @@
 
 
 
-          if (maxSh >= model.idealShoulder - 5) goodPoints.push(`空中でも最大肩挙上角 ${maxSh}°（肘伸展 ${maxEl}°）と高い打点を保てています。`);
+          if (maxSh >= model.idealShoulder - 5) goodPoints.push(`空中でも肩の上がり具合 ${maxSh}°（肘の伸び ${maxEl}°）と高い打点を保てています。`);
 
-          else improvePoints.push(`空中の最大肩挙上角が ${maxSh}° でした。画面の水色レーザー（${model.idealShoulder}°）の位置まで肘・肩を引き上げると角度と球威が増します。`);
+          else improvePoints.push(`空中の肩の上がり具合が ${maxSh}° でした。画面の水色レーザー（${model.idealShoulder}°）の位置まで肘・肩を引き上げると角度と球威が増します。`);
 
 
 
@@ -9209,9 +9209,9 @@
 
 
 
-          if (maxSh >= model.idealShoulder - 5) goodPoints.push(`最大肩挙上角 ${maxSh}°（肘伸展 ${maxEl}°）と理想ターゲットレベルの高い打点でシャトルを捉えられています。`);
+          if (maxSh >= model.idealShoulder - 5) goodPoints.push(`肩の上がり具合 ${maxSh}°（肘の伸び ${maxEl}°）と理想ターゲットレベルの高い打点でシャトルを捉えられています。`);
 
-          else improvePoints.push(`最大肩挙上角が ${maxSh}° でした。画面の水色レーザー（${model.idealShoulder}°）の位置まで肘・肩を引き上げると角度と球威が増します。`);
+          else improvePoints.push(`肩の上がり具合が ${maxSh}° でした。画面の水色レーザー（${model.idealShoulder}°）の位置まで肘・肩を引き上げると角度と球威が増します。`);
 
 
 
@@ -9277,9 +9277,9 @@
 
           if (isLongServe) {
 
-            if (sv.followPt >= 80) goodPoints.push(`フォロースルーで手首が肩ラインより約${Math.round(Math.abs(sv.followRatio) * 100)}%（体幹長比）上まで到達し、大きな弧のスイングになっています。`);
+            if (sv.followPt >= 80) goodPoints.push(`打ち終わりの振り（フォロースルー）で手首が肩ラインより約${Math.round(Math.abs(sv.followRatio) * 100)}%（体幹長比）上まで到達し、大きな弧のスイングになっています。`);
 
-            else improvePoints.push(`フォロースルーが小さめでした（手首の到達は肩ライン${sv.followRatio > 0 ? `より約${Math.round(Math.abs(sv.followRatio) * 100)}%上まで` : '付近まで'}）。打った後はラケットを反対の肩へ担ぐように大きく振り切ると、高さと奥行きが出ます。`);
+            else improvePoints.push(`打ち終わりの振りが小さめでした（手首の到達は肩ライン${sv.followRatio > 0 ? `より約${Math.round(Math.abs(sv.followRatio) * 100)}%上まで` : '付近まで'}）。打った後はラケットを反対の肩へ担ぐように大きく振り切ると、高さと奥行きが出ます。`);
 
           }
 
@@ -9303,7 +9303,7 @@
 
             }
 
-            improvePoints.push(`今回は打点とフォロースルーが検出できなかったため、その要素は採点せず、構えの安定とスイングの大きさで評価しました。頭から足首まで全身が映る画角で撮り直すと打点とフォロースルーも採点できます。`);
+            improvePoints.push(`今回は打点と打ち終わりの振りが検出できなかったため、その要素は採点せず、構えの安定とスイングの大きさで評価しました。頭から足首まで全身が映る画角で撮り直すと打点と打ち終わりの振りも採点できます。`);
 
           } else {
 
@@ -9327,25 +9327,25 @@
 
         }
 
-        if (basePt === null) improvePoints.push(`構えの安定（膝・静止安定度）は測定できませんでした。下半身まで映る画角でもう少し長く測ると採点できます。`);
+        if (basePt === null) improvePoints.push(`構えの安定（膝・体のブレの少なさ）は測定できませんでした。下半身まで映る画角でもう少し長く測ると採点できます。`);
 
-        else if (basePt >= 80) goodPoints.push(`サーブの構えが安定しています（${kneeMeasured ? `最深膝角 ${minKn}°` : '膝は未測定'}・${stabilityMeasured ? `安定度 ${aiMetrics.stabilityPt}点` : '安定度は未測定'}）。打つ直前まで体が静止できています。`);
+        else if (basePt >= 80) goodPoints.push(`サーブの構えが安定しています（${kneeMeasured ? `膝の曲がり具合 ${minKn}°` : '膝は未測定'}・${stabilityMeasured ? `体のブレの少なさ ${aiMetrics.stabilityPt}点` : '安定度は未測定'}）。打つ直前まで体が静止できています。`);
 
         else improvePoints.push(`構えの安定が ${basePt}点 でした。膝を軽く緩めて（目安${model.idealKnee}°前後）腰を落とし、打つ直前まで体を静止させるとサーブの精度が上がります。`);
 
         if (isLongServe) {
 
-          if (controlPt >= 90) goodPoints.push(`スイングの大きさ（最大速度指数 ${maxSp}点）がロングサーブに適した範囲に収まっています。`);
+          if (controlPt >= 90) goodPoints.push(`スイングの大きさ（スイングの速さ ${maxSp}点）がロングサーブに適した範囲に収まっています。`);
 
-          else if (maxSp < BT_SERVE_LONG_SPEED_BAND_MIN) improvePoints.push(`最大速度指数が ${maxSp}点 と小さめでした。大きくテイクバックして、下から大きな弧を描くように振ると、高く深いサーブになります。`);
+          else if (maxSp < BT_SERVE_LONG_SPEED_BAND_MIN) improvePoints.push(`スイングの速さが ${maxSp}点 と小さめでした。大きくテイクバック（ラケットを引く動き）して、下から大きな弧を描くように振ると、高く深いサーブになります。`);
 
-          else improvePoints.push(`最大速度指数が ${maxSp}点 と大きめでした。力みすぎると軌道が安定しません。体重移動で打つ意識にすると、高さと奥行きを保ったままコントロールが安定します。`);
+          else improvePoints.push(`スイングの速さが ${maxSp}点 と大きめでした。力みすぎると軌道が安定しません。体重移動で打つ意識にすると、高さと奥行きを保ったままコントロールが安定します。`);
 
-        } else if (controlPt >= 90) goodPoints.push(`スイングの強さ（最大速度指数 ${maxSp}点）がサーブに適した範囲に収まっており、コントロール重視の打ち方になっています。`);
+        } else if (controlPt >= 90) goodPoints.push(`スイングの強さ（スイングの速さ ${maxSp}点）がサーブに適した範囲に収まっており、コントロール重視の打ち方になっています。`);
 
-        else if (maxSp > BT_SERVE_SPEED_BAND_MAX) improvePoints.push(`最大速度指数が ${maxSp}点 と、サーブとしては振りが大きめでした。コンパクトに押し出す意識にすると、ネット際のコントロールが安定します。`);
+        else if (maxSp > BT_SERVE_SPEED_BAND_MAX) improvePoints.push(`スイングの速さが ${maxSp}点 と、サーブとしては振りが大きめでした。コンパクトに押し出す意識にすると、ネット際のコントロールが安定します。`);
 
-        else improvePoints.push(`最大速度指数が ${maxSp}点 と小さめでした。もう少しだけ腕の振りを足すと、ネットを越える高さと奥行きが出ます。`);
+        else improvePoints.push(`スイングの速さが ${maxSp}点 と小さめでした。もう少しだけ腕の振りを足すと、ネットを越える高さと奥行きが出ます。`);
 
       } else {
 
@@ -9365,15 +9365,15 @@
 
 
 
-        if (maxSh >= model.idealShoulder - 5) goodPoints.push(`最大肩挙上角 ${maxSh}°（肘伸展 ${maxEl}°）と理想ターゲットレベルの高い打点でシャトルを捉えられています。`);
+        if (maxSh >= model.idealShoulder - 5) goodPoints.push(`肩の上がり具合 ${maxSh}°（肘の伸び ${maxEl}°）と理想ターゲットレベルの高い打点でシャトルを捉えられています。`);
 
-        else improvePoints.push(`最大肩挙上角が ${maxSh}° でした。画面の水色レーザー（${model.idealShoulder}°）の位置まで肘・肩を引き上げると角度と球威が増します。`);
+        else improvePoints.push(`肩の上がり具合が ${maxSh}° でした。画面の水色レーザー（${model.idealShoulder}°）の位置まで肘・肩を引き上げると角度と球威が増します。`);
 
 
 
-        if (maxSp >= 80) goodPoints.push(`体幹長正規化スイング速度指数は ${maxSp}/100点 と非常にシャープです！`);
+        if (maxSp >= 80) goodPoints.push(`スイングの速さは ${maxSp}/100点 と非常にシャープです！`);
 
-        else improvePoints.push(`最高速度指数は ${maxSp}/100点 でした。テイクバックで胸を開き、インパクトの瞬間にグリップを握り込む緩急を意識しましょう。`);
+        else improvePoints.push(`スイングの速さは ${maxSp}/100点 でした。テイクバック（ラケットを引く動き）で胸を開き、インパクトの瞬間にグリップを握り込む緩急を意識しましょう。`);
 
       }
 
@@ -9455,13 +9455,13 @@
 
           if (shot === 'serve_long') {
 
-            serveHtml += `<div style="margin-bottom:5px; font-size:0.85rem;">🎾 <b>フォロースルー（アプリ独自の目安）:</b> 打球後、手首は肩ライン${sv.followRatio > 0 ? `より上（体幹長比 約${Math.round(Math.abs(sv.followRatio) * 100)}%）まで到達` : 'まで到達せず'}／ フォロースルースコア ${sv.followPt}点（反対の肩へ担ぐように大きく振り切るほど高得点）</div>`;
+            serveHtml += `<div style="margin-bottom:5px; font-size:0.85rem;">🎾 <b>打ち終わりの振り（フォロースルー）（アプリ独自の目安）:</b> 打球後、手首は肩ライン${sv.followRatio > 0 ? `より上（体幹長比 約${Math.round(Math.abs(sv.followRatio) * 100)}%）まで到達` : 'まで到達せず'}／ 打ち終わりの振りスコア ${sv.followPt}点（反対の肩へ担ぐように大きく振り切るほど高得点）</div>`;
 
           }
 
         } else if (shot === 'serve_long') {
 
-          serveHtml = `<div style="margin-bottom:5px; font-size:0.85rem; color:var(--accent-highlight);">🎾 打点とフォロースルーが検出できませんでした：打球時の手首位置を確認できなかったため、その要素は採点せず、構えの安定とスイングの大きさで評価しています。</div>`;
+          serveHtml = `<div style="margin-bottom:5px; font-size:0.85rem; color:var(--accent-highlight);">🎾 打点と打ち終わりの振りが検出できませんでした：打球時の手首位置を確認できなかったため、その要素は採点せず、構えの安定とスイングの大きさで評価しています。</div>`;
 
         } else {
 
@@ -10552,10 +10552,10 @@
     };
 
     const AI_CAUSE_PRESCRIPTIONS = {
-      racket_drop:    { shortPin: "🛡️ 手首を立てラケットを胸前にキープ", title: "ラケット下がり＆手首立ての不足", coaching: "移動や待機中に手が下がりラケットヘッドが落ちています。グリップをみぞおち〜胸の前に保ち、手首を立てていつでも面を出せる高さで動きましょう。", drillName: "胸前キープ移動➔近距離ドライブ", step1: "【Step1】手首を立てヘッドを目の高さに保ったまま左右ステップ10往復。", step2: "【Step2】3〜4mから手投げ・コンパクトな握り込み返球20球。", step3: "【Step3】打った直後に毎回胸の前へラケットを戻す。", fwPreset: "front2", fwLabel: "⬆️ 前衛2点ダッシュ", menuMin: 15 },
-      pronation_lack: { shortPin: "🔄 肘を高く引き、前腕の回内で面を返す", title: "前腕のひねり(回外➔回内)不足", coaching: "肘から先を押し出すスイングになっています。構えで肘を高く上げて胸を開き(回外)、当たる瞬間に前腕を内側へひねって(回内)鋭く面を返しましょう。", drillName: "肘上げトップ素振り➔高打点回内打ち", step1: "【Step1】肘を肩より高く上げたトップで一度止まり、回内で一気に振る素振り10回。", step2: "【Step2】山なり手投げシャトルを最高打点で捉え回内だけで弾く。", step3: "【Step3】基礎打ちで打球後に面が自然とその場の下〜外を向くか確認。", fwPreset: "back2", fwLabel: "⬇️ 後衛2点スマッシュ移動", menuMin: 20 },
-      excess_bounce:  { shortPin: "👟 待機中は跳ねずに静止し、2cm沈む", title: "待機中の不要なバウンド癖", coaching: "待っている間に小刻みに跳ねると浮いた瞬間に床を蹴れず一歩目が遅れます。静かに構え、動き出す瞬間にだけフッと膝の力を抜いて2〜3cm沈む「抜重」を使いましょう。", drillName: "静止から軽く沈んでスタート➔左右ノック", step1: "【Step1】静止状態から合図と同時に上へ跳ねず真下に沈んで一歩目を出す練習。", step2: "【Step2】シャトルが離れた瞬間に軽く沈んで左右へ踏み出す手投げノック。", step3: "【Step3】相手のインパクトの瞬間に空中に浮いていないかタイミングを合わせる。", fwPreset: "side2", fwLabel: "↔️ 左右サイドレシーブ", menuMin: 15 },
-      lunge_lean:     { shortPin: "🦵 カカト着地で胸を起こし頭を突っ込ませない", title: "ランジでの上体の突っ込み", coaching: "踏み込む時に腰を落とすより先に頭が前へ倒れています。カカトから着地してお尻・太ももで体重を受け止め、胸を起こした姿勢で打ちましょう。", drillName: "ランジ2秒固定➔ネット前＆蹴り戻し", step1: "【Step1】前へ踏み込んだ着地で2秒ピタッと止まり、胸が起きているか確認。", step2: "【Step2】ネット前手投げに対し上体を倒さず捉え、前足1回で中央へ蹴り戻す。", step3: "【Step3】球際でも頭が膝より前に突っ込まないよう意識する。", fwPreset: "diagonal_r", fwLabel: "↗️ 対角線クロス交互", menuMin: 15 },
+      racket_drop:    { shortPin: "🛡️ 手首を立てラケットを胸前にキープ", title: "ラケットが下がる・手首が倒れるのを直す", coaching: "移動や待機中に手が下がりラケットヘッドが落ちています。グリップをみぞおち〜胸の前に保ち、手首を立てていつでも面を出せる高さで動きましょう。", drillName: "胸前キープ移動➔近距離ドライブ", step1: "【Step1】手首を立てヘッドを目の高さに保ったまま左右ステップ10往復。", step2: "【Step2】3〜4mから手投げ・コンパクトな握り込み返球20球。", step3: "【Step3】打った直後に毎回胸の前へラケットを戻す。", fwPreset: "front2", fwLabel: "⬆️ 前衛2点ダッシュ", menuMin: 15 },
+      pronation_lack: { shortPin: "🔄 肘を高く引き、前腕の回内で面を返す", title: "前腕のひねり不足", coaching: "肘から先を押し出すスイングになっています。構えで肘を高く上げて胸を開き(回外)、当たる瞬間に前腕を内側へひねって(回内)鋭く面を返しましょう。", drillName: "肘上げトップ素振り➔高打点回内打ち", step1: "【Step1】肘を肩より高く上げたトップで一度止まり、回内で一気に振る素振り10回。", step2: "【Step2】山なり手投げシャトルを最高打点で捉え回内だけで弾く。", step3: "【Step3】基礎打ちで打球後に面が自然とその場の下〜外を向くか確認。", fwPreset: "back2", fwLabel: "⬇️ 後衛2点スマッシュ移動", menuMin: 20 },
+      excess_bounce:  { shortPin: "👟 待機中は跳ねずに静止し、2cm沈む", title: "待機中に跳ねる癖を直す", coaching: "待っている間に小刻みに跳ねると浮いた瞬間に床を蹴れず一歩目が遅れます。静かに構え、動き出す瞬間にだけフッと膝の力を抜いて2〜3cm沈む「抜重」を使いましょう。", drillName: "静止から軽く沈んでスタート➔左右ノック", step1: "【Step1】静止状態から合図と同時に上へ跳ねず真下に沈んで一歩目を出す練習。", step2: "【Step2】シャトルが離れた瞬間に軽く沈んで左右へ踏み出す手投げノック。", step3: "【Step3】相手のインパクトの瞬間に空中に浮いていないかタイミングを合わせる。", fwPreset: "side2", fwLabel: "↔️ 左右サイドレシーブ", menuMin: 15 },
+      lunge_lean:     { shortPin: "🦵 カカト着地で胸を起こし頭を突っ込ませない", title: "ランジで体が前に倒れないように", coaching: "踏み込む時に腰を落とすより先に頭が前へ倒れています。カカトから着地してお尻・太ももで体重を受け止め、胸を起こした姿勢で打ちましょう。", drillName: "ランジ2秒固定➔ネット前＆蹴り戻し", step1: "【Step1】前へ踏み込んだ着地で2秒ピタッと止まり、胸が起きているか確認。", step2: "【Step2】ネット前手投げに対し上体を倒さず捉え、前足1回で中央へ蹴り戻す。", step3: "【Step3】球際でも頭が膝より前に突っ込まないよう意識する。", fwPreset: "diagonal_r", fwLabel: "↗️ 対角線クロス交互", menuMin: 15 },
       low_contact:    { shortPin: "🎯 左手で狙いを定め、一番高い打点で捉える", title: "打点の低さ＆テイクバック肘下がり", coaching: "打点が下がり頭の後方や横で捉えています。非利き手(左手)を高く上げて目標を定め、ラケット側の肘を耳の横まで引き上げて一番高い打点で捉えましょう。", drillName: "左手ガイド高打点素振り➔ハイキャッチ打ち", step1: "【Step1】左手を斜め上に伸ばし利き腕の肘を肩より高く上げて振る素振り10回。", step2: "【Step2】高めの手投げ球が落ちてくる前に最高打点で捉える連続ノック。", step3: "【Step3】画面の水色レーザー（種目ごとの理想打点）の高さで毎回捉える。", fwPreset: "back2", fwLabel: "⬇️ 後衛2点スマッシュ移動", menuMin: 20 },
       slow_recovery:  { shortPin: "⚡ 着地と同時に前足で床を蹴り素早く中央へ戻る", title: "打球後の蹴り戻し遅れ＆後半の手下がり", coaching: "打った後に居座るか後半にラケットが下がっています。「打つこと」と「前足で床を蹴って戻ること」を1セットにし、戻りもラケットを胸の高さに保ちましょう。", drillName: "着地即キックバック➔前後連続ノック", step1: "【Step1】踏み込み足が着地するタン・タンのリズムで止まらず元の位置へ跳ね返る。", step2: "【Step2】ネット前➔中央帰還➔奥への連続配球で戻りの一歩目を速くする。", step3: "【Step3】30秒連続フットワークで後半も最初と同じラケット高を維持する。", fwPreset: "straight_r", fwLabel: "↕️ 右ストレート前後交互", menuMin: 15 }
     };
@@ -10720,7 +10720,7 @@
       // getActivePinnedList() は日付変更時の引き継ぎ確認も担うため、非表示でも必ずここで呼ぶ。
       // display:none ならバーの margin も発生しないので、ヘッダー下は詰まって表示される。
       bar.style.display = (list.length || btFocusAddOpen) ? '' : 'none';
-      const pills = list.length ? list.map((it, i) => `<div class="focus-pin-pill ${it.done ? 'pin-done' : ''}" onclick="togglePinnedFocusDone(${i})"><span>${it.done ? '✅' : '📌'} ${btFocusEscapeHtml(it.text)}</span><span class="pin-del-btn" onclick="removePinnedFocusAt(${i},event)">✕</span></div>`).join('') : `<span style="font-size:0.8rem;color:var(--text-secondary);">「＋ 追加」ボタンか、AI診断の「📌 ピン留め」で意識ポイント(最大3つ)を登録できます</span>`;
+      const pills = list.length ? list.map((it, i) => `<div class="focus-pin-pill ${it.done ? 'pin-done' : ''}" onclick="togglePinnedFocusDone(${i})"><span>${it.done ? '✅' : '📌'} ${btFocusEscapeHtml(it.text)}</span><span class="pin-del-btn" onclick="removePinnedFocusAt(${i},event)">✕</span></div>`).join('') : `<span style="font-size:0.8rem;color:var(--text-secondary);">「＋ 追加」ボタンか、AI診断の「📌 今日の意識にピン留め」で今日の意識(最大3つ)を登録できます</span>`;
       let addUI = '';
       if (btFocusAddOpen) {
         addUI = `<span style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;"><input id="btFocusAddInput" type="text" maxlength="40" placeholder="今日の意識を入力" style="font-size:0.8rem;padding:5px 8px;border-radius:8px;border:1px solid var(--accent-primary);background:var(--bg-surface);color:var(--text-primary);min-width:150px;" onkeydown="if(event.key==='Enter')btFocusCommitAdd();else if(event.key==='Escape')btFocusCancelAdd();"><button type="button" onclick="btFocusCommitAdd()" style="font-size:0.8rem;font-weight:800;padding:5px 10px;border-radius:8px;border:1px solid var(--accent-primary);background:var(--bg-surface);color:var(--text-primary);cursor:pointer;">追加</button><button type="button" onclick="btFocusCancelAdd()" style="font-size:0.8rem;padding:5px 8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-surface);color:var(--text-secondary);cursor:pointer;">✕</button></span>`;
@@ -10877,7 +10877,7 @@
       const aiBox = document.getElementById('aiSummaryContent') ? document.getElementById('aiSummaryContent').parentNode : null;
       if (aiBox && !document.getElementById('permanentDrillCatalogCard')) {
         const c = document.createElement('div'); c.id = 'permanentDrillCatalogCard'; c.className = 'summary-box'; c.style = 'margin-top:0;border-color:var(--accent-primary);';
-        c.innerHTML = `<div style="font-weight:900;font-size:0.8rem;color:var(--accent-primary);margin-bottom:6px;">📋 課題別 3ステップ練習メニュー＆自宅ドリル（常時確認・ピン留め可）</div><select id="manualDrillBrowserSelect" onchange="renderManualDrillBrowser(this.value)" style="font-size:0.85rem;padding:6px;margin-bottom:8px;"><option value="racket_drop">① ラケット下がり＆手首の寝すぎ矯正</option><option value="pronation_lack">② 前腕のひねり(回外➔回内)強化</option><option value="excess_bounce">③ 待機中のバウンド癖矯正(無反動の沈み込み)</option><option value="lunge_lean">④ 踏み込み(ランジ)の上体突っ込み防止</option><option value="low_contact">⑤ 打点の低さ＆テイクバック肘上げ</option><option value="slow_recovery">⑥ 打球後の蹴り戻し＆後半キープ力</option></select><div id="manualDrillBrowserBody"></div>`;
+        c.innerHTML = `<div style="font-weight:900;font-size:0.8rem;color:var(--accent-primary);margin-bottom:6px;">📋 課題別 3ステップ練習メニュー＆自宅ドリル（常時確認・今日の意識にピン留め可）</div><select id="manualDrillBrowserSelect" onchange="renderManualDrillBrowser(this.value)" style="font-size:0.85rem;padding:6px;margin-bottom:8px;"><option value="racket_drop">① ラケットが下がる・手首が倒れるのを直す</option><option value="pronation_lack">② 前腕のひねり不足</option><option value="excess_bounce">③ 待機中に跳ねる癖を直す</option><option value="lunge_lean">④ ランジで体が前に倒れないように</option><option value="low_contact">⑤ 打点の低さ＆テイクバック肘上げ</option><option value="slow_recovery">⑥ 打球後の蹴り戻し＆後半キープ力</option></select><div id="manualDrillBrowserBody"></div>`;
         aiBox.parentNode.appendChild(c);
         renderManualDrillBrowser('racket_drop');
       }
@@ -10887,7 +10887,7 @@
       const p = AI_CAUSE_PRESCRIPTIONS[k] || AI_CAUSE_PRESCRIPTIONS.racket_drop;
       const sel = document.getElementById('manualDrillBrowserSelect'); if (sel && sel.value !== k) sel.value = k;
       const h = document.getElementById('manualDrillBrowserBody'); if (!h) return;
-      h.innerHTML = `<div style="background:rgba(6,182,212,0.1);border-left:4px solid var(--accent-secondary);padding:7px 9px;border-radius:6px;margin-bottom:6px;font-size:0.8rem;"><b>💡 ポイント:</b> ${p.coaching}</div><div style="font-size:0.8rem;line-height:1.45;margin-bottom:8px;"><b>🏸『${p.drillName}』</b><br>・${p.step1}<br>・${p.step2}<br>・${p.step3}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;"><button class="btn btn-cyan-outline" style="padding:9px 6px;font-size:0.8rem;" onclick="pinWeaknessToFocusBar('${k}')">📌 ピン留め</button><button class="btn btn-emerald" style="padding:9px 6px;font-size:0.8rem;" onclick="jumpToPrescribedFootwork('${p.fwPreset}',true)">🏃 フットワーク練習へ</button><button class="btn btn-amber" style="padding:9px 6px;font-size:0.8rem;" onclick="addPrescriptionToMenuPlan('${k}')">➕ メニュー追加</button></div>`;
+      h.innerHTML = `<div style="background:rgba(6,182,212,0.1);border-left:4px solid var(--accent-secondary);padding:7px 9px;border-radius:6px;margin-bottom:6px;font-size:0.8rem;"><b>💡 ポイント:</b> ${p.coaching}</div><div style="font-size:0.8rem;line-height:1.45;margin-bottom:8px;"><b>🏸『${p.drillName}』</b><br>・${p.step1}<br>・${p.step2}<br>・${p.step3}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;"><button class="btn btn-cyan-outline" style="padding:9px 6px;font-size:0.8rem;" onclick="pinWeaknessToFocusBar('${k}')">📌 今日の意識にピン留め</button><button class="btn btn-emerald" style="padding:9px 6px;font-size:0.8rem;" onclick="jumpToPrescribedFootwork('${p.fwPreset}',true)">🏃 フットワーク練習へ</button><button class="btn btn-amber" style="padding:9px 6px;font-size:0.8rem;" onclick="addPrescriptionToMenuPlan('${k}')">➕ メニュー追加</button></div>`;
     }
 
     function jumpToPrescribedFootwork(presetKey, split) {
@@ -11163,7 +11163,7 @@
       if (box) {
         const themeLine = worstKey ? `最優先テーマ：${rxPlan.title}` : `目立った弱点は検出されませんでした（次に伸ばすテーマ候補：${rxPlan.title} ※弱点の検出ではなくスコア内訳からの提案です）`;
         box.insertAdjacentHTML('afterbegin', `<div style=\"background:${rk.bg};border:1px solid ${rk.color};padding:8px 11px;border-radius:9px;margin-bottom:8px;font-weight:900;color:${rk.color};font-size:1rem;\">🏆 判定：${rk.label}（${score} 点）｜ ${themeLine}</div>`);
-        box.insertAdjacentHTML('beforeend', `<div style=\"display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;\"><button class=\"btn btn-cyan-outline\" style=\"padding:7px;font-size:0.85rem;\" onclick=\"pinWeaknessToFocusBar('${themeKey}')\">📌 意識にピン留め</button><button class=\"btn btn-emerald\" style=\"padding:7px;font-size:0.85rem;\" onclick=\"jumpToPrescribedFootwork('${rxPlan.fwPreset}',true)\">🏃 NEXT: フットワーク練習へ</button><button class=\"btn btn-amber\" style=\"padding:7px;font-size:0.85rem;\" onclick=\"addPrescriptionToMenuPlan('${themeKey}')\">➕ メニューに追加</button></div>`);
+        box.insertAdjacentHTML('beforeend', `<div style=\"display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;\"><button class=\"btn btn-cyan-outline\" style=\"padding:7px;font-size:0.85rem;\" onclick=\"pinWeaknessToFocusBar('${themeKey}')\">📌 今日の意識にピン留め</button><button class=\"btn btn-emerald\" style=\"padding:7px;font-size:0.85rem;\" onclick=\"jumpToPrescribedFootwork('${rxPlan.fwPreset}',true)\">🏃 NEXT: フットワーク練習へ</button><button class=\"btn btn-amber\" style=\"padding:7px;font-size:0.85rem;\" onclick=\"addPrescriptionToMenuPlan('${themeKey}')\">➕ メニューに追加</button></div>`);
       }
     };
 
@@ -11209,6 +11209,7 @@
                 <div class="form-group"><label>② 全体の持ち時間（分）</label><div style="display:grid;grid-template-columns:1.3fr 1fr;gap:5px;"><select onchange="document.getElementById('aiMenuTargetMin').value=this.value;updateMenuTimeGaugeUI();"><option value="15">15分(自宅)</option><option value="30">30分</option><option value="60">60分(1時間)</option><option value="90">90分</option><option value="120">120分(2時間)</option><option value="150" selected>150分(2.5時間)</option></select><input type="number" id="aiMenuTargetMin" value="150" min="5" max="360" oninput="updateMenuTimeGaugeUI()"/></div></div>
               </div>
               <button class="btn btn-emerald" id="menuComposeBtn" style="width:100%;padding:9px;" onclick="composeMenuFromUI()">✨ この条件で編成する</button>
+              <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:5px;">※ このボタンは通常の自動編成です。AI編成は上の「AIに相談」に入力して使います（現在は準備中）。</div>
             </div>
             <div>
                 <div class="breakdown-box" style="margin-top:0;margin-bottom:10px;">
@@ -11465,7 +11466,7 @@
       const prompt = [
         'あなたはバドミントン練習メニューの編成アシスタントです。',
         'ユーザーの希望：「' + reqText + '」',
-        '条件：対象=' + pp[0] + '／場所=' + pp[1] + '（' + (MENU_PLAYERS_LABELS[pm] || pm) + '）／持ち時間=' + target + '分' + (pins.length ? '／重点テーマ（ピン留め課題）=' + pins.join('、') : ''),
+        '条件：対象=' + pp[0] + '／場所=' + pp[1] + '（' + (MENU_PLAYERS_LABELS[pm] || pm) + '）／持ち時間=' + target + '分' + (pins.length ? '／今日の意識=' + pins.join('、') : ''),
         '基本は下のカタログから選んで、実施順に並べたメニューを作ってください。カタログ種目の数値（minutes の目安）の創作は禁止です。',
         'カタログでまかなえない希望（特定の部位や場面など）がある場合に限り、新しい種目を最大3つまで提案できます。提案は {"custom":{"name":"種目名","minutes":10,"how":"やり方を一言","grp":"phys"},"reason":"提案理由"} の形で items に混ぜてください。カタログで足りる場合は提案しないでください。',
         '提案する種目は、シンプルで一般的・低リスクな動きだけにしてください。場所が自宅・省スペースなら自宅で1人でできる種目だけにし、ジュニアや自宅では重い負荷や最大ジャンプは避けて保守的な量（minutes は3〜30分）にしてください。how はやり方を一言（60文字以内）で書いてください。',
@@ -12243,7 +12244,7 @@
               </div>
               <div style="font-size:0.8rem;color:var(--text-primary);line-height:1.55;">
                 <b>① 今日の分をチェック：</b>「🏃 1.フットワーク」画面の<b>［🔁 ルーティン］</b>ボタンを押すと、その日の練習チェックが開きます。1つでもチェックすると右下に<b>［🔥 ルーティン］</b>ボタンが出て、進み具合がいつでも見られます。<br>
-                <b>② チェックして保存：</b>終わった項目にチェックを入れて保存すると、内容に応じて<b>XP</b>がもらえます。全部達成で<b>ボーナス+30 XP</b>！毎日の積み重ねでレベルアップを目指しましょう。
+                <b>② チェックして保存：</b>終わった項目にチェックを入れて保存すると、内容に応じて<b>XP</b>がもらえます。全部達成で<b>ボーナス+30 XP</b>！毎日の積み重ねでレベルアップを目指しましょう。<br><span style=\"font-size:0.78rem;color:var(--text-secondary);\">※ XPは経験値のことです。練習を記録するとたまっていきます。</span>
               </div>
             </div>
           </div>
@@ -12316,7 +12317,7 @@
       const area = document.getElementById('dataSyncTextarea');
       if (area) { area.value = encoded; area.select(); }
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(encoded).then(() => alert("引き継ぎコードをコピーしました！（メンバー・ベスト・保存メニュー・練習ログ・いま作っているメニュー・テーマ・ピン留め・XP）※マイ種目・バッジ・大会データは含まれません")).catch(() => {});
+        navigator.clipboard.writeText(encoded).then(() => alert("引き継ぎコードをコピーしました！（メンバー・ベスト・保存メニュー・練習ログ・いま作っているメニュー・テーマ・今日の意識・XP）※マイ種目・バッジ・大会データは含まれません")).catch(() => {});
       }
     };
     importAllAppData = function() {
@@ -12645,7 +12646,7 @@
       const imgNote = (frozen && frozen.bestFrameRedrawn) ? '\n※ 添付画像は、打球ウィンドウ内のベストフレームを骨格で描き直したものです（実写ではありません）。' : '';
       const avgRx = (rxState.resultsMs && rxState.resultsMs.length) ? Math.round(rxState.resultsMs.reduce((a,b)=>a+b,0)/rxState.resultsMs.length) + "ms（反応タブでの別測定）" : "未測定";
       const spKmh = shuttleSpeedState.lastV0Kmh ? `推定球速 ${shuttleSpeedState.lastV0Kmh >= 420 ? '420以上' : shuttleSpeedState.lastV0Kmh}km/h（球速ドロワーでの別測定）` : "未計測";
-      return `【バドトレPRO 診断結果】\n・選手:${userProfile.name}(${userProfile.height}cm/${userProfile.hand==='left'?'左利き':'右利き'})\n・種目:${m.title}\n・最大肩角(打点):${shText}, 最大肘角:${elText}, 最深膝角:${knText}, 体幹傾き:${tiltText}, 手首を立てる:${wristText}, 静止安定度:${stabText}, 一歩目の速さ:${avgRx}, 球速:${spKmh}${imgNote}\nこのデータと画像から、①崩れの根本原因、②今日意識する1点、③おすすめの自宅筋トレ(回数付き)を指導してください。なお、対象は中学生です。提案（特に自宅筋トレの負荷・回数）は中学生向けに負荷を抑えた内容にしてください。「未測定」の項目は測定できていない前提で、数値を推測して断定しないでください。`;
+      return `【バドトレPRO 診断結果】\n・選手:${userProfile.name}(${userProfile.height}cm/${userProfile.hand==='left'?'左利き':'右利き'})\n・種目:${m.title}\n・肩の上がり具合（打点）:${shText}, 肘の伸び:${elText}, 膝の曲がり具合:${knText}, 体幹傾き:${tiltText}, 手首を立てる:${wristText}, 体のブレの少なさ:${stabText}, 一歩目の速さ:${avgRx}, 球速:${spKmh}${imgNote}\nこのデータと画像から、①崩れの根本原因、②今日意識する1点、③おすすめの自宅筋トレ(回数付き)を指導してください。なお、対象は中学生です。提案（特に自宅筋トレの負荷・回数）は中学生向けに負荷を抑えた内容にしてください。「未測定」の項目は測定できていない前提で、数値を推測して断定しないでください。`;
     }
 
     async function shareImageAndCarteToProChat() {
@@ -12885,8 +12886,8 @@ function sharePoseResultImage() {
     y += 190;
     ctx.fillStyle = '#1e293b'; ctx.fillRect(PAD, y, CW, 120);
     ctx.fillStyle = '#e2e8f0'; ctx.font = '700 32px ' + FONT;
-    ctx.fillText('最大肩挙上角: ' + d.maxSh + '°　肘伸展: ' + d.maxEl + '°', PAD + 24, y + 18);
-    ctx.fillText('最深膝角: ' + (d.minKn === null || d.minKn === undefined ? '未測定' : d.minKn + '°') + '　速度指数: ' + d.maxSp + '点', PAD + 24, y + 66);
+    ctx.fillText('肩の上がり具合: ' + d.maxSh + '°　肘の伸び: ' + d.maxEl + '°', PAD + 24, y + 18);
+    ctx.fillText('膝の曲がり具合: ' + (d.minKn === null || d.minKn === undefined ? '未測定' : d.minKn + '°') + '　スイングの速さ: ' + d.maxSp + '点', PAD + 24, y + 66);
     y += 120 + 40;
     ctx.fillStyle = '#34d399'; ctx.font = '900 38px ' + FONT;
     ctx.fillText('⭕ 良かった点', PAD, y); y += 56;
@@ -16193,7 +16194,7 @@ function sharePoseResultImage() {
       steps: [
         '半身に構え、手首を立てたまま、肩を後ろへ大きく引いてテイクバックする',
         'シャトルを手から離すのと同時にスイングを始め、後ろ足から前足へ体重を移しながら、下から大きな弧を描いて振り上げる',
-        '打点は腰より下、体の前で捉える。フォロースルーは反対の肩に担ぐように大きく取る',
+        '打点は腰より下、体の前で捉える。フォロースルー（打ち終わりの振り）は反対の肩に担ぐように大きく取る',
         'バックバウンダリーライン付近に的を置き、シャトルがラインの真上で頂点を迎えて落ちる軌道を確認する',
         '10本を1セットとして、奥のゾーンに入った本数を数える'
       ],
@@ -16668,7 +16669,7 @@ function sharePoseResultImage() {
       dose: {
         standard: '30秒×6セットを目安に',
         junior: '20秒×4セットから。続けることより、浮かせないことを優先する',
-        note: 'コンパクトさの目安は「フォロースルーを小さく」。振り終わりの位置が、そのまま次の構えになるようにする'
+        note: 'コンパクトさの目安は「フォロースルー（打ち終わりの振り）を小さく」。振り終わりの位置が、そのまま次の構えになるようにする'
       },
       durationMin: 15,
       mode: 'pair',
@@ -16729,7 +16730,7 @@ function sharePoseResultImage() {
       steps: [
         '相手役は前衛〜中衛の位置から、プッシュ気味の速い球、平たいドライブ、時おりスマッシュをランダムに出す',
         '受ける側は構えを保ち、来た球に合わせて「プッシュで押し込む／ドライブで平たく返す／小さく受けて前に落とす」をその場で判断する',
-        'どの球でも共通ルールは「打点は体の前」「フォロースルーは小さく」「打ったらすぐ構え直す」',
+        'どの球でも共通ルールは「打点は体の前」「フォロースルー（打ち終わりの振り）は小さく」「打ったらすぐ構え直す」',
         '1分間続けて、ミスなく返せた球の割合を記録する'
       ],
       dose: {
