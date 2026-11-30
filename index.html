@@ -10547,13 +10547,13 @@
 
   
   <script id="badtore-v103-part1">
-    let audioCustomSettings = { voiceRate: 1.05, beepTone: 'high', unweightLeadMs: 420, rxKeepMs: 2200, startCountdownSec: 5 };
+    let audioCustomSettings = { voiceRate: 1.0, beepTone: 'high', unweightLeadMs: 420, rxKeepMs: 2200, startCountdownSec: 5 };
     // 音声設定（声の速さ・ビープ音・抜重タメ）は端末に保存し、再読込で復元する（全体監査 2026-11-22 M3）。
     // rxKeepMs / startCountdownSec は UI のない内部定数のため保存対象に含めない。
     try {
       const _savedAudioSettings = JSON.parse(localStorage.getItem('badtore_audio_settings_v106') || 'null');
       if (_savedAudioSettings) {
-        if (typeof _savedAudioSettings.voiceRate === 'number') audioCustomSettings.voiceRate = _savedAudioSettings.voiceRate;
+        if (typeof _savedAudioSettings.voiceRate === 'number') audioCustomSettings.voiceRate = (_savedAudioSettings.voiceRate === 1.05 ? 1.0 : _savedAudioSettings.voiceRate); // 旧「標準」1.05 は 1.0 へ移行
         if (typeof _savedAudioSettings.beepTone === 'string') audioCustomSettings.beepTone = _savedAudioSettings.beepTone;
         if (typeof _savedAudioSettings.unweightLeadMs === 'number') audioCustomSettings.unweightLeadMs = _savedAudioSettings.unweightLeadMs;
       }
@@ -10619,7 +10619,7 @@
         const u = new SpeechSynthesisUtterance(String(text));
         u.lang = 'ja-JP';
         if (selectedJapaneseVoice) u.voice = selectedJapaneseVoice;
-        u.rate = rateOverride || audioCustomSettings.voiceRate || 1.05;
+        u.rate = rateOverride || audioCustomSettings.voiceRate || 1.0;
         u.pitch = 1.02; u.volume = 1.0;
         window.speechSynthesis.speak(u);
       } catch (e) {}
@@ -10633,7 +10633,7 @@
         window.speechSynthesis.cancel(); window.speechSynthesis.resume();
         const u = new SpeechSynthesisUtterance(w || " ");
         u.lang = 'ja-JP'; if (selectedJapaneseVoice) u.voice = selectedJapaneseVoice;
-        u.volume = w ? 1.0 : 0.01; u.rate = audioCustomSettings.voiceRate || 1.05;
+        u.volume = w ? 1.0 : 0.01; u.rate = audioCustomSettings.voiceRate || 1.0;
         window.speechSynthesis.speak(u);
       } catch (e) {}
     }
@@ -10798,7 +10798,7 @@
 
     function syncAudioSettingsUI(p) {
       const r = document.getElementById(p + 'VoiceRate'), t = document.getElementById(p + 'BeepTone'), l = document.getElementById(p + 'UnweightMs');
-      if (r) audioCustomSettings.voiceRate = Number(r.value) || 1.05;
+      if (r) audioCustomSettings.voiceRate = Number(r.value) || 1.0;
       if (t) audioCustomSettings.beepTone = t.value || 'high';
       if (l) audioCustomSettings.unweightLeadMs = Number(l.value) || 420;
       saveAudioSettings();
@@ -10811,7 +10811,7 @@
     }
 
     function buildAudioConfigHTML(p) {
-      return `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle);"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-weight:900;color:var(--accent-highlight);font-size:0.8rem;">🔊 声の速さ・音色・沈むタイミング微調整</span><button class="btn" style="padding:7px 10px;font-size:0.8rem;" onclick="testVoiceAudio()">🔊 音声テスト</button></div><div class="form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;"><div class="form-group"><label>🗣️ 声の速さ</label><select id="${p}VoiceRate" onchange="syncAudioSettingsUI('${p}')" style="font-size:0.85rem;padding:6px;"><option value="0.95"${audioCustomSettings.voiceRate === 0.95 ? ' selected' : ''}>ゆっくり(0.95x)</option><option value="1.05"${audioCustomSettings.voiceRate === 1.05 ? ' selected' : ''}>標準(1.05x)</option><option value="1.25"${audioCustomSettings.voiceRate === 1.25 ? ' selected' : ''}>速め(1.25x)</option></select></div><div class="form-group"><label>🔔 ビープ音</label><select id="${p}BeepTone" onchange="syncAudioSettingsUI('${p}')" style="font-size:0.85rem;padding:6px;"><option value="high"${audioCustomSettings.beepTone === 'high' ? ' selected' : ''}>クリア(大)</option><option value="normal"${audioCustomSettings.beepTone === 'normal' ? ' selected' : ''}>標準</option><option value="low"${audioCustomSettings.beepTone === 'low' ? ' selected' : ''}>マイルド</option></select></div><div class="form-group"><label>👟 沈むタイミング</label><select id="${p}UnweightMs" onchange="syncAudioSettingsUI('${p}')" style="font-size:0.85rem;padding:6px;"><option value="300"${audioCustomSettings.unweightLeadMs === 300 ? ' selected' : ''}>0.30秒</option><option value="420"${audioCustomSettings.unweightLeadMs === 420 ? ' selected' : ''}>0.42秒</option><option value="600"${audioCustomSettings.unweightLeadMs === 600 ? ' selected' : ''}>0.60秒</option></select></div></div></div>`;
+      return `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle);"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-weight:900;color:var(--accent-highlight);font-size:0.8rem;">🔊 声の速さ・音色・沈むタイミング微調整</span><button class="btn" style="padding:7px 10px;font-size:0.8rem;" onclick="testVoiceAudio()">🔊 音声テスト</button></div><div class="form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;"><div class="form-group"><label>🗣️ 声の速さ</label><select id="${p}VoiceRate" onchange="syncAudioSettingsUI('${p}')" style="font-size:0.85rem;padding:6px;"><option value="0.95"${audioCustomSettings.voiceRate === 0.95 ? ' selected' : ''}>ゆっくり(0.95x)</option><option value="1"${audioCustomSettings.voiceRate === 1 ? ' selected' : ''}>標準(1.0x)</option><option value="1.25"${audioCustomSettings.voiceRate === 1.25 ? ' selected' : ''}>速め(1.25x)</option></select></div><div class="form-group"><label>🔔 ビープ音</label><select id="${p}BeepTone" onchange="syncAudioSettingsUI('${p}')" style="font-size:0.85rem;padding:6px;"><option value="high"${audioCustomSettings.beepTone === 'high' ? ' selected' : ''}>クリア(大)</option><option value="normal"${audioCustomSettings.beepTone === 'normal' ? ' selected' : ''}>標準</option><option value="low"${audioCustomSettings.beepTone === 'low' ? ' selected' : ''}>マイルド</option></select></div><div class="form-group"><label>👟 沈むタイミング</label><select id="${p}UnweightMs" onchange="syncAudioSettingsUI('${p}')" style="font-size:0.85rem;padding:6px;"><option value="300"${audioCustomSettings.unweightLeadMs === 300 ? ' selected' : ''}>0.30秒</option><option value="420"${audioCustomSettings.unweightLeadMs === 420 ? ' selected' : ''}>0.42秒</option><option value="600"${audioCustomSettings.unweightLeadMs === 600 ? ' selected' : ''}>0.60秒</option></select></div></div></div>`;
     }
 
     function applyQuickPresetPose(k) {
@@ -12009,12 +12009,12 @@
       if (beatNum >= 5 && nextPhase) {
         nextCallStr = nextPhase.call;
         if (beatNum === 5 && document.getElementById('rjVoiceGuideMode').value !== 'mute') {
-          speakText(`次は、${nextPhase.call}`, 1.18);
+          speakText(`次は、${nextPhase.call}`); // 先読みコールも「声の速さ」設定に追随（旧: 1.18固定）
         }
       } else if (beatNum >= 6 && !nextPhase) {
         nextCallStr = "最後ピタッと静止";
         if (beatNum === 6 && document.getElementById('rjVoiceGuideMode').value !== 'mute') {
-          speakText("最後は、ピタッと止まる", 1.18);
+          speakText("最後は、ピタッと止まる"); // 先読みコールも「声の速さ」設定に追随（旧: 1.18固定）
         }
       }
 
@@ -14689,6 +14689,13 @@ function sharePoseResultImage() {
   function buildPopup(){
     if (document.getElementById('betaNoticeOverlay')) return;
     try { if (localStorage.getItem('badtore_beta_notice_off') === '1') return; } catch (e) {}
+    // 頻度緩和（2026-12-01）: 表示したら badtore_beta_notice_last に記録し、7日間は再表示しない。
+    // 「今後は表示しない」（badtore_beta_notice_off）とは別に、通常の閉じ方でも毎回は出さない。
+    try {
+      var _btLast = Number(localStorage.getItem('badtore_beta_notice_last') || 0);
+      if (_btLast && (Date.now() - _btLast) < 7 * 24 * 60 * 60 * 1000) return;
+      localStorage.setItem('badtore_beta_notice_last', String(Date.now()));
+    } catch (e) {}
     if (!document.body) return;
     var overlay = document.createElement('div');
     overlay.id = 'betaNoticeOverlay';
@@ -14730,7 +14737,10 @@ function sharePoseResultImage() {
       '<div style="margin-top:6px;">ホーム画面にこんなアイコンができます</div>' +
       '</div>' +
       '</div>' +
-      '<button type="button" class="btn" id="btInstallBackBtn" style="width:100%;padding:8px 10px;font-size:12px;margin-top:12px;">← 戻る</button>' +
+      '<div style="display:flex;gap:8px;margin-top:12px;">' +
+      '<button type="button" class="btn" id="btInstallBackBtn" style="flex:1;padding:8px 10px;font-size:12px;">← 戻る</button>' +
+      '<button type="button" class="btn" id="btInstallCloseBtn" style="flex:1;padding:8px 10px;font-size:12px;">閉じる</button>' +
+      '</div>' +
       '</div>' +
       '<div style="margin-top:12px;text-align:right;">' +
       '<label style="font-size:12px;color:var(--text-secondary);cursor:pointer;"><input type="checkbox" id="betaNoticeOffChk" style="vertical-align:middle;margin-right:4px;">今後は表示しない</label>' +
@@ -14748,6 +14758,7 @@ function sharePoseResultImage() {
     var btPage2 = document.getElementById('btNoticePage2');
     document.getElementById('betaNoticeGuideBtn').addEventListener('click', function(){ btPage1.style.display = 'none'; btPage2.style.display = ''; card.scrollTop = 0; });
     document.getElementById('btInstallBackBtn').addEventListener('click', function(){ btPage2.style.display = 'none'; btPage1.style.display = ''; card.scrollTop = 0; });
+    document.getElementById('btInstallCloseBtn').addEventListener('click', close);
     overlay.addEventListener('click', function(e){ if (e.target === overlay) close(); });
     document.getElementById('betaNoticeFeedbackBtn').addEventListener('click', function(){
       close();
