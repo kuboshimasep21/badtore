@@ -11856,11 +11856,12 @@
       const leftEl = document.getElementById('rjFootLeft');
       const rightEl = document.getElementById('rjFootRight');
 
-      // 2D改修（試作）：足の移動を拍の長さいっぱいに広げ、次の拍に着地するように滑らかにつなぐ
+      // 2D改修（試作）：足の移動を拍に同期させて滑らかにつなぐ
       // （従来は transition 0.11s 固定で、拍の大半が「移動済みの静止」になっていた）
+      // 移動は拍の88%で終え、最後にスッと落ちる曲線で着地のキレを出す（残り12%は構えの静止）
       const rjBeatMs = Math.round(60000 / (rhythmState.bpm || 122));
-      const rjMoveDur = Math.max(90, Math.round(rjBeatMs * 0.94));
-      const rjMoveEase = 'cubic-bezier(0.45, 0, 0.25, 1)';
+      const rjMoveDur = Math.max(90, Math.round(rjBeatMs * 0.88));
+      const rjMoveEase = 'cubic-bezier(0.5, 0, 0.15, 1)';
       [wrapEl, leftEl, rightEl].forEach(function (el) {
         if (!el) return;
         el.style.transitionDuration = rjMoveDur + 'ms';
