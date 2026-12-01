@@ -17147,6 +17147,7 @@ function sharePoseResultImage() {
 
   var btDrillFilter = 'all';
   var btDrillPlayerFilter = 'all';
+  var btDrillSearchText = '';
 
   /* 参考選手・方式フィルタ：referencePlayers の実データをもとに構成する。
      ダブルス組（渡辺／保木）は1グループにまとめ、五十嵐有紗は本人のグループに一本化する。
@@ -17181,10 +17182,14 @@ function sharePoseResultImage() {
     });
   }
 
-  /* カテゴリと参考選手・方式のAND条件でドリルの表示可否を判定する */
+  /* カテゴリと参考選手・方式と検索語のAND条件でドリルの表示可否を判定する */
   function btDrillMatchesFilters(d) {
     if (!d) return false;
     if (btDrillFilter !== 'all' && d.category !== btDrillFilter) return false;
+    if (btDrillSearchText) {
+      var hay = (d.name || '') + ' ' + (d.target || '') + ' ' + (d.category || '') + ' ' + (d.referencePlayers || []).join(' ');
+      if (hay.indexOf(btDrillSearchText) < 0) return false;
+    }
     if (btDrillPlayerFilter !== 'all') {
       var ok = (d.referencePlayers || []).some(function(p){ return btDrillPlayerKeyOfPlayer(p) === btDrillPlayerFilter; });
       if (!ok) return false;
@@ -17229,7 +17234,7 @@ function sharePoseResultImage() {
       menu.programSteps.forEach(function(st){
         var stDrills = st.drillIds.map(btDrillById).filter(btDrillMatchesFilters);
         if (!st.drillIds.length) {
-          if (btDrillFilter === 'all' && btDrillPlayerFilter === 'all') {
+          if (btDrillFilter === 'all' && btDrillPlayerFilter === 'all' && !btDrillSearchText) {
             body += '<div class="bt-drill-step bt-drill-step-soon"><span class="badge-version">' + (st.label || ('ステップ' + st.step)) + '</span> ' + st.title + ' <span class="bt-drill-soon">（準備中）</span></div>';
           }
           return;
@@ -17434,6 +17439,9 @@ function sharePoseResultImage() {
     try { if (typeof switchTab === 'function') switchTab('tab-drills'); } catch (e) {}
     btDrillFilter = 'all';
     btDrillPlayerFilter = 'all';
+    btDrillSearchText = '';
+    var searchEl = document.getElementById('btDrillSearch');
+    if (searchEl) searchEl.value = '';
     renderBtDrillLibrary();
     setTimeout(function(){
       var el = document.getElementById('btDrillMenu-' + menuId);
@@ -17612,7 +17620,7 @@ function sharePoseResultImage() {
       }).join('');
     }
     var html = '';
-    if (btDrillFilter === 'all' && btDrillPlayerFilter === 'all') {
+    if (btDrillFilter === 'all' && btDrillPlayerFilter === 'all' && !btDrillSearchText) {
       /* 絞り込みなしのときだけフィジカル系／コート系の見出しで分ける（フィルタ時は従来どおりフラット） */
       [['phys', 'フィジカル系'], ['court', 'コート系']].forEach(function(gd){
         var inner = BT_DRILL_MENUS.filter(function(m){ return btDrillMenuGroup(m) === gd[0]; }).map(btDrillMenuHtml).join('');
@@ -17621,7 +17629,7 @@ function sharePoseResultImage() {
     } else {
       html = BT_DRILL_MENUS.map(btDrillMenuHtml).join('');
     }
-    bodyEl.innerHTML = html || '<div class="bt-drill-empty">条件に合うドリルがありません。カテゴリや参考選手・方式の絞り込みを変えてみてください</div>';
+    bodyEl.innerHTML = html || '<div class="bt-drill-empty">条件に合うドリルがありません。検索や絞り込みを変えてみてください</div>';
   }
 
   function btDrillSetFilter(cat) {
@@ -17631,6 +17639,11 @@ function sharePoseResultImage() {
 
   function btDrillSetPlayerFilter(key) {
     btDrillPlayerFilter = key || 'all';
+    renderBtDrillLibrary();
+  }
+
+  function btDrillSetSearch(text) {
+    btDrillSearchText = String(text || '').trim();
     renderBtDrillLibrary();
   }
 
@@ -17699,6 +17712,7 @@ function sharePoseResultImage() {
     card.innerHTML = ''
       + '<div class="card-header"><div class="card-title"><span>📚 ドリル（プロ式メニュー）</span></div></div>'
       + '<div class="bt-drill-safety">⚠️ ' + BT_DRILL_SAFETY_COMMON + '</div>'
+      + '<input type="search" id="btDrillSearch" placeholder="🔍 ドリル名・狙いで検索" oninput="btDrillSetSearch(this.value)" style="width:100%;padding:9px 10px;font-size:0.9rem;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-surface);color:var(--text-primary);margin-bottom:10px;">'
       + '<div class="bt-drill-filter-label">カテゴリ</div>'
       + '<div class="bt-drill-filters" id="btDrillFilters"></div>'
       + '<div class="bt-drill-filter-label">参考選手・方式</div>'
@@ -17747,6 +17761,7 @@ function sharePoseResultImage() {
 
   window.btDrillSetFilter = btDrillSetFilter;
   window.btDrillSetPlayerFilter = btDrillSetPlayerFilter;
+  window.btDrillSetSearch = btDrillSetSearch;
   window.btDrillGoToWorkingMenu = btDrillGoToWorkingMenu;
   window.btDrillOpenMenu = btDrillOpenMenu;
   window.btDrillHideAddedFeedback = btDrillHideAddedFeedback;
@@ -20700,6 +20715,10 @@ function sharePoseResultImage() {
 (function () {
   'use strict';
   var LS_KEY = 'badtore_game_practice_v1';
+  var NAMES_KEY = 'badtore_game_practice_names_v1';
+  /* 参加者名リストは表とは別に保存する（表を消しても名前は残り、次回そのまま使える） */
+  function gpSaveNames(text) { try { localStorage.setItem(NAMES_KEY, text || ''); } catch (e) {} }
+  function gpLoadNames() { try { return localStorage.getItem(NAMES_KEY) || ''; } catch (e) { return ''; } }
 
   /* ---------- 純粋関数（テスト可能） ---------- */
   function gpEsc(s) {
@@ -20933,6 +20952,7 @@ function sharePoseResultImage() {
     var seen = {}, uniq = [];
     names.forEach(function (nm) { if (!seen[nm]) { seen[nm] = 1; uniq.push(nm); } });
     names = uniq;
+    gpSaveNames(names.join('\n'));
     var msg = root.querySelector('#gpMsg');
     if (S.mode === 'singles' && names.length < 2) { msg.textContent = '名前を2人以上入れてください。'; return; }
     if (S.mode === 'doubles' && names.length < 4) { msg.textContent = '名前を4人以上入れてください。'; return; }
@@ -20963,7 +20983,7 @@ function sharePoseResultImage() {
     card.innerHTML =
       '<div class="card-header"><div class="card-title"><span>🏸 ゲーム練習の組み合わせ表</span></div></div>'
       + '<div id="gpForm">'
-      + '<div style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:8px;">人数と名前を入れると、ゲーム練習の対戦組み合わせを自動で組みます。ダブルスは毎ゲーム、ペアと相手がなるべく重ならないようにします。</div>'
+      + '<div style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:8px;">人数と名前を入れると、ゲーム練習の対戦組み合わせを自動で組みます。ダブルスは毎ゲーム、ペアと相手がなるべく重ならないようにします。名前はこの端末に保存されるので、次回もそのまま使えます。</div>'
       + '<div class="btn-group" style="margin-bottom:8px;">'
       + '<button class="btn btn-emerald" id="gpModeDoubles" style="padding:8px 14px;" onclick="btGamePractice.setMode(\'doubles\')">ダブルス</button>'
       + '<button class="btn btn-cyan-outline" id="gpModeSingles" style="padding:8px 14px;" onclick="btGamePractice.setMode(\'singles\')">シングルス総当たり</button>'
@@ -20981,6 +21001,13 @@ function sharePoseResultImage() {
     panel.appendChild(card);
     root = card;
     if (gpLoad()) { /* 保存済みの表を復元 */ }
+    var gpTa = card.querySelector('#gpNames');
+    if (gpTa) {
+      var gpSavedNames = gpLoadNames();
+      if (gpSavedNames) gpTa.value = gpSavedNames;
+      else if (S.names && S.names.length) gpTa.value = S.names.join('\n');
+      gpTa.addEventListener('input', function () { gpSaveNames(gpTa.value); });
+    }
     gpRender();
     gpSyncModeUI();
     return true;
