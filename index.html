@@ -3134,9 +3134,9 @@
 
                   <optgroup label="👟 リアクションステップ編">
 
-                    <option value="reaction_unweight">👟 リアクション［軽く沈む］（沈み込みの速さ・一歩目の速さ）</option>
+                    <option value="reaction_unweight">👟 抜重（沈み込みの速さ・一歩目の速さ）</option>
 
-                    <option value="reaction_jump">🦘 リアクション［飛び込み］（着地の沈み込み・蹴り出しの強さ）</option>
+                    <option value="reaction_jump">🦘 リアクションステップ（着地の沈み込み・蹴り出しの強さ）</option>
 
                   </optgroup>
 
@@ -3186,9 +3186,9 @@
 
                   <div class="bt-shot-chip-row">
 
-                    <button type="button" class="bt-shot-chip" data-shot-value="reaction_unweight" onclick="btSelectShotType('reaction_unweight')">👟 リアクション［軽く沈む］</button>
+                    <button type="button" class="bt-shot-chip" data-shot-value="reaction_unweight" onclick="btSelectShotType('reaction_unweight')">👟 抜重</button>
 
-                    <button type="button" class="bt-shot-chip" data-shot-value="reaction_jump" onclick="btSelectShotType('reaction_jump')">🦘 リアクション［飛び込み］</button>
+                    <button type="button" class="bt-shot-chip" data-shot-value="reaction_jump" onclick="btSelectShotType('reaction_jump')">🦘 リアクションステップ</button>
 
                   </div>
 
@@ -6228,21 +6228,21 @@
 
       reaction_unweight: {
 
-        title: "リアクション［軽く沈むパターン］",
+        title: "抜重",
 
         focus: "lower", idealShoulder: 85, idealElbow: 115, idealKnee: 124,
 
-        desc: "🎯 <b>リアクション［軽く沈む］100点基準:</b> ①下半身（膝の曲がり具合の沈み込み：基準124°：55%）、②動き出しの速さ（腰の落下速度＋手首速度：45%）で採点します。"
+        desc: "🎯 <b>抜重 100点基準:</b> ①下半身（膝の曲がり具合の沈み込み：基準124°：55%）、②動き出しの速さ（腰の落下速度＋手首速度：45%）で採点します。"
 
       },
 
       reaction_jump: {
 
-        title: "リアクション［飛び込みパターン］",
+        title: "リアクションステップ",
 
         focus: "lower", idealShoulder: 90, idealElbow: 120, idealKnee: 120,
 
-        desc: "🎯 <b>リアクション［飛び込み］100点基準:</b> ①下半身（膝の曲がり具合のタメ：基準120°：55%）、②動き出しの速さ（45%）で採点します。"
+        desc: "🎯 <b>リアクションステップ 100点基準:</b> ①下半身（膝の曲がり具合のタメ：基準120°：55%）、②動き出しの速さ（45%）で採点します。"
 
       },
 
@@ -13849,8 +13849,8 @@ function sharePoseResultImage() {
     drive: '💨 ドライブ', drop: '🎯 ドロップ', net: '🕸️ ネット', serve: '🎾 サーブ',
     receive: '🧲 レシーブ', push: '👉 プッシュ', lob: '🚀 ロブ',
     jump_smash: '🚀 ジャンピングスマッシュ', serve_short: '🎾 ショートサーブ', serve_long: '🎾 ロングサーブ',
-    cross_hairpin: '🕸️ クロスヘアピン', cut_reverse: '✂️ カット', reaction_unweight: '⚡ リアクション（軽く沈む）',
-    reaction_jump: '⚡ リアクション（飛び込み）'
+    cross_hairpin: '🕸️ クロスヘアピン', cut_reverse: '✂️ カット', reaction_unweight: '⚡ 抜重',
+    reaction_jump: '⚡ リアクションステップ'
   };
 
   var sb = null;
@@ -21193,7 +21193,7 @@ points: [
 '打点は腰より低く保ち、高く深く相手コートの奥へ運ぶ',
 '打ち終わりはラケットが肩より上まで振り抜けるようにフォロースルーする'
 ]},
-{ key: 'reaction_unweight', group: 2, label: '👟 リアクション［軽く沈む］',
+{ key: 'reaction_unweight', group: 2, label: '👟 抜重',
 videos: [
 { label: '【一歩目が変わる!!】速い人はやっている！フットワークが変わる「抜重」のやり方（ホセチャンネル）', url: 'https://www.youtube.com/watch?v=AjH9qSes0rA'}
 ],
@@ -21204,7 +21204,7 @@ points: [
 '沈み込みの反動で、行きたい方向と反対の足で床を蹴って一歩目を出す',
 '着地で止まらず、そのままシャトルへ向かって動き続ける'
 ]},
-{ key: 'reaction_jump', group: 2, label: '🦘 リアクション［飛び込み］',
+{ key: 'reaction_jump', group: 2, label: '🦘 リアクションステップ',
 videos: [
 { label: '動き出しが爆速になる！リアクションステップのコツをお伝えします！（ありTube）', url: 'https://www.youtube.com/watch?v=DBSm6rSj2PM'}
 ],
