@@ -2232,17 +2232,19 @@
 
     <button class="nav-tab" onclick="switchTab('tab-reflex')" id="btn-tab-reflex">⚡ 2.反応</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-pose')" id="btn-tab-pose">🎥 3.フォーム診断</button>
+    <button class="nav-tab" onclick="switchTab('tab-basics')" id="btn-tab-basics">🎯 3.基礎</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-score')" id="btn-tab-score">🧮 6.スコア</button>
+    <button class="nav-tab" onclick="switchTab('tab-pose')" id="btn-tab-pose">🎥 4.フォーム診断</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-racket')" id="btn-tab-racket">🏸 7.ラケット</button>
+    <button class="nav-tab" onclick="switchTab('tab-score')" id="btn-tab-score">🧮 7.スコア</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-profile')" id="btn-tab-profile">👤 8.メンバー</button>
+    <button class="nav-tab" onclick="switchTab('tab-racket')" id="btn-tab-racket">🏸 8.ラケット</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-progress')" id="btn-tab-progress">👥 9.進捗</button>
+    <button class="nav-tab" onclick="switchTab('tab-profile')" id="btn-tab-profile">👤 9.メンバー</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-guide')" id="btn-tab-guide">📖 10.ガイド</button>
+    <button class="nav-tab" onclick="switchTab('tab-progress')" id="btn-tab-progress">👥 10.進捗</button>
+
+    <button class="nav-tab" onclick="switchTab('tab-guide')" id="btn-tab-guide">📖 11.ガイド</button>
 
   </nav>
 
@@ -3020,7 +3022,75 @@
 
     <!-- =========================================================
 
-         TAB 3: 🎥 構え＆全10種目AI骨格解析（動画独立パイプライン・区間切り出し・瞬間キャプチャ）
+         TAB 3: 🎯 基礎（お手本）— ショット別のお手本動画とフォームのポイント（試作：スマッシュのみ）
+
+    ========================================================== -->
+
+    <section id="tab-basics" class="tab-panel">
+
+      <div class="card">
+
+        <div class="card-header">
+
+          <div class="card-title"><span>🎯 基礎（お手本）</span></div>
+
+        </div>
+
+        <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:6px;">ショットごとのお手本動画とフォームのポイント。見てから撮ると、診断の見え方が変わります。</p>
+
+        <p style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:12px;">※ 試作版：いまはスマッシュのみ。他のショットは順次追加予定です。</p>
+
+        <div class="card" style="background:var(--bg-panel);margin-bottom:0;">
+
+          <div class="card-title" style="margin-bottom:8px;"><span>💥 スマッシュ</span></div>
+
+          <div style="font-size:0.85rem;margin-bottom:10px;">
+
+            🎬 お手本動画：<br>
+
+            <a href="https://www.youtube.com/watch?v=UNYfT6zRpk0" target="_blank" rel="noopener" style="color:var(--accent-secondary);">【解説】スマッシュ！力入れるのは一瞬！（桃田賢斗 公式YouTube『桃CHANNEL』）</a><br>
+
+            <a href="https://www.youtube.com/watch?v=lBHJHO0gI0E" target="_blank" rel="noopener" style="color:var(--accent-secondary);">スマッシュの緩急！球速を上げる練習方法（YouTube）</a>
+
+          </div>
+
+          <div style="font-weight:900;font-size:0.85rem;margin-bottom:4px;">フォームのポイント</div>
+
+          <ul style="margin:0 0 10px;padding-left:20px;font-size:0.85rem;color:var(--text-secondary);">
+
+            <li style="margin-bottom:3px;">構え・移動：シャトルの落下点に早めに入り、横向き（利き手と反対の足を前）で構える</li>
+
+            <li style="margin-bottom:3px;">テイクバック：肘を肩の高さまで上げてしっかり引く。膝を軽く曲げて体の回転でタメを作る</li>
+
+            <li style="margin-bottom:3px;">インパクト：一番高い打点で肘を伸ばし切り、力は最後の一瞬だけ入れる（腕の回内と手首の返し）</li>
+
+            <li>フォロースルー：振り切ったらすぐ構えに戻る</li>
+
+          </ul>
+
+          <div style="font-weight:900;font-size:0.85rem;margin-bottom:4px;">このアプリの診断基準（アプリ独自の目安）</div>
+
+          <div id="btBasicsSmashIdeal" style="font-size:0.85rem;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:8px;padding:8px 10px;margin-bottom:12px;"></div>
+
+          <div class="btn-group">
+
+            <button class="btn btn-emerald" onclick="btBasicsDiagnoseSmash()">🎥 このショットを診断する</button>
+
+            <button class="btn btn-cyan-outline" onclick="btBasicsShowSmashDrills()">📚 スマッシュのドリルを見る</button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- =========================================================
+
+         TAB 4: 🎥 構え＆全10種目AI骨格解析（動画独立パイプライン・区間切り出し・瞬間キャプチャ）
 
     ========================================================== -->
 
@@ -11195,20 +11265,20 @@
       }
     };
 
-    // 📋 TAB 4: メニュー作成＋📚 TAB 5: ドリル集（フォーム診断の後・スコアの前に並べて配置。ガイドは10番目のまま）
+    // 📋 TAB 5: メニュー作成＋📚 TAB 6: ドリル集（フォーム診断の後・スコアの前に並べて配置。ガイドは11番目）
     // AI相談は販売版（有料キー前提）で復活予定。それまで UI・実行経路とも Coming Soon でゲートする（Phase 2 課金の BILLING_COMING_SOON と同じパターン。本ファイルには課金コードが無いため、この定数が相談ゲートの単一の置き場）
     const AI_CONSULT_COMING_SOON = true;
     function injectMenuPlannerTab() {
       const nav = document.querySelector('.nav-scroller'), guideBtn = document.getElementById('btn-tab-guide');
       const anchorBtn = document.getElementById('btn-tab-score') || document.getElementById('btn-tab-racket') || guideBtn;
-      if (guideBtn) guideBtn.textContent = '📖 10.ガイド';
+      if (guideBtn) guideBtn.textContent = '📖 11.ガイド';
       if (nav && !document.getElementById('btn-tab-menu')) {
-        const b = document.createElement('button'); b.className = 'nav-tab'; b.id = 'btn-tab-menu'; b.textContent = '📋 4.メニュー';
+        const b = document.createElement('button'); b.className = 'nav-tab'; b.id = 'btn-tab-menu'; b.textContent = '📋 5.メニュー';
         b.onclick = () => switchTab('tab-menu');
         if (anchorBtn) nav.insertBefore(b, anchorBtn); else nav.appendChild(b);
       }
       if (nav && !document.getElementById('btn-tab-drills')) {
-        const db = document.createElement('button'); db.className = 'nav-tab'; db.id = 'btn-tab-drills'; db.textContent = '📚 5.ドリル';
+        const db = document.createElement('button'); db.className = 'nav-tab'; db.id = 'btn-tab-drills'; db.textContent = '📚 6.ドリル';
         db.onclick = () => switchTab('tab-drills');
         if (anchorBtn) nav.insertBefore(db, anchorBtn); else nav.appendChild(db);
       }
@@ -21065,6 +21135,50 @@ function sharePoseResultImage() {
     if (++tries < 20) setTimeout(gpBoot, 300);
   })();
 })();
+</script>
+
+<script id="badtore-basics">
+  /* 🎯 基礎タブ（試作：スマッシュのみ）
+     - 診断基準ボックスには SHOT_IDEAL_MODELS.smash.desc をそのまま流し込む（文言・数値の二重管理を避ける）
+     - 診断ボタン：ショット種別をスマッシュに切り替えてフォーム診断タブへ
+     - ドリルボタン：ドリル集タブへ移動し、検索欄に「スマッシュ」を入れて絞り込む */
+  function btBasicsFillIdeal() {
+    var box = document.getElementById('btBasicsSmashIdeal');
+    if (!box) return true;
+    try {
+      if (typeof SHOT_IDEAL_MODELS !== 'undefined' && SHOT_IDEAL_MODELS.smash && SHOT_IDEAL_MODELS.smash.desc) {
+        box.innerHTML = SHOT_IDEAL_MODELS.smash.desc;
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  (function btBasicsBoot() {
+    var tries = 0;
+    var iv = setInterval(function () {
+      if (btBasicsFillIdeal() || ++tries > 40) clearInterval(iv);
+    }, 250);
+  })();
+
+  function btBasicsDiagnoseSmash() {
+    if (typeof btSelectShotType === 'function') btSelectShotType('smash');
+    if (typeof switchTab === 'function') switchTab('tab-pose');
+  }
+
+  function btBasicsShowSmashDrills() {
+    if (typeof switchTab === 'function') switchTab('tab-drills');
+    var tries = 0;
+    var iv = setInterval(function () {
+      var el = document.getElementById('btDrillSearch');
+      if (el) {
+        el.value = 'スマッシュ';
+        if (typeof window.btDrillSetSearch === 'function') window.btDrillSetSearch('スマッシュ');
+        clearInterval(iv);
+      } else if (++tries > 40) {
+        clearInterval(iv);
+      }
+    }, 100);
+  }
 </script>
 
 </body>
