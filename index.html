@@ -2232,17 +2232,19 @@
 
     <button class="nav-tab" onclick="switchTab('tab-reflex')" id="btn-tab-reflex">⚡ 2.反応</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-pose')" id="btn-tab-pose">🎥 3.フォーム診断</button>
+    <button class="nav-tab" onclick="switchTab('tab-basics')" id="btn-tab-basics">🎯 3.基礎</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-score')" id="btn-tab-score">🧮 6.スコア</button>
+    <button class="nav-tab" onclick="switchTab('tab-pose')" id="btn-tab-pose">🎥 4.フォーム診断</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-racket')" id="btn-tab-racket">🏸 7.ラケット</button>
+    <button class="nav-tab" onclick="switchTab('tab-score')" id="btn-tab-score">🧮 7.スコア</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-profile')" id="btn-tab-profile">👤 8.メンバー</button>
+    <button class="nav-tab" onclick="switchTab('tab-racket')" id="btn-tab-racket">🏸 8.ラケット</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-progress')" id="btn-tab-progress">👥 9.進捗</button>
+    <button class="nav-tab" onclick="switchTab('tab-profile')" id="btn-tab-profile">👤 9.メンバー</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-guide')" id="btn-tab-guide">📖 10.ガイド</button>
+    <button class="nav-tab" onclick="switchTab('tab-progress')" id="btn-tab-progress">👥 10.進捗</button>
+
+    <button class="nav-tab" onclick="switchTab('tab-guide')" id="btn-tab-guide">📖 11.ガイド</button>
 
   </nav>
 
@@ -3020,7 +3022,35 @@
 
     <!-- =========================================================
 
-         TAB 3: 🎥 構え＆全10種目AI骨格解析（動画独立パイプライン・区間切り出し・瞬間キャプチャ）
+         TAB 3: 🎯 基礎（お手本）— ショット別のお手本動画とフォームのポイント（試作：スマッシュのみ）
+
+    ========================================================== -->
+
+    <section id="tab-basics" class="tab-panel">
+
+      <div class="card">
+
+        <div class="card-header">
+
+          <div class="card-title"><span>🎯 基礎（お手本）</span></div>
+
+        </div>
+
+        <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:12px;">ショットごとのお手本動画とフォームのポイント。見てから撮ると、診断の見え方が変わります。見たいショットを選んでください。</p>
+
+        <div id="btBasicsChips" style="margin-bottom:12px;"></div>
+
+        <div id="btBasicsCards"></div>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- =========================================================
+
+         TAB 4: 🎥 構え＆全10種目AI骨格解析（動画独立パイプライン・区間切り出し・瞬間キャプチャ）
 
     ========================================================== -->
 
@@ -3104,9 +3134,9 @@
 
                   <optgroup label="👟 リアクションステップ編">
 
-                    <option value="reaction_unweight">👟 リアクション［軽く沈む］（沈み込みの速さ・一歩目の速さ）</option>
+                    <option value="reaction_unweight">👟 抜重（沈み込みの速さ・一歩目の速さ）</option>
 
-                    <option value="reaction_jump">🦘 リアクション［飛び込み］（着地の沈み込み・蹴り出しの強さ）</option>
+                    <option value="reaction_jump">🦘 リアクションステップ（着地の沈み込み・蹴り出しの強さ）</option>
 
                   </optgroup>
 
@@ -3156,9 +3186,9 @@
 
                   <div class="bt-shot-chip-row">
 
-                    <button type="button" class="bt-shot-chip" data-shot-value="reaction_unweight" onclick="btSelectShotType('reaction_unweight')">👟 リアクション［軽く沈む］</button>
+                    <button type="button" class="bt-shot-chip" data-shot-value="reaction_unweight" onclick="btSelectShotType('reaction_unweight')">👟 抜重</button>
 
-                    <button type="button" class="bt-shot-chip" data-shot-value="reaction_jump" onclick="btSelectShotType('reaction_jump')">🦘 リアクション［飛び込み］</button>
+                    <button type="button" class="bt-shot-chip" data-shot-value="reaction_jump" onclick="btSelectShotType('reaction_jump')">🦘 リアクションステップ</button>
 
                   </div>
 
@@ -3764,7 +3794,7 @@
 
           <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:6px;">
 
-            Googleでログインすると、練習記録・自己ベスト・XPがクラウドに自動保存され、別のスマホでも続きが見られます。家族グループを作ると「👥 9.進捗」で家族の進捗も共有できます。ログインしなくても今まで通り使えます。
+            Googleでログインすると、練習記録・自己ベスト・XPがクラウドに自動保存され、別のスマホでも続きが見られます。家族グループを作ると「👥 10.進捗」で家族の進捗も共有できます。ログインしなくても今まで通り使えます。
 
           </p>
 
@@ -6198,21 +6228,21 @@
 
       reaction_unweight: {
 
-        title: "リアクション［軽く沈むパターン］",
+        title: "抜重",
 
         focus: "lower", idealShoulder: 85, idealElbow: 115, idealKnee: 124,
 
-        desc: "🎯 <b>リアクション［軽く沈む］100点基準:</b> ①下半身（膝の曲がり具合の沈み込み：基準124°：55%）、②動き出しの速さ（腰の落下速度＋手首速度：45%）で採点します。"
+        desc: "🎯 <b>抜重 100点基準:</b> ①下半身（膝の曲がり具合の沈み込み：基準124°：55%）、②動き出しの速さ（腰の落下速度＋手首速度：45%）で採点します。"
 
       },
 
       reaction_jump: {
 
-        title: "リアクション［飛び込みパターン］",
+        title: "リアクションステップ",
 
         focus: "lower", idealShoulder: 90, idealElbow: 120, idealKnee: 120,
 
-        desc: "🎯 <b>リアクション［飛び込み］100点基準:</b> ①下半身（膝の曲がり具合のタメ：基準120°：55%）、②動き出しの速さ（45%）で採点します。"
+        desc: "🎯 <b>リアクションステップ 100点基準:</b> ①下半身（膝の曲がり具合のタメ：基準120°：55%）、②動き出しの速さ（45%）で採点します。"
 
       },
 
@@ -11195,20 +11225,20 @@
       }
     };
 
-    // 📋 TAB 4: メニュー作成＋📚 TAB 5: ドリル集（フォーム診断の後・スコアの前に並べて配置。ガイドは10番目のまま）
+    // 📋 TAB 5: メニュー作成＋📚 TAB 6: ドリル集（フォーム診断の後・スコアの前に並べて配置。ガイドは11番目）
     // AI相談は販売版（有料キー前提）で復活予定。それまで UI・実行経路とも Coming Soon でゲートする（Phase 2 課金の BILLING_COMING_SOON と同じパターン。本ファイルには課金コードが無いため、この定数が相談ゲートの単一の置き場）
     const AI_CONSULT_COMING_SOON = true;
     function injectMenuPlannerTab() {
       const nav = document.querySelector('.nav-scroller'), guideBtn = document.getElementById('btn-tab-guide');
       const anchorBtn = document.getElementById('btn-tab-score') || document.getElementById('btn-tab-racket') || guideBtn;
-      if (guideBtn) guideBtn.textContent = '📖 10.ガイド';
+      if (guideBtn) guideBtn.textContent = '📖 11.ガイド';
       if (nav && !document.getElementById('btn-tab-menu')) {
-        const b = document.createElement('button'); b.className = 'nav-tab'; b.id = 'btn-tab-menu'; b.textContent = '📋 4.メニュー';
+        const b = document.createElement('button'); b.className = 'nav-tab'; b.id = 'btn-tab-menu'; b.textContent = '📋 5.メニュー';
         b.onclick = () => switchTab('tab-menu');
         if (anchorBtn) nav.insertBefore(b, anchorBtn); else nav.appendChild(b);
       }
       if (nav && !document.getElementById('btn-tab-drills')) {
-        const db = document.createElement('button'); db.className = 'nav-tab'; db.id = 'btn-tab-drills'; db.textContent = '📚 5.ドリル';
+        const db = document.createElement('button'); db.className = 'nav-tab'; db.id = 'btn-tab-drills'; db.textContent = '📚 6.ドリル';
         db.onclick = () => switchTab('tab-drills');
         if (anchorBtn) nav.insertBefore(db, anchorBtn); else nav.appendChild(db);
       }
@@ -12254,7 +12284,7 @@
               <div style="font-size:0.8rem;color:var(--text-primary);line-height:1.55;">
                 <b>① 足元のバネ作り：</b>「🏃 1.フットワーク」➔「🎵 モード②：リズムジャンプ」で50秒間、母趾球で弾む。<br>
                 <b>② 一歩目の反応（軽く沈む）：</b>「⚡ 2.反応」のクイック起動ボタンでネオン矢印またはカメラで一歩目の速さ測定。<br>
-                <b>③ 構え・素振り確認：</b>「🎥 3.フォーム診断」で手首を立てた構えと最高打点レーザーをチェック！
+                <b>③ 構え・素振り確認：</b>「🎥 4.フォーム診断」で手首を立てた構えと最高打点レーザーをチェック！
               </div>
             </div>
 
@@ -12263,7 +12293,7 @@
                 🏟️ 体育館で練習するとき（1人〜少人数・2.5時間など）
               </div>
               <div style="font-size:0.8rem;color:var(--text-primary);line-height:1.55;">
-                <b>① 時間割を作る：</b>「📋 4.メニュー」を開き、「練習人数（1人/2人/3人）」と「持ち時間（150分など）」を選んで<b>［✨ この条件で編成する］</b>を押します。<br>
+                <b>① 時間割を作る：</b>「📋 5.メニュー」を開き、「練習人数（1人/2人/3人）」と「持ち時間（150分など）」を選んで<b>［✨ この条件で編成する］</b>を押します。<br>
                 <b>② 黄金順序で練習：</b>いきなり基礎打ちをせず、「軽く沈む・フットワーク矯正 ➔ 手投げ分解ノック ➔ 基礎打ち ➔ 半面パターン」の順で各行の<b>［▶️ 今すぐ開始］</b>を押して進めます。
               </div>
             </div>
@@ -12273,7 +12303,7 @@
                 🎬 動画フォーム診断 ＆ ⚡ スマッシュ球速(km/h)計測
               </div>
               <div style="font-size:0.8rem;color:var(--text-primary);line-height:1.55;">
-                <b>① 動画の即時診断：</b>「🎥 3.フォーム診断」で<b>［📁 動画読込］</b>を選ぶだけで自動採点されます。長い動画は「📍開始(A)〜🏁終了(B)」で切り出せます。<br>
+                <b>① 動画の即時診断：</b>「🎥 4.フォーム診断」で<b>［📁 動画読込］</b>を選ぶだけで自動採点されます。長い動画は「📍開始(A)〜🏁終了(B)」で切り出せます。<br>
                 <b>② 球速(km/h)を測る：</b>動画パネルの<b>［⚡ 球速測定］</b>を押し、<b>［⏪ -1コマ］［⏩ +1コマ］</b>でインパクトの瞬間（①打点記録）とネット通過/着弾（②到達記録）の2箇所を押すだけで推定球速が出ます。
               </div>
             </div>
@@ -12968,8 +12998,8 @@ function sharePoseResultImage() {
   var GUIDE_KEY = 'badtore_onboarding_guide_seen_v1';
   var STEPS = [
     { title: '👋 ようこそ、バドトレPROへ！', body: 'バドミントン専用のAI動作解析＆実践トレーニングアプリです。フットワーク・一歩目の速さ・フォーム分析・スコア管理まで、日々の練習をまるごとサポートします。' },
-    { title: '🎥 AIフォーム分析の使い方', body: '「3.フォーム診断」タブで動画を読み込むかカメラを起動すると、姿勢を自動で解析してスコアと改善アドバイスを表示します。診断結果は「📸 診断結果を画像でシェア」ボタンから、画像で保存・共有もできます。' },
-    { title: '💾 データの保存について', body: '記録や自己ベストは、この端末の中に自動で保存されます。機種変更のときは「8.メンバー」タブの「📲 別の端末へデータを移す」でバックアップしておきましょう。詳しい使い方は「10.ガイド」タブにもあります。' }
+    { title: '🎥 AIフォーム分析の使い方', body: '「4.フォーム診断」タブで動画を読み込むかカメラを起動すると、姿勢を自動で解析してスコアと改善アドバイスを表示します。診断結果は「📸 診断結果を画像でシェア」ボタンから、画像で保存・共有もできます。' },
+    { title: '💾 データの保存について', body: '記録や自己ベストは、この端末の中に自動で保存されます。機種変更のときは「9.メンバー」タブの「📲 別の端末へデータを移す」でバックアップしておきましょう。詳しい使い方は「11.ガイド」タブにもあります。' }
   ];
   var idx = 0;
   var overlay = null, titleEl = null, bodyEl = null, dotsEl = null, prevBtn = null, nextBtn = null;
@@ -13819,8 +13849,8 @@ function sharePoseResultImage() {
     drive: '💨 ドライブ', drop: '🎯 ドロップ', net: '🕸️ ネット', serve: '🎾 サーブ',
     receive: '🧲 レシーブ', push: '👉 プッシュ', lob: '🚀 ロブ',
     jump_smash: '🚀 ジャンピングスマッシュ', serve_short: '🎾 ショートサーブ', serve_long: '🎾 ロングサーブ',
-    cross_hairpin: '🕸️ クロスヘアピン', cut_reverse: '✂️ カット', reaction_unweight: '⚡ リアクション（軽く沈む）',
-    reaction_jump: '⚡ リアクション（飛び込み）'
+    cross_hairpin: '🕸️ クロスヘアピン', cut_reverse: '✂️ カット', reaction_unweight: '⚡ 抜重',
+    reaction_jump: '⚡ リアクションステップ'
   };
 
   var sb = null;
@@ -14180,7 +14210,7 @@ function sharePoseResultImage() {
   }
 
   window.cloudCreateGroup = async function () {
-    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「8.メンバー」タブの☁️カードから）。'); return; }
+    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「9.メンバー」タブの☁️カードから）。'); return; }
     var input = document.getElementById('cloudGroupNameInput');
     var name = ((input && input.value) || '').trim() || '家族グループ';
     var gid = newUuid();
@@ -14194,7 +14224,7 @@ function sharePoseResultImage() {
   };
 
   window.cloudJoinGroup = async function () {
-    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「8.メンバー」タブの☁️カードから）。'); return; }
+    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「9.メンバー」タブの☁️カードから）。'); return; }
     var input = document.getElementById('cloudJoinCodeInput');
     var code = ((input && input.value) || '').trim();
     if (!code) { alert('招待コードを入力してください。'); return; }
@@ -14268,7 +14298,7 @@ function sharePoseResultImage() {
     }
     if (!cloudUser) {
       orderProgressCards(true);
-      var msg = '<div style="font-size:0.78rem;color:var(--text-secondary);">ログインすると家族の進捗が見られます。「8.メンバー」タブの「☁️ クラウド保存＆家族グループ共有」カードからGoogleでログインしてください。</div>';
+      var msg = '<div style="font-size:0.78rem;color:var(--text-secondary);">ログインすると家族の進捗が見られます。「9.メンバー」タブの「☁️ クラウド保存＆家族グループ共有」カードからGoogleでログインしてください。</div>';
       pc.innerHTML = msg;
       gc.innerHTML = msg;
       return;
@@ -16383,12 +16413,12 @@ function sharePoseResultImage() {
       referencePlayers: [],
       originType: 'sourced',
       sources: [
-        { label: 'ヒカリJPバドミントンTV：ダブルスのバックハンドによるショートサービスの打ち方', url: 'https://www.youtube.com/watch?v=R6YVC3XYAUc' },
+        { label: 'TAGO KEN：コレは本当見て‼️サーブの極意', url: 'https://www.youtube.com/watch?v=mGGd7g3uKhA' },
         { label: 'バドミントンアカデミー：レッスンDVD「ショートサービス」ダイジェスト', url: 'https://www.youtube.com/watch?v=OyRXsYHahzY' },
         { label: 'Swift Badminton：Perfect Badminton Low Serve Every Time', url: 'https://www.youtube.com/watch?v=O4X0LL7t2ys' }
       ],
       videos: [
-        { label: 'ダブルスのバックハンドによるショートサービスの打ち方（ヒカリJPバドミントンTV）', url: 'https://www.youtube.com/watch?v=R6YVC3XYAUc' },
+        { label: 'コレは本当見て‼️サーブの極意（TAGO KEN）', url: 'https://www.youtube.com/watch?v=mGGd7g3uKhA' },
         { label: 'バドミントンアカデミーレッスンDVD～ショートサービス～（バドミントンアカデミー）', url: 'https://www.youtube.com/watch?v=OyRXsYHahzY' },
         { label: 'Perfect Badminton Low Serve Every Time - BEST METHOD（Swift Badminton）', url: 'https://www.youtube.com/watch?v=O4X0LL7t2ys' }
       ],
@@ -16419,12 +16449,12 @@ function sharePoseResultImage() {
       referencePlayers: [],
       originType: 'sourced',
       sources: [
-        { label: '【バドミントンロングサービス】初心者でもシングルスで奥まで飛ばす打ち方とコツ（スローモーション解説）', url: 'https://www.youtube.com/watch?v=GQ6sOc_wzrI' },
+        { label: 'KOKACARE：【初心者必見】ロングサーブを奥まで飛ばしたい！打ち方を3ステップで教えます！', url: 'https://www.youtube.com/watch?v=nPisWSpJwRQ' },
         { label: 'Badminton Famly：HIGH SERVE technique in badminton', url: 'https://www.youtube.com/watch?v=-stU4x4w7to' },
         { label: 'Badminton Professor：How to serve by TSE Bun（元世界トップ30）', url: 'https://www.youtube.com/watch?v=V-U7tS9ww7g' }
       ],
       videos: [
-        { label: '【バドミントンロングサービス】を初心者でもシングルスで奥まで飛ばす打ち方とコツ', url: 'https://www.youtube.com/watch?v=GQ6sOc_wzrI' },
+        { label: '【初心者必見】ロングサーブを奥まで飛ばしたい！打ち方を3ステップで教えます！（KOKACARE）', url: 'https://www.youtube.com/watch?v=nPisWSpJwRQ' },
         { label: 'HIGH SERVE technique in badminton（Badminton Famly）', url: 'https://www.youtube.com/watch?v=-stU4x4w7to' },
         { label: 'Beginner badminton tips - How to serve by TSE Bun（Badminton Professor）', url: 'https://www.youtube.com/watch?v=V-U7tS9ww7g' }
       ],
@@ -21066,6 +21096,272 @@ function sharePoseResultImage() {
   })();
 })();
 </script>
+
+<script id="badtore-basics">
+/* 🎯 基礎タブ（全13ショット・ショット切替式）
+- パネル上部のチップでショットを選び、そのショットのカードだけを表示する
+- 診断基準ボックスには SHOT_IDEAL_MODELS[key].desc をそのまま流し込む（文言・数値の二重管理を避ける）
+- 診断ボタン：ショット種別を切り替えてフォーム診断タブへ
+- ドリルボタン：ドリル集タブへ移動し、検索語で絞り込む（ドリル集でヒットしないショットには付けない） */
+var BT_BASICS_GROUPS = ['🛡️ 構え編', '🔥 基礎打ち・ストローク編', '👟 リアクションステップ編', '✨ 応用テクニック編'];
+var BT_BASICS_SHOTS = [
+{ key: 'ready_stance', group: 0, label: '🛡️ 基本の構え',
+videos: [],
+drill: '構え', drillName: '構え',
+points: [
+'足は肩幅より少し広く、利き足を半歩前に出して立つ',
+'膝を軽く曲げて重心を低くし、体重はつま先側に乗せる',
+'ラケットは体の前で高めに保ち、手首を立てて面を相手に向ける',
+'小刻みに弾まず、相手が打つ瞬間に合わせて軽く沈んで一歩目に備える'
+]},
+{ key: 'smash', group: 1, label: '💥 スマッシュ',
+videos: [
+{ label: 'スマッシュ！力入れるのは一瞬！（桃田賢斗 公式YouTube『桃CHANNEL』）', url: 'https://www.youtube.com/watch?v=UNYfT6zRpk0'},
+{ label: 'スマッシュの緩急！球速を上げる練習方法（YouTube）', url: 'https://www.youtube.com/watch?v=lBHJHO0gI0E'}
+],
+drill: 'スマッシュ', drillName: 'スマッシュ',
+points: [
+'構え・移動：シャトルの落下点に早めに入り、横向き（利き手と反対の足を前）で構える',
+'テイクバック：肘を肩の高さまで上げてしっかり引く。膝を軽く曲げて体の回転でタメを作る',
+'インパクト：一番高い打点で肘を伸ばし切り、力は最後の一瞬だけ入れる（腕の回内と手首の返し）',
+'フォロースルー：振り切ったらすぐ構えに戻る'
+]},
+{ key: 'clear', group: 1, label: '🌈 ハイクリア',
+videos: [
+{ label: 'クリア！打つ前の体勢がポイント！（桃田賢斗 公式YouTube『桃CHANNEL』）', url: 'https://www.youtube.com/watch?v=xvLzPNFoGZM'}
+],
+drill: 'クリア', drillName: 'クリア',
+points: [
+'シャトルの落下点に早めに入り、横向きで構える（スマッシュと同じ入り方）',
+'ラケットを深く引いてテイクバックを大きく取り、膝を軽く曲げてタメを作る',
+'一番高い打点で肘を伸ばし切り、体の回転を使って相手コートの奥まで運ぶ',
+'打った後は素早くセンターへ戻る'
+]},
+{ key: 'drop', group: 1, label: '🪶 ドロップ',
+videos: [
+{ label: 'ドロップの極意3選（JOOバドミントン）', url: 'https://www.youtube.com/shorts/rrcOFGoCjsg'}
+],
+drill: 'ドロップ', drillName: 'ドロップ',
+points: [
+'入り方と構えはクリアとまったく同じにして、打つ直前まで見分けがつかないようにする',
+'高い打点で捉え、インパクトの瞬間だけスイングをゆるめてシャトルを落とす',
+'ラケット面で軽く包むように当て、ネットを越えてすぐに落ちる軌道を作る',
+'打った後は前への詰めに備えて素早く構えに戻る'
+]},
+{ key: 'lob', group: 1, label: '🛡️ レシーブ＆ロブ',
+videos: [
+{ label: '返せない原因は「打点」！安定感が劇的に変わる3ステップ練習法（中田政秀）', url: 'https://www.youtube.com/watch?v=iK2_SRcpWDI'}
+],
+drill: 'レシーブ', drillName: 'レシーブ',
+points: [
+'膝を深く曲げて重心を低く保ち、相手の打球に合わせて一歩目を速く出す',
+'ラケットを体の前に出し、低い位置からシャトルの下に素早く入る',
+'手首と腕のスナップで高く深く押し上げ、相手コートの奥まで運ぶ',
+'返球後は低い構えのままセンターへ戻る'
+]},
+{ key: 'drive', group: 1, label: '⚡ ドライブ＆プッシュ',
+videos: [
+{ label: 'コンパクトなスィングのドライブ（マテリアルクルー）', url: 'https://www.youtube.com/watch?v=z410X2cY-IQ'},
+{ label: 'バドミントン ドライブショット（スロー）（西東社）', url: 'https://www.youtube.com/watch?v=FEtSRXpZ4uU'}
+],
+drill: 'ドライブ', drillName: 'ドライブ',
+points: [
+'ラケットを立てた構えを保ち、肘は体の前で少し浮かせておく',
+'膝を軽く曲げて低い姿勢を保ち、来た球を体の前でさばく',
+'大きく振らず、手首の返しと指の握りでコンパクトに押し出す',
+'打った直後に構えへ戻し、次の速い球に備える'
+]},
+{ key: 'serve_short', group: 1, label: '🎾 ショートサーブ',
+videos: [
+{ label: 'コレは本当見て‼️サーブの極意（TAGO KEN）', url: 'https://www.youtube.com/watch?v=mGGd7g3uKhA'}
+],
+drill: 'ショートサーブ', drillName: 'ショートサーブ',
+points: [
+'足を前後に開いて安定した構えを作り、シャトルは体の前で持つ',
+'ラケットを後ろに小さく引いて、腰より低い打点で当てる',
+'振らずに押し出すように打ち、ネット際をかすめて相手の手前へ落とす',
+'打った後はすぐ構えに戻って次の球に備える'
+]},
+{ key: 'serve_long', group: 1, label: '🎾 ロングサーブ',
+videos: [
+{ label: '【初心者必見】ロングサーブを奥まで飛ばしたい！打ち方を3ステップで教えます！（KOKACARE）', url: 'https://www.youtube.com/watch?v=nPisWSpJwRQ'}
+],
+drill: 'ロングサーブ', drillName: 'ロングサーブ',
+points: [
+'シャトルを体の前で持ち、ラケットを大きく後ろへ引いてタメを作る',
+'膝の沈み込みと体の回転を使い、下から大きな弧を描くように振り上げる',
+'打点は腰より低く保ち、高く深く相手コートの奥へ運ぶ',
+'打ち終わりはラケットが肩より上まで振り抜けるようにフォロースルーする'
+]},
+{ key: 'reaction_unweight', group: 2, label: '👟 抜重',
+videos: [
+{ label: '【一歩目が変わる!!】速い人はやっている！フットワークが変わる「抜重」のやり方（ホセチャンネル）', url: 'https://www.youtube.com/watch?v=AjH9qSes0rA'}
+],
+drill: '反応', drillName: '反応',
+points: [
+'構えでは膝を軽く曲げ、体重をつま先側に乗せておく',
+'相手が打つ瞬間に合わせて小さく沈み込み、脚にバネを作る',
+'沈み込みの反動で、行きたい方向と反対の足で床を蹴って一歩目を出す',
+'着地で止まらず、そのままシャトルへ向かって動き続ける'
+]},
+{ key: 'reaction_jump', group: 2, label: '🦘 リアクションステップ',
+videos: [
+{ label: '動き出しが爆速になる！リアクションステップのコツをお伝えします！（ありTube）', url: 'https://www.youtube.com/watch?v=DBSm6rSj2PM'}
+],
+drill: '反応', drillName: '反応',
+points: [
+'沈み込みで膝にタメを作り、勢いよく蹴り出してシャトルへ飛び込む',
+'空中でもラケットを前に出し、体の前でシャトルを捉える',
+'着地では膝を深く曲げて衝撃を吸収し、姿勢を崩さない',
+'着地の反動ですぐセンター方向へ蹴り返し、次に備える'
+]},
+{ key: 'cut_reverse', group: 3, label: '✂️ カット・リバースカット',
+videos: [
+{ label: '宮崎友花のフェイント＆リバーススライス解説（熊本マスターズジャパン2026 準々決勝／YouTube）', url: 'https://www.youtube.com/watch?v=C5Jcq6trQaI'}
+],
+drill: '', drillName: '',
+points: [
+'入り方とテイクバックはスマッシュ・クリアとまったく同じにする',
+'高い打点で捉え、インパクトの瞬間にラケット面を斜めに当ててシャトルを切る',
+'リバースでは面の向きを逆にして、相手の逆を突く軌道を作る',
+'打った後は素早く構えに戻り、次の展開に備える'
+]},
+{ key: 'cross_hairpin', group: 3, label: '🕸️ ヘアピン・クロスヘアピン',
+videos: [
+{ label: 'ヘアピン難しく考えてない？？ - Net Shot of Kento Momota -（桃田賢斗 公式YouTube『桃CHANNEL』）', url: 'https://www.youtube.com/watch?v=xEJTGf1qm-A'}
+],
+drill: 'ヘアピン', drillName: 'ヘアピン',
+points: [
+'ネット前に大きく踏み込み、膝を深く曲げて低い姿勢で入る',
+'ラケットを立てて体の前で早めに面を作り、シャトルを待つ',
+'手首を使わず、面の向きと押し出す方向だけで対角へ運ぶ',
+'打った後は踏み込んだ足で蹴ってセンターへ戻る'
+]},
+{ key: 'jump_smash', group: 3, label: '🚀 ジャンピングスマッシュ',
+videos: [
+{ label: 'Learn The Jump Smash! Step-By-Step Badminton Tutorial（Badminton Insight）', url: 'https://www.youtube.com/watch?v=Seony5Owsb8'}
+],
+drill: 'ジャンプスマッシュ', drillName: 'ジャンプスマッシュ',
+points: [
+'シャトルの落下点へ早めに下がり、両足で踏み切れる位置に入る',
+'膝を深く曲げてタメを作り、両足同時に真上へ跳ぶ',
+'空中で体をひねってタメを作り、最高点で肘を伸ばし切って叩き込む',
+'着地は足を前後に入れ替える（シザー）か両足で柔らかく受け、すぐ構えに戻る'
+]}
+];
+var btBasicsCurrent = 'smash';
+
+function btBasicsInjectStyles() {
+if (document.getElementById('btBasicsStyle')) return;
+var st = document.createElement('style');
+st.id = 'btBasicsStyle';
+st.textContent = '.bt-basics-chip{min-height:36px;padding:8px 14px;border-radius:999px;border:1px solid var(--border-subtle);background:var(--bg-surface);color:var(--text-secondary);font-size:0.8rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;}'
++ '.bt-basics-chip.active{background:var(--accent-primary);color:#020617;border-color:var(--accent-primary);}';
+document.head.appendChild(st);
+}
+
+function btBasicsRender() {
+var chipsEl = document.getElementById('btBasicsChips');
+var cardsEl = document.getElementById('btBasicsCards');
+if (!chipsEl ||!cardsEl) return false;
+var html = '<div class="bt-shot-chips">';
+for (var g = 0; g < BT_BASICS_GROUPS.length; g++) {
+html += '<div class="bt-shot-group-label">' + BT_BASICS_GROUPS[g] + '</div><div class="bt-shot-chip-row">';
+BT_BASICS_SHOTS.forEach(function (s) {
+if (s.group!== g) return;
+html += '<button type="button" class="bt-basics-chip' + (s.key === btBasicsCurrent? ' active': '') + '" data-basics-key="' + s.key + '" onclick="btBasicsSelectShot(\'' + s.key + '\')">' + s.label + '</button>';
+});
+html += '</div>';
+}
+html += '</div>';
+chipsEl.innerHTML = html;
+
+var cards = '';
+BT_BASICS_SHOTS.forEach(function (s) {
+cards += '<div class="card bt-basics-card" id="btBasicsCard-' + s.key + '" style="background:var(--bg-panel);margin-bottom:0;' + (s.key === btBasicsCurrent? '': 'display:none;') + '">';
+cards += '<div class="card-title" style="margin-bottom:8px;"><span>' + s.label + '</span></div>';
+if (s.videos && s.videos.length) {
+cards += '<div style="font-size:0.85rem;margin-bottom:10px;">🎬 お手本動画：<br>';
+s.videos.forEach(function (v, i) {
+cards += '<a href="' + v.url + '" target="_blank" rel="noopener" style="color:var(--accent-secondary);">' + v.label + '</a>' + (i < s.videos.length - 1? '<br>': '');
+});
+cards += '</div>';
+}
+cards += '<div style="font-weight:900;font-size:0.85rem;margin-bottom:4px;">フォームのポイント</div>';
+cards += '<ul style="margin:0 0 10px;padding-left:20px;font-size:0.85rem;color:var(--text-secondary);">';
+s.points.forEach(function (p, i) {
+cards += '<li' + (i < s.points.length - 1? ' style="margin-bottom:3px;"': '') + '>' + p + '</li>';
+});
+cards += '</ul>';
+cards += '<div style="font-weight:900;font-size:0.85rem;margin-bottom:4px;">このアプリの診断基準（アプリ独自の目安）</div>';
+cards += '<div id="btBasicsIdeal-' + s.key + '" style="font-size:0.85rem;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:8px;padding:8px 10px;margin-bottom:12px;"></div>';
+cards += '<div class="btn-group">';
+cards += '<button class="btn btn-emerald" onclick="btBasicsDiagnose(\'' + s.key + '\')">🎥 このショットを診断する</button>';
+if (s.drill) {
+cards += '<button class="btn btn-cyan-outline" onclick="btBasicsShowDrills(\'' + s.drill + '\')">📚 ' + s.drillName + 'のドリルを見る</button>';
+}
+cards += '</div></div>';
+});
+cardsEl.innerHTML = cards;
+return true;
+}
+
+function btBasicsSelectShot(key) {
+btBasicsCurrent = key;
+document.querySelectorAll('.bt-basics-chip').forEach(function (chip) {
+chip.classList.toggle('active', chip.getAttribute('data-basics-key') === key);
+});
+BT_BASICS_SHOTS.forEach(function (s) {
+var card = document.getElementById('btBasicsCard-' + s.key);
+if (card) card.style.display = (s.key === key)? '': 'none';
+});
+}
+
+function btBasicsFillIdeals() {
+var all = true;
+try {
+if (typeof SHOT_IDEAL_MODELS === 'undefined') return false;
+BT_BASICS_SHOTS.forEach(function (s) {
+var box = document.getElementById('btBasicsIdeal-' + s.key);
+if (!box) { all = false; return;}
+if (box.innerHTML) return;
+if (SHOT_IDEAL_MODELS[s.key] && SHOT_IDEAL_MODELS[s.key].desc) {
+box.innerHTML = SHOT_IDEAL_MODELS[s.key].desc;
+} else { all = false;}
+});
+} catch (e) { return false;}
+return all;
+}
+
+function btBasicsDiagnose(key) {
+if (typeof btSelectShotType === 'function') btSelectShotType(key);
+if (typeof switchTab === 'function') switchTab('tab-pose');
+}
+
+function btBasicsShowDrills(term) {
+if (typeof switchTab === 'function') switchTab('tab-drills');
+var tries = 0;
+var iv = setInterval(function () {
+var el = document.getElementById('btDrillSearch');
+if (el) {
+el.value = term;
+if (typeof window.btDrillSetSearch === 'function') window.btDrillSetSearch(term);
+clearInterval(iv);
+} else if (++tries > 40) {
+clearInterval(iv);
+}
+}, 100);
+}
+
+(function btBasicsBoot() {
+btBasicsInjectStyles();
+btBasicsRender();
+var tries = 0;
+var iv = setInterval(function () {
+if (btBasicsFillIdeals() || ++tries > 40) clearInterval(iv);
+}, 250);
+})();
+</script></script>
 
 </body>
 </html>
