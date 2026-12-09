@@ -18585,8 +18585,8 @@ function sharePoseResultImage() {
       '.bt-tn-viewer-body img{display:block;max-width:none;}',
       '.bt-tn-saving{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100001;display:flex;align-items:center;justify-content:center;}',
       '.bt-tn-saving-box{background:var(--bg-panel);color:var(--text-main);border:1px solid var(--border-subtle);border-radius:12px;padding:16px 20px;font-weight:800;font-size:0.95rem;}',
-      '.bt-tn-modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9997;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:12px;}',
-      '.bt-tn-modal{background:var(--bg-panel);border:1px solid var(--border-subtle);border-radius:12px;padding:14px;max-width:640px;width:100%;margin:auto;}',
+      '.bt-tn-modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9997;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:12px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}',
+      '.bt-tn-modal{background:var(--bg-panel);border:1px solid var(--border-subtle);border-radius:12px;padding:14px;max-width:640px;width:100%;margin:0 auto;}',
       '.bt-tn-ed-row{display:flex;gap:5px;align-items:center;margin:4px 0;flex-wrap:wrap;}',
       '.bt-tn-ed-row input{background:var(--bg-main);color:var(--text-main);border:1px solid var(--border-subtle);border-radius:6px;padding:6px;font-size:0.8rem;min-height:32px;}',
       '.bt-tn-bracket{display:flex;gap:5px;overflow-x:auto;padding:6px 2px;}',
@@ -18881,6 +18881,7 @@ function sharePoseResultImage() {
     var wrap = document.createElement('div');
     wrap.innerHTML = btTnMatchDetailHtml();
     if (wrap.firstChild) document.body.appendChild(wrap.firstChild);
+    btTnSyncScrollLock();
   }
 
   /* ---------- 学校で探す（学校名ピッカー） ---------- */
@@ -18990,7 +18991,12 @@ function sharePoseResultImage() {
   }
 
   /* ---------- 写真ビューア ---------- */
-  function btTnCloseOverlay(id){ var el = document.getElementById(id); if (el) el.remove(); }
+  function btTnCloseOverlay(id){ var el = document.getElementById(id); if (el) el.remove(); btTnSyncScrollLock(); }
+  /* モーダル表示中は裏画面のスクロールを止める（スワイプが裏に抜けるのを防ぐ） */
+  function btTnSyncScrollLock(){
+    var open = !!(document.getElementById('btTnEditor') || document.getElementById('btTnViewer') || document.getElementById('btTnMatchDetail'));
+    document.body.style.overflow = open ? 'hidden' : '';
+  }
   function btTnShowSaving(msg){
     btTnCloseOverlay('btTnSaving');
     var wrap = document.createElement('div');
@@ -19069,6 +19075,7 @@ function sharePoseResultImage() {
     var wrap = document.createElement('div');
     wrap.innerHTML = btTnEditorHtml();
     if (wrap.firstChild) document.body.appendChild(wrap.firstChild);
+    btTnSyncScrollLock();
   }
 
   /* ---------- 永続化ヘルパー ---------- */
@@ -19078,12 +19085,50 @@ function sharePoseResultImage() {
       btTnCloudPushSoon(tn);
     }).catch(function(e){ console.warn('[badtore tournament] save失敗', e); });
   }
+  function btTnMakeThumb(dataUrl){
+    return new Promise(function(resolve){
+      var img = new Image();
+      img.onload = function(){
+        try {
+          var s = Math.min(1, 200 / Math.max(img.naturalWidth, img.naturalHeight));
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.naturalWidth * s));
+          c.height = Math.max(1, Math.round(img.naturalHeight * s));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', 0.7));
+        } catch (e) { resolve(null); }
+      };
+      img.onerror = function(){ resolve(null); };
+      img.src = dataUrl;
+    });
+  }
   function btTnLoadImages(tnId){
     return btTnDbGetAllByTn(tnId).then(function(rows){
       var imgs = { bracket: [], schedule: [] };
       rows.sort(function(a, b){ return (a.createdAt || 0) - (b.createdAt || 0); });
-      rows.forEach(function(r){ if (imgs[r.kind]) imgs[r.kind].push({ imgId: r.imgId, kind: r.kind, dataUrl: r.dataUrl }); });
+      rows.forEach(function(r){ if (imgs[r.kind]) imgs[r.kind].push({ imgId: r.imgId, kind: r.kind, dataUrl: r.dataUrl, thumb: r.thumb || null }); });
       btTnState.images = imgs;
+      /* サムネイルがない既存写真は一度だけ生成して保存する（次回からの再描画を軽くする） */
+      var missing = rows.filter(function(r){ return !r.thumb && r.dataUrl; });
+      if (missing.length && !btTnState._thumbMigrating) {
+        btTnState._thumbMigrating = true;
+        var chain = Promise.resolve();
+        missing.forEach(function(r){
+          chain = chain.then(function(){
+            return btTnMakeThumb(r.dataUrl).then(function(t){
+              if (!t) return;
+              var rec = JSON.parse(JSON.stringify(r));
+              rec.thumb = t;
+              (btTnState.images[r.kind] || []).forEach(function(im){ if (im.imgId === r.imgId) im.thumb = t; });
+              return btTnDbPut('images', rec);
+            });
+          });
+        });
+        chain.then(function(){
+          btTnState._thumbMigrating = false;
+          btTnRender();
+        }).catch(function(){ btTnState._thumbMigrating = false; });
+      }
     }).catch(function(){ btTnState.images = { bracket: [], schedule: [] }; });
   }
   function btTnRender(){
@@ -19277,6 +19322,7 @@ function sharePoseResultImage() {
       var wrap = document.createElement('div');
       wrap.innerHTML = btTnViewerHtml();
       if (wrap.firstChild) document.body.appendChild(wrap.firstChild);
+      btTnSyncScrollLock();
     },
     toggleZoom: function(){
       if (!btTnState.viewer) return;
@@ -19285,6 +19331,7 @@ function sharePoseResultImage() {
       var wrap = document.createElement('div');
       wrap.innerHTML = btTnViewerHtml();
       if (wrap.firstChild) document.body.appendChild(wrap.firstChild);
+      btTnSyncScrollLock();
     },
     closeViewer: function(){ btTnState.viewer = null; btTnCloseOverlay('btTnViewer'); },
     viewerImgTap: function(){
