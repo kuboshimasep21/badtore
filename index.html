@@ -14983,6 +14983,9 @@ function sharePoseResultImage() {
      ジュニア自宅トレーニングA（瞬発）／B（筋力）を追加（合計18メニュー
      ＋1プログラム／74ドリル）。土台作りは狭い場所でもできる、その場の
      トレーニング中心の構成。
+   - 腰ケア追加（2026-12-10）：土台作りメニューにバードドッグ／カール
+     アップ／デッドバグの3ドリルを追加（合計77ドリル）。参考動画は
+     のがちゃんねる（マクギル式3種目）とMELOSで、内容を確認済み。
      アプリ独自メニュー（originType: 'original'）で、回数の目安はアプリ
      独自のもの。参考動画は YouTube のみ
    ========================================================================= */
@@ -15117,8 +15120,8 @@ function sharePoseResultImage() {
       title: '土台作りメニュー（自宅）',
       referenceLabel: 'アプリ独自メニュー',
       type: 'pack',
-      description: '狭い場所でもできる、その場のトレーニングだけで土台を作る自宅用メニューです。片脚の安定、股関節まわり（お尻・内もも）、脚の静止筋力、肩のケアを軸に構成しました。移動するフットワークは入れていないので、部屋の中でもそのまま行えます。「怪我予防・下半身強化メニュー（自宅）」と組み合わせるのがおすすめです。回数の目安はアプリ独自のものです。',
-      drillIds: ['drill_home_balance_reach','drill_home_glute_bridge','drill_home_copenhagen','drill_home_wall_sit','drill_home_shoulder_er']
+      description: '狭い場所でもできる、その場のトレーニングだけで土台を作る自宅用メニューです。片脚の安定、股関節まわり（お尻・内もも）、脚の静止筋力、肩のケア、腰を守る体幹（バードドッグ／カールアップ／デッドバグ）を軸に構成しました。移動するフットワークは入れていないので、部屋の中でもそのまま行えます。「怪我予防・下半身強化メニュー（自宅）」と組み合わせるのがおすすめです。回数の目安はアプリ独自のものです。',
+      drillIds: ['drill_home_balance_reach','drill_home_glute_bridge','drill_home_copenhagen','drill_home_wall_sit','drill_home_shoulder_er','drill_home_bird_dog','drill_home_curl_up','drill_home_dead_bug']
     },
     {
       menuId: 'menu_junior_a',
@@ -17418,6 +17421,94 @@ function sharePoseResultImage() {
       originType: 'original',
       sources: [],
       video: null,
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_home_bird_dog',
+      name: 'バードドッグ',
+      menuId: 'menu_home_foundation',
+      category: '筋力・体づくり',
+      level: ['初級','中級'],
+      target: '手足を動かしても体幹がブレない「固める」力を養い、腰への負担を減らす',
+      steps: [
+        '四つ這いになり、手は肩の真下、膝は股関節の真下に置く',
+        '背中をまっすぐに保ち、お腹に軽く力を入れる',
+        '対角の手と脚（例：右手と左脚）を、床と平行になる高さまでゆっくり伸ばす',
+        '数秒キープしてゆっくり戻し、反対側も行う'
+      ],
+      dose: {
+        standard: '左右5〜8回×2セット（各5秒キープ）',
+        junior: '左右5回×1セットから。難しければ脚だけ・手だけでもよい',
+        note: '手足を高く上げすぎると腰が反る。遠くへ伸ばすイメージで。腰痛対策の定番（McGill Big 3）の一つ'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      videos: [
+        { label: '【腰痛・反り腰・姿勢改善】初心者でもOK！マクギル式3種目の体幹トレーニングで腰と姿勢を整えよう（のがちゃんねる）', url: 'https://www.youtube.com/watch?v=Ojbnql_Fjks' },
+        { label: '〖体幹強化〗ヒップアップや股関節トレーニングにも。「バードドッグ」のやり方（MELOS）', url: 'https://www.youtube.com/watch?v=FvU7izWY358' }
+      ],
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_home_curl_up',
+      name: 'カールアップ',
+      menuId: 'menu_home_foundation',
+      category: '筋力・体づくり',
+      level: ['初級'],
+      target: '腰を丸めずに腹筋を鍛え、腰に優しい形で体幹の前面を強化する',
+      steps: [
+        '仰向けになり、片方の膝を立て、もう片方の脚はまっすぐ伸ばす',
+        '両手を手のひらを下にして腰の下に入れる（腰の自然なカーブを保つため）',
+        'お腹に力を入れ、頭と肩をほんの少しだけ（数センチ）床から浮かせる。頭と首は一直線のまま',
+        '数秒キープしてゆっくり下ろす。脚を入れ替えて繰り返す'
+      ],
+      dose: {
+        standard: '8回×2セット（各7〜10秒キープ）',
+        junior: '5回×1セットから（各5秒キープ）',
+        note: '普通の腹筋運動（シットアップ）と違い、腰を丸めないので腰への負担が小さい。浮かせるのは少しだけでよい。腰痛対策の定番（McGill Big 3）の一つ'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      videos: [
+        { label: '【腰痛・反り腰・姿勢改善】初心者でもOK！マクギル式3種目の体幹トレーニングで腰と姿勢を整えよう（のがちゃんねる）', url: 'https://www.youtube.com/watch?v=Ojbnql_Fjks' }
+      ],
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_home_dead_bug',
+      name: 'デッドバグ',
+      menuId: 'menu_home_foundation',
+      category: '筋力・体づくり',
+      level: ['初級'],
+      target: '腰を反らさずに手足を動かすコントロールを身につけ、反り腰と腰への負担を減らす',
+      steps: [
+        '仰向けになり、両手を天井へ伸ばし、膝を90度に曲げて脚を持ち上げる',
+        '息を吐いてお腹を締め、腰と床の隙間をなくす。ここが基本姿勢',
+        '腰の位置を変えないまま、対角の手と脚をゆっくり床すれすれまで伸ばす',
+        'お腹の力を保ったままゆっくり戻し、反対側も行う'
+      ],
+      dose: {
+        standard: '左右5回×2セット',
+        junior: '左右5回×1セットから。難しければ脚だけでもよい',
+        note: '腰が浮いて反りそうになったら、伸ばす範囲を小さくする。お腹に効くのが正解で、腰に効く感覚があるなら範囲を狭くする'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      videos: [
+        { label: '腹筋＆体幹に効く「デッドバグ」。プランクと違い、腕の力が弱くてもOK（MELOS）', url: 'https://www.youtube.com/watch?v=NlZzBzQWoNA' }
+      ],
       link: { type: 'footwork', target: '' },
       poseChecks: []
     }
