@@ -14979,6 +14979,9 @@ function sharePoseResultImage() {
      中心に、実際に開いてタイトル・内容を確認できた動画だけを採用している
    - 自宅トレーニング追加（2026-11-29）：怪我予防・下半身強化メニュー
      （自宅）として7ドリルを追加（合計15メニュー＋1プログラム／66ドリル）。
+   - 土台作り・ジュニア追加（2026-12-09）：土台作りメニュー（自宅）5ドリルと
+     ジュニア自宅トレーニングA（瞬発）／B（筋力）を追加（合計18メニュー
+     ＋1プログラム／75ドリル）。
      アプリ独自メニュー（originType: 'original'）で、回数の目安はアプリ
      独自のもの。参考動画は YouTube のみ
    ========================================================================= */
@@ -15107,6 +15110,30 @@ function sharePoseResultImage() {
       type: 'pack',
       description: '自宅でできる怪我予防と下半身強化のメニューです。片脚の安定、着地のコントロール、ハムストリングスの強化を軸に構成しました。週2〜3回・20分程度が目安で、道具は椅子と、任意で軽いダンベルだけです。回数の目安はアプリ独自のものです。',
       drillIds: ['drill_home_balance_reach','drill_home_single_leg_rdl','drill_home_bulgarian','drill_home_nordic','drill_home_lateral_stick','drill_home_calf_toe','drill_home_side_plank']
+    },
+    {
+      menuId: 'menu_home_foundation',
+      title: '土台作りメニュー（自宅）',
+      referenceLabel: 'アプリ独自メニュー',
+      type: 'pack',
+      description: 'フットワークの型と肩のケアで土台を作る、自宅用のメニューです。抜重・リアクションステップ・6点ステップで「構え→一歩目→戻り」の型を固め、素振りでフォームを確認します。「怪我予防・下半身強化メニュー（自宅）」と組み合わせるのがおすすめで、基礎フットワーク分は10分程度が目安です。回数の目安はアプリ独自のものです。',
+      drillIds: ['drill_home_unweight','drill_home_reaction_step','drill_home_sixpoint','drill_home_swing_check','drill_home_shoulder_er']
+    },
+    {
+      menuId: 'menu_junior_a',
+      title: 'ジュニア自宅トレーニングA（瞬発）',
+      referenceLabel: 'アプリ独自メニュー',
+      type: 'pack',
+      description: '中学生向けの自宅トレーニング、瞬発の日です。ジャンプ系を中心に、フォームが崩れない範囲で質を優先します。B（筋力）と交互に週3回が目安で、脚が重い日はプランクだけにしても大丈夫です。回数の目安はアプリ独自のものです。',
+      drillIds: ['drill_jr_jump_squat','drill_jr_calf','drill_jr_plank']
+    },
+    {
+      menuId: 'menu_junior_b',
+      title: 'ジュニア自宅トレーニングB（筋力）',
+      referenceLabel: 'アプリ独自メニュー',
+      type: 'pack',
+      description: '中学生向けの自宅トレーニング、筋力の日です。片脚の筋力（ブルガリアンスクワット）を軸に、A（瞬発）と交互に行い、脚に48時間の回復を空けます。ブルガリアンは自重でフォーム優先、慣れるまでは壁や椅子に手をついて大丈夫です。回数の目安はアプリ独自のものです。',
+      drillIds: ['drill_jr_bulgarian','drill_jr_calf','drill_jr_plank']
     },
     {
       menuId: 'menu_doubles',
@@ -17176,6 +17203,253 @@ function sharePoseResultImage() {
       video: null,
       link: { type: 'footwork', target: '' },
       poseChecks: []
+    },
+    {
+      id: 'drill_home_unweight',
+      name: '抜重',
+      menuId: 'menu_home_foundation',
+      category: 'フットワーク',
+      level: ['初級','中級'],
+      target: '軽く沈んで戻る動きで、一歩目の出だしを速くする型を固める',
+      steps: [
+        '基本の構えから、両膝を軽く曲げて小さく沈む',
+        '沈んだ反動でスッと元の構えに戻る',
+        '音を立てず、静かに行う。沈む深さより「速く戻る」ことを優先する',
+        '膝が内側に入らないよう、つま先と同じ向きを保つ'
+      ],
+      dose: {
+        standard: '20回×3セット',
+        junior: '10回×2セットから',
+        note: 'お手本は「5.基礎」タブの抜重（ホセチャンネル）'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      videos: [
+        { label: '【一歩目が変わる!!】速い人はやっている！フットワークが変わる「抜重」のやり方（ホセチャンネル）', url: 'https://www.youtube.com/watch?v=AjH9qSes0rA' }
+      ],
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_home_reaction_step',
+      name: 'リアクションステップ',
+      menuId: 'menu_home_foundation',
+      category: 'フットワーク',
+      level: ['初級','中級'],
+      target: '小さく弾んでから一歩目を出す動き出しの型を固める',
+      steps: [
+        '基本の構えで、その場で小さく弾む',
+        '前・横・後ろのどれかへ一歩目を出して止まる',
+        '構えに戻り、方向を変えて繰り返す',
+        '弾みが大きくなりすぎないよう、小さく速くを意識する'
+      ],
+      dose: {
+        standard: '10回×3セット（方向はランダムに）',
+        junior: '8回×2セットから。前と横だけでもよい',
+        note: 'お手本は「5.基礎」タブのリアクションステップ（ありTube）'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      videos: [
+        { label: '動き出しが爆速になる！リアクションステップのコツ（ありTube）', url: 'https://www.youtube.com/watch?v=DBSm6rSj2PM' }
+      ],
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_home_sixpoint',
+      name: '6点ステップ（簡易版）',
+      menuId: 'menu_home_foundation',
+      category: 'フットワーク',
+      level: ['初級','中級'],
+      target: 'コートの6点への移動と構えへの戻りを、フォーム重視で繰り返して型を固める',
+      steps: [
+        '部屋の中でコートの6点（前2点・横2点・後ろ2点）をイメージする',
+        '構え→1点へ移動→構え、を順に繰り返す',
+        '最初は歩く速さで、型が崩れない範囲で少しずつ速くする',
+        '戻りは必ず構えの位置に戻り、膝は内側に入れない'
+      ],
+      dose: {
+        standard: '6点×3周',
+        junior: '6点×2周から。前4点だけでもよい',
+        note: '速さより型の正確さが目的。音が気になる環境では歩幅を狭くする'
+      },
+      durationMin: 8,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      video: null,
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_home_swing_check',
+      name: '素振り確認（スマッシュ・クリア）',
+      menuId: 'menu_home_foundation',
+      category: 'フットワーク',
+      level: ['初級','中級'],
+      target: '手首を立てた構えと最高打点のフォームを、素振りで確認して固める',
+      steps: [
+        '「5.基礎」タブでスマッシュとクリアのフォームポイントを確認する',
+        'スマッシュの素振りをゆっくり行い、打点の高さと体の回転を意識する',
+        'クリアの素振りも同じように行う',
+        '速く振る前に、型が崩れない速さで繰り返す'
+      ],
+      dose: {
+        standard: '各10回×2セット',
+        junior: '各8回×2セットから',
+        note: '天井や周りの物に当たらない場所で行う'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      video: null,
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_home_shoulder_er',
+      name: '肩の外旋（インナー）',
+      menuId: 'menu_home_foundation',
+      category: '筋力・体づくり',
+      level: ['初級'],
+      target: '肩のインナーマッスルを鍛え、スマッシュの量が増える時期の肩の怪我を予防する',
+      steps: [
+        '横向きに寝て、下側の肘を脇につけ、肘を90度に曲げる',
+        '軽いダンベル（〜2kg）を持ち、肘を脇から離さずに前腕を外側へ開く',
+        '開ききったら、ゆっくり元の位置に戻す',
+        '反対側も同じように行う'
+      ],
+      dose: {
+        standard: '左右10回×2セット',
+        junior: '左右8回×2セットから。ダンベルなしでもよい',
+        note: '痛みが出る場合は中止する。重さよりゆっくり正確に'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      video: null,
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_jr_jump_squat',
+      name: 'ジャンピングスクワット',
+      menuId: 'menu_junior_a',
+      category: '筋力・体づくり',
+      level: ['初級'],
+      target: '下半身の瞬発力を高め、ジャンプと着地の型を身につける',
+      steps: [
+        '足を肩幅に開き、膝は外向き（ガニ股気味）で構える',
+        'しゃがんでから真上に跳ぶ',
+        '着地は静かに、膝はつま先と同じ向き（外向き）を保つ',
+        'フォームが崩れたら、そのセットは終了してよい'
+      ],
+      dose: {
+        standard: '12〜15回×3セット',
+        junior: '8回×2セットから。回数より着地の型を優先する',
+        note: '膝・かかとに痛みが出たら中止する'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      video: null,
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_jr_bulgarian',
+      name: 'ブルガリアンスクワット（自重）',
+      menuId: 'menu_junior_b',
+      category: '筋力・体づくり',
+      level: ['初級'],
+      target: '片脚で体重を支える筋力を高め、内股気味の膝の向きを整える',
+      steps: [
+        '椅子やソファの前に立ち、後ろ足の甲を乗せる',
+        '前足に体重を乗せて、真下に腰を落とす',
+        '前足のかかとで床を押して立ち上がる',
+        '膝はつま先と同じ向き。ふらつく場合は壁や椅子に手をついてよい'
+      ],
+      dose: {
+        standard: '左右8〜10回×3セット',
+        junior: '左右6回×2セットから。自重のみで行う',
+        note: '弱い脚から始める。ダンベルは自重でブレずにできるようになってから'
+      },
+      durationMin: 8,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      video: null,
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_jr_calf',
+      name: 'カーフレイズ（片足）',
+      menuId: 'menu_junior_a',
+      category: '筋力・体づくり',
+      level: ['初級'],
+      target: 'ふくらはぎを片脚で鍛え、フットワークの蹴りと着地の安定につなげる',
+      steps: [
+        '片足で立ち、壁に手をついてバランスを取る',
+        'かかとをゆっくり上げ、一番上で1秒止める',
+        'ゆっくり下ろし、一番下でも1秒止める',
+        '反対の脚も同じように行う'
+      ],
+      dose: {
+        standard: '左右15〜20回×3セット',
+        junior: '左右10回×2セットから',
+        note: 'A・B両方の日に行う基本種目'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      video: null,
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_jr_plank',
+      name: 'プランク',
+      menuId: 'menu_junior_a',
+      category: '筋力・体づくり',
+      level: ['初級'],
+      target: '体幹を固め、打つとき・動くときの体のブレを減らす',
+      steps: [
+        'うつ伏せで肘とつま先で体を支える',
+        '頭からかかとまで一直線を保つ',
+        'お尻が上がったり落ちたりしない範囲でキープする',
+        '崩れたら膝をつく形に切り替えてよい'
+      ],
+      dose: {
+        standard: '20〜30秒×3セット',
+        junior: '10秒×3セットから。時間を競わず姿勢を優先する',
+        note: 'A・B両方の日に行う基本種目'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      video: null,
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
     }
   ];
 
@@ -17627,6 +17901,7 @@ function sharePoseResultImage() {
   /* メニュー一覧の内部グループ（phys=フィジカル系／court=コート系）。一覧の見出し分け専用で、メニューカードには付けない */
   var BT_DRILL_MENU_GROUP = {
     menu_footwork_thorough: 'phys', menu_power: 'phys', menu_endurance: 'phys', menu_wall: 'phys', menu_home_strength: 'phys',
+    menu_home_foundation: 'phys', menu_junior_a: 'phys', menu_junior_b: 'phys',
     menu_technique: 'court', menu_doubles: 'court', menu_multifeed: 'court', menu_net: 'court',
     menu_jump_smash_style: 'court', program_jump_smash: 'court', menu_serve: 'court',
     menu_allcourt: 'court', menu_feint: 'court', menu_rally_counter: 'court', menu_compact: 'court'
