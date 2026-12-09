@@ -14979,9 +14979,10 @@ function sharePoseResultImage() {
      中心に、実際に開いてタイトル・内容を確認できた動画だけを採用している
    - 自宅トレーニング追加（2026-11-29）：怪我予防・下半身強化メニュー
      （自宅）として7ドリルを追加（合計15メニュー＋1プログラム／66ドリル）。
-   - 土台作り・ジュニア追加（2026-12-09）：土台作りメニュー（自宅）5ドリルと
+   - 土台作り・ジュニア追加（2026-12-09）：土台作りメニュー（自宅）と
      ジュニア自宅トレーニングA（瞬発）／B（筋力）を追加（合計18メニュー
-     ＋1プログラム／75ドリル）。
+     ＋1プログラム／74ドリル）。土台作りは狭い場所でもできる、その場の
+     トレーニング中心の構成。
      アプリ独自メニュー（originType: 'original'）で、回数の目安はアプリ
      独自のもの。参考動画は YouTube のみ
    ========================================================================= */
@@ -15116,8 +15117,8 @@ function sharePoseResultImage() {
       title: '土台作りメニュー（自宅）',
       referenceLabel: 'アプリ独自メニュー',
       type: 'pack',
-      description: 'フットワークの型と肩のケアで土台を作る、自宅用のメニューです。抜重・リアクションステップ・6点ステップで「構え→一歩目→戻り」の型を固め、素振りでフォームを確認します。「怪我予防・下半身強化メニュー（自宅）」と組み合わせるのがおすすめで、基礎フットワーク分は10分程度が目安です。回数の目安はアプリ独自のものです。',
-      drillIds: ['drill_home_unweight','drill_home_reaction_step','drill_home_sixpoint','drill_home_swing_check','drill_home_shoulder_er']
+      description: '狭い場所でもできる、その場のトレーニングだけで土台を作る自宅用メニューです。片脚の安定、股関節まわり（お尻・内もも）、脚の静止筋力、肩のケアを軸に構成しました。移動するフットワークは入れていないので、部屋の中でもそのまま行えます。「怪我予防・下半身強化メニュー（自宅）」と組み合わせるのがおすすめです。回数の目安はアプリ独自のものです。',
+      drillIds: ['drill_home_balance_reach','drill_home_glute_bridge','drill_home_copenhagen','drill_home_wall_sit','drill_home_shoulder_er']
     },
     {
       menuId: 'menu_junior_a',
@@ -17205,118 +17206,6 @@ function sharePoseResultImage() {
       poseChecks: []
     },
     {
-      id: 'drill_home_unweight',
-      name: '抜重',
-      menuId: 'menu_home_foundation',
-      category: 'フットワーク',
-      level: ['初級','中級'],
-      target: '軽く沈んで戻る動きで、一歩目の出だしを速くする型を固める',
-      steps: [
-        '基本の構えから、両膝を軽く曲げて小さく沈む',
-        '沈んだ反動でスッと元の構えに戻る',
-        '音を立てず、静かに行う。沈む深さより「速く戻る」ことを優先する',
-        '膝が内側に入らないよう、つま先と同じ向きを保つ'
-      ],
-      dose: {
-        standard: '20回×3セット',
-        junior: '10回×2セットから',
-        note: 'お手本は「5.基礎」タブの抜重（ホセチャンネル）'
-      },
-      durationMin: 5,
-      mode: 'solo',
-      referencePlayers: [],
-      originType: 'original',
-      sources: [],
-      videos: [
-        { label: '【一歩目が変わる!!】速い人はやっている！フットワークが変わる「抜重」のやり方（ホセチャンネル）', url: 'https://www.youtube.com/watch?v=AjH9qSes0rA' }
-      ],
-      link: { type: 'footwork', target: '' },
-      poseChecks: []
-    },
-    {
-      id: 'drill_home_reaction_step',
-      name: 'リアクションステップ',
-      menuId: 'menu_home_foundation',
-      category: 'フットワーク',
-      level: ['初級','中級'],
-      target: '小さく弾んでから一歩目を出す動き出しの型を固める',
-      steps: [
-        '基本の構えで、その場で小さく弾む',
-        '前・横・後ろのどれかへ一歩目を出して止まる',
-        '構えに戻り、方向を変えて繰り返す',
-        '弾みが大きくなりすぎないよう、小さく速くを意識する'
-      ],
-      dose: {
-        standard: '10回×3セット（方向はランダムに）',
-        junior: '8回×2セットから。前と横だけでもよい',
-        note: 'お手本は「5.基礎」タブのリアクションステップ（ありTube）'
-      },
-      durationMin: 5,
-      mode: 'solo',
-      referencePlayers: [],
-      originType: 'original',
-      sources: [],
-      videos: [
-        { label: '動き出しが爆速になる！リアクションステップのコツ（ありTube）', url: 'https://www.youtube.com/watch?v=DBSm6rSj2PM' }
-      ],
-      link: { type: 'footwork', target: '' },
-      poseChecks: []
-    },
-    {
-      id: 'drill_home_sixpoint',
-      name: '6点ステップ（簡易版）',
-      menuId: 'menu_home_foundation',
-      category: 'フットワーク',
-      level: ['初級','中級'],
-      target: 'コートの6点への移動と構えへの戻りを、フォーム重視で繰り返して型を固める',
-      steps: [
-        '部屋の中でコートの6点（前2点・横2点・後ろ2点）をイメージする',
-        '構え→1点へ移動→構え、を順に繰り返す',
-        '最初は歩く速さで、型が崩れない範囲で少しずつ速くする',
-        '戻りは必ず構えの位置に戻り、膝は内側に入れない'
-      ],
-      dose: {
-        standard: '6点×3周',
-        junior: '6点×2周から。前4点だけでもよい',
-        note: '速さより型の正確さが目的。音が気になる環境では歩幅を狭くする'
-      },
-      durationMin: 8,
-      mode: 'solo',
-      referencePlayers: [],
-      originType: 'original',
-      sources: [],
-      video: null,
-      link: { type: 'footwork', target: '' },
-      poseChecks: []
-    },
-    {
-      id: 'drill_home_swing_check',
-      name: '素振り確認（スマッシュ・クリア）',
-      menuId: 'menu_home_foundation',
-      category: 'フットワーク',
-      level: ['初級','中級'],
-      target: '手首を立てた構えと最高打点のフォームを、素振りで確認して固める',
-      steps: [
-        '「5.基礎」タブでスマッシュとクリアのフォームポイントを確認する',
-        'スマッシュの素振りをゆっくり行い、打点の高さと体の回転を意識する',
-        'クリアの素振りも同じように行う',
-        '速く振る前に、型が崩れない速さで繰り返す'
-      ],
-      dose: {
-        standard: '各10回×2セット',
-        junior: '各8回×2セットから',
-        note: '天井や周りの物に当たらない場所で行う'
-      },
-      durationMin: 5,
-      mode: 'solo',
-      referencePlayers: [],
-      originType: 'original',
-      sources: [],
-      video: null,
-      link: { type: 'footwork', target: '' },
-      poseChecks: []
-    },
-    {
       id: 'drill_home_shoulder_er',
       name: '肩の外旋（インナー）',
       menuId: 'menu_home_foundation',
@@ -17441,6 +17330,87 @@ function sharePoseResultImage() {
         standard: '20〜30秒×3セット',
         junior: '10秒×3セットから。時間を競わず姿勢を優先する',
         note: 'A・B両方の日に行う基本種目'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      video: null,
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_home_glute_bridge',
+      name: 'ヒップリフト（片脚）',
+      menuId: 'menu_home_foundation',
+      category: '筋力・体づくり',
+      level: ['初級'],
+      target: 'お尻（臀部）を片脚で鍛え、ランジや切り返しでの骨盤の安定につなげる',
+      steps: [
+        '仰向けに寝て、両膝を立てる',
+        '片脚を軽く浮かせ、反対のかかとで床を押してお尻を持ち上げる',
+        '肩から膝までが一直線になったら1秒止める',
+        'ゆっくり下ろし、反対側も同じように行う'
+      ],
+      dose: {
+        standard: '左右10回×3セット',
+        junior: '左右8回×2セットから。両脚版でもよい',
+        note: '腰を反らさず、お尻の力で持ち上げる'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      video: null,
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_home_copenhagen',
+      name: 'コペンハーゲンプランク（膝支点）',
+      menuId: 'menu_home_foundation',
+      category: '筋力・体づくり',
+      level: ['初級','中級'],
+      target: '内もも（内転筋）を鍛え、ランジ姿勢での膝の安定と股関節の怪我予防につなげる',
+      steps: [
+        '横向きに寝て、肘を肩の真下につく',
+        '上の脚の膝を椅子やソファの端に乗せる（足首支点より易しい形）',
+        '体を一直線に持ち上げ、下の脚は床から少し浮かせる',
+        'ゆっくり下ろし、反対側も同じように行う'
+      ],
+      dose: {
+        standard: '左右8回×2セット',
+        junior: '左右5回×2セットから。キープだけでもよい',
+        note: '内ももに強い張りを感じる種目。痛みが出たら中止する'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      video: null,
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_home_wall_sit',
+      name: 'ウォールシット',
+      menuId: 'menu_home_foundation',
+      category: '筋力・体づくり',
+      level: ['初級'],
+      target: '壁を使って太もも前の静止筋力を高め、低い構えを保つ脚を作る',
+      steps: [
+        '壁に背中をつけて立ち、足を少し前に出す',
+        '背中を壁につけたまま、膝が90度くらいになるまで腰を落とす',
+        '姿勢をキープする。膝はつま先と同じ向きで、内側に入れない',
+        '時間が来たらゆっくり立ち上がる'
+      ],
+      dose: {
+        standard: '30秒×3セット',
+        junior: '20秒×2セットから。膝の角度は浅くてもよい',
+        note: '膝に痛みが出たら角度を浅くするか中止する'
       },
       durationMin: 5,
       mode: 'solo',
