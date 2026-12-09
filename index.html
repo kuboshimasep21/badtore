@@ -18994,15 +18994,17 @@ function sharePoseResultImage() {
   function btTnCloseOverlay(id){ var el = document.getElementById(id); if (el) el.remove(); btTnSyncScrollLock(); }
   /* モーダル表示中は裏画面のスクロールを止める（スワイプが裏に抜けるのを防ぐ） */
   function btTnSyncScrollLock(){
-    var open = !!(document.getElementById('btTnEditor') || document.getElementById('btTnViewer') || document.getElementById('btTnMatchDetail'));
+    var open = !!(document.getElementById('btTnEditor') || document.getElementById('btTnViewer') || document.getElementById('btTnMatchDetail') || document.getElementById('btTnLoading') || document.getElementById('btTnSaving'));
     document.body.style.overflow = open ? 'hidden' : '';
   }
-  function btTnShowSaving(msg){
-    btTnCloseOverlay('btTnSaving');
+  function btTnShowOverlayMsg(id, msg){
+    btTnCloseOverlay(id);
     var wrap = document.createElement('div');
-    wrap.innerHTML = '<div class="bt-tn-saving" id="btTnSaving"><div class="bt-tn-saving-box">' + msg + '</div></div>';
+    wrap.innerHTML = '<div class="bt-tn-saving" id="' + id + '"><div class="bt-tn-saving-box" style="text-align:center;">' + msg + '</div></div>';
     if (wrap.firstChild) document.body.appendChild(wrap.firstChild);
+    btTnSyncScrollLock();
   }
+  function btTnShowSaving(msg){ btTnShowOverlayMsg('btTnSaving', msg); }
   function btTnHideSaving(){ btTnCloseOverlay('btTnSaving'); }
   function btTnViewerHtml(){
     var v = btTnState.viewer;
@@ -19355,13 +19357,14 @@ function sharePoseResultImage() {
       if (!btTnState.images.bracket.length && !btTnState.images.schedule.length) {
         alert('先に写真を登録してください。下の方の「📷 予備：読み取り元の写真」を開くと写真を追加できます'); return;
       }
-      var body = document.getElementById('btTnBody');
-      if (body) body.innerHTML = '<div class="bt-tn-note" style="margin-top:10px;">⏳ 写真を読み取っています…（少し時間がかかります）</div>';
+      btTnShowOverlayMsg('btTnLoading', '🤖 写真を読み取っています…<br><span style="font-weight:600;font-size:0.85rem;">AIが対戦表を読み取っています。そのままお待ちください</span>');
       btTnReadWithGemini().then(function(data){
+        btTnCloseOverlay('btTnLoading');
         btTnState.editDraft = btTnFlattenForEditor(data);
         btTnRender();
         btTnShowEditor();
       }).catch(function(e){
+        btTnCloseOverlay('btTnLoading');
         btTnRender();
         var rawMsg = (e && e.message) || '不明なエラー';
         var busy = (typeof isGeminiTransientError === 'function') ? isGeminiTransientError(e)
