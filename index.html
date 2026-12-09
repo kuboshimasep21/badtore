@@ -3804,11 +3804,60 @@
 
           <div class="btn-group" style="margin-top:8px;">
 
-            <button class="btn btn-cyan-outline" onclick="switchTab('tab-progress')">👥 進捗・グループ管理へ</button>
+            <button class="btn btn-cyan-outline" onclick="switchTab('tab-progress')">👥 みんなの進捗を見る</button>
 
           </div>
 
         </div>
+
+      <div class="card" id="progressGroupCard">
+
+        <div class="card-header">
+
+          <div class="card-title">🏠 グループ管理</div>
+
+        </div>
+
+        <div id="cloudGroupsContainer">
+
+          <div style="font-size:0.78rem;color:var(--text-secondary);">読み込み中…</div>
+
+        </div>
+
+        <div style="border-top:1px solid var(--border-subtle); margin-top:10px; padding-top:10px;">
+
+          <div class="form-group">
+
+            <label>新しいグループを作る（グループ名）</label>
+
+            <input type="text" id="cloudGroupNameInput" placeholder="例：我が家バドミントン部" style="width:100%; padding:6px 8px; font-size:0.8rem;" />
+
+          </div>
+
+          <div class="btn-group" style="margin-top:6px;">
+
+            <button class="btn btn-emerald" onclick="cloudCreateGroup()">➕ グループを作成</button>
+
+          </div>
+
+          <div class="form-group" style="margin-top:12px;">
+
+            <label>招待コードで参加する</label>
+
+            <input type="text" id="cloudJoinCodeInput" placeholder="家族から受け取った招待コードを貼り付け" style="width:100%; padding:6px 8px; font-size:0.8rem;" />
+
+          </div>
+
+          <div class="btn-group" style="margin-top:6px;">
+
+            <button class="btn btn-cyan-outline" onclick="cloudJoinGroup()">🤝 グループに参加</button>
+
+          </div>
+
+        </div>
+
+      </div>
+
 
 
 
@@ -4017,54 +4066,6 @@
         </div>
 
         <div id="cloudMemberDetail" style="margin-top:8px;"></div>
-
-      </div>
-
-      <div class="card" id="progressGroupCard">
-
-        <div class="card-header">
-
-          <div class="card-title">🏠 グループ管理</div>
-
-        </div>
-
-        <div id="cloudGroupsContainer">
-
-          <div style="font-size:0.78rem;color:var(--text-secondary);">読み込み中…</div>
-
-        </div>
-
-        <div style="border-top:1px solid var(--border-subtle); margin-top:10px; padding-top:10px;">
-
-          <div class="form-group">
-
-            <label>新しいグループを作る（グループ名）</label>
-
-            <input type="text" id="cloudGroupNameInput" placeholder="例：我が家バドミントン部" style="width:100%; padding:6px 8px; font-size:0.8rem;" />
-
-          </div>
-
-          <div class="btn-group" style="margin-top:6px;">
-
-            <button class="btn btn-emerald" onclick="cloudCreateGroup()">➕ グループを作成</button>
-
-          </div>
-
-          <div class="form-group" style="margin-top:12px;">
-
-            <label>招待コードで参加する</label>
-
-            <input type="text" id="cloudJoinCodeInput" placeholder="家族から受け取った招待コードを貼り付け" style="width:100%; padding:6px 8px; font-size:0.8rem;" />
-
-          </div>
-
-          <div class="btn-group" style="margin-top:6px;">
-
-            <button class="btn btn-cyan-outline" onclick="cloudJoinGroup()">🤝 グループに参加</button>
-
-          </div>
-
-        </div>
 
       </div>
 
@@ -14278,36 +14279,26 @@ function sharePoseResultImage() {
   }
 
 
-  function orderProgressCards(groupsFirst) {
-    var sec = document.getElementById('tab-progress');
-    var main = document.getElementById('progressMainCard');
-    var grp = document.getElementById('progressGroupCard');
-    if (!sec || !main || !grp) return;
-    if (groupsFirst) sec.insertBefore(grp, main); else sec.insertBefore(main, grp);
-  }
   /* ---------- 進捗画面 ---------- */
   window.refreshProgressUI = async function () {
     var pc = document.getElementById('cloudProgressContainer');
     var gc = document.getElementById('cloudGroupsContainer');
     if (!pc || !gc) return;
     if (!sb) {
-      orderProgressCards(true);
       pc.innerHTML = '<div style="font-size:0.78rem;color:var(--text-secondary);">クラウドに接続できませんでした（SDK読み込み失敗）。通信環境を確認して再読み込みしてください。</div>';
       gc.innerHTML = '';
       return;
     }
     if (!cloudUser) {
-      orderProgressCards(true);
       var msg = '<div style="font-size:0.78rem;color:var(--text-secondary);">ログインすると家族の進捗が見られます。「9.メンバー」タブの「☁️ クラウド保存＆家族グループ共有」カードからGoogleでログインしてください。</div>';
       pc.innerHTML = msg;
-      gc.innerHTML = msg;
+      gc.innerHTML = '<div style="font-size:0.78rem;color:var(--text-secondary);">ログインすると、グループを作ったり、招待コードで参加したりできます。上の「☁️ クラウド保存＆家族グループ共有」カードからGoogleでログインしてください。</div>';
       return;
     }
     pc.innerHTML = '<div style="font-size:0.78rem;color:var(--text-secondary);">読み込み中…</div>';
     gc.innerHTML = '<div style="font-size:0.78rem;color:var(--text-secondary);">読み込み中…</div>';
     try {
       var groups = await fetchMyGroups();
-      orderProgressCards(groups.length === 0);
       await renderGroupsUI(groups);
       await renderProgressCards(groups);
     } catch (e) {
