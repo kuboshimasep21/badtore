@@ -2264,6 +2264,34 @@
 
     <section id="tab-footwork" class="tab-panel active">
 
+      <div class="card" id="btWelcomeCard">
+        <div class="card-header">
+          <div class="card-title">👋 はじめての人へ</div>
+          <button type="button" class="btn" onclick="btWelcomeClose()">✕ 閉じる</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div>まずはこの3つだけで大丈夫です。</div>
+          <button type="button" class="btn btn-cyan-outline" onclick="switchTab('tab-basics')">① 🎯 お手本を見る（基礎）</button>
+          <button type="button" class="btn btn-cyan-outline" onclick="btWelcomeClose()">② 🏃 フットワークを試す（この画面）</button>
+          <button type="button" class="btn btn-cyan-outline" onclick="switchTab('tab-progress')">③ 👥 記録を見る（進捗）</button>
+        </div>
+      </div>
+      <script>
+        function btWelcomeClose() {
+          try { localStorage.setItem('badtore_welcome_off', '1'); } catch (e) {}
+          var c = document.getElementById('btWelcomeCard');
+          if (c) c.style.display = 'none';
+        }
+        (function() {
+          try {
+            if (localStorage.getItem('badtore_welcome_off') === '1') {
+              var c = document.getElementById('btWelcomeCard');
+              if (c) c.style.display = 'none';
+            }
+          } catch (e) {}
+        })();
+      </script>
+
       <div class="card">
 
         <div class="card-header">
@@ -3064,7 +3092,7 @@
 
             <span class="badge-version">AI診断</span>
 
-            <span>🎥 フォーム診断（動画ですぐ診断）</span>
+            <span>🎥 フォーム診断（動画で動きをチェック）</span>
 
           </div>
 
@@ -4035,7 +4063,7 @@
 
         <div class="card-header">
 
-          <div class="card-title">👥 進捗（家族グループ）</div>
+          <div class="card-title">👥 みんなの記録（家族グループ）</div>
 
           <div class="btn-group">
 
@@ -13996,7 +14024,7 @@ function sharePoseResultImage() {
     var profs = appProfiles();
     if (!profs.length) return;
     cloudSyncing = true;
-    setSyncStatus('同期中…');
+    setSyncStatus('保存中…');
     var meta = loadMeta();
     backupLocalOnce(meta);
     var nowIso = new Date().toISOString();
@@ -14043,10 +14071,10 @@ function sharePoseResultImage() {
       });
       saveMeta(meta);
       var d = new Date();
-      setSyncStatus('同期済み ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2));
+      setSyncStatus('保存済み ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2));
     } catch (e) {
       console.warn('[cloud] syncUp failed', e);
-      setSyncStatus('同期エラー: ' + (e.message || e));
+      setSyncStatus('保存エラー: ' + (e.message || e));
     } finally {
       cloudSyncing = false;
     }
@@ -14171,7 +14199,7 @@ function sharePoseResultImage() {
       await syncUp();
     } catch (e) {
       console.warn('[cloud] onSignedIn', e);
-      setSyncStatus('同期エラー: ' + (e.message || e));
+      setSyncStatus('保存エラー: ' + (e.message || e));
     }
     if (typeof window.refreshProgressUI === 'function') window.refreshProgressUI();
   }
@@ -14190,7 +14218,7 @@ function sharePoseResultImage() {
       area.innerHTML =
         '<div style="font-size:0.8rem;">✅ ログイン中: <b>' + esc(email) + '</b></div>' +
         '<div class="btn-group" style="margin-top:6px;">' +
-        '<button class="btn btn-emerald" onclick="cloudSyncNow()">☁️ 今すぐ同期</button>' +
+        '<button class="btn btn-emerald" onclick="cloudSyncNow()">☁️ 今すぐ保存</button>' +
         '<button class="btn btn-rose" onclick="cloudLogout()">ログアウト</button>' +
         '</div>';
     } else {
@@ -14745,8 +14773,8 @@ function sharePoseResultImage() {
       '<div>※未ログインの場合、記録はこの端末内にのみ保存されます。</div>' +
       '<div style="margin-top:6px;">皆様からのご意見・ご感想をお待ちしています。</div>' +
       '<div style="display:flex;gap:8px;margin-top:12px;">' +
-      '<button type="button" class="btn btn-cyan-outline" id="betaNoticeFeedbackBtn" style="flex:1;padding:8px 10px;font-size:12px;">💬 フィードバックを送る</button>' +
-      '<button type="button" class="btn" id="betaNoticeOkBtn" style="flex:1;padding:8px 10px;font-size:12px;">閉じる</button></div>' +
+      '<button type="button" class="btn btn-cyan-outline" id="betaNoticeFeedbackBtn" style="flex:1;padding:8px 10px;font-size:13px;">💬 フィードバックを送る</button>' +
+      '<button type="button" class="btn" id="betaNoticeOkBtn" style="flex:1;padding:8px 10px;font-size:13px;">閉じる</button></div>' +
       '<button type="button" class="btn btn-emerald" id="betaNoticeGuideBtn" style="width:100%;padding:12px 10px;font-size:14px;margin-top:10px;">📱 アプリ化の案内を見る →</button>' +
       '</div>' +
       '<div id="btNoticePage2" style="display:none;">' +
@@ -14772,12 +14800,12 @@ function sharePoseResultImage() {
       '</div>' +
       '</div>' +
       '<div style="display:flex;gap:8px;margin-top:12px;">' +
-      '<button type="button" class="btn" id="btInstallBackBtn" style="flex:1;padding:8px 10px;font-size:12px;">← 戻る</button>' +
-      '<button type="button" class="btn" id="btInstallCloseBtn" style="flex:1;padding:8px 10px;font-size:12px;">閉じる</button>' +
+      '<button type="button" class="btn" id="btInstallBackBtn" style="flex:1;padding:8px 10px;font-size:13px;">← 戻る</button>' +
+      '<button type="button" class="btn" id="btInstallCloseBtn" style="flex:1;padding:8px 10px;font-size:13px;">閉じる</button>' +
       '</div>' +
       '</div>' +
       '<div style="margin-top:12px;text-align:right;">' +
-      '<label style="font-size:12px;color:var(--text-secondary);cursor:pointer;"><input type="checkbox" id="betaNoticeOffChk" style="vertical-align:middle;margin-right:4px;">今後は表示しない</label>' +
+      '<label style="font-size:13px;color:var(--text-secondary);cursor:pointer;"><input type="checkbox" id="betaNoticeOffChk" style="vertical-align:middle;margin-right:4px;">今後は表示しない</label>' +
       '</div>';
     overlay.appendChild(card);
     document.body.appendChild(overlay);
@@ -14983,6 +15011,9 @@ function sharePoseResultImage() {
      ジュニア自宅トレーニングA（瞬発）／B（筋力）を追加（合計18メニュー
      ＋1プログラム／74ドリル）。土台作りは狭い場所でもできる、その場の
      トレーニング中心の構成。
+   - 腰ケア追加（2026-12-10）：土台作りメニューにバードドッグ／カール
+     アップ／デッドバグの3ドリルを追加（合計77ドリル）。参考動画は
+     のがちゃんねる（マクギル式3種目）とMELOSで、内容を確認済み。
      アプリ独自メニュー（originType: 'original'）で、回数の目安はアプリ
      独自のもの。参考動画は YouTube のみ
    ========================================================================= */
@@ -15117,8 +15148,8 @@ function sharePoseResultImage() {
       title: '土台作りメニュー（自宅）',
       referenceLabel: 'アプリ独自メニュー',
       type: 'pack',
-      description: '狭い場所でもできる、その場のトレーニングだけで土台を作る自宅用メニューです。片脚の安定、股関節まわり（お尻・内もも）、脚の静止筋力、肩のケアを軸に構成しました。移動するフットワークは入れていないので、部屋の中でもそのまま行えます。「怪我予防・下半身強化メニュー（自宅）」と組み合わせるのがおすすめです。回数の目安はアプリ独自のものです。',
-      drillIds: ['drill_home_balance_reach','drill_home_glute_bridge','drill_home_copenhagen','drill_home_wall_sit','drill_home_shoulder_er']
+      description: '狭い場所でもできる、その場のトレーニングだけで土台を作る自宅用メニューです。片脚の安定、股関節まわり（お尻・内もも）、脚の静止筋力、肩のケア、腰を守る体幹（バードドッグ／カールアップ／デッドバグ）を軸に構成しました。移動するフットワークは入れていないので、部屋の中でもそのまま行えます。「怪我予防・下半身強化メニュー（自宅）」と組み合わせるのがおすすめです。回数の目安はアプリ独自のものです。',
+      drillIds: ['drill_home_balance_reach','drill_home_glute_bridge','drill_home_copenhagen','drill_home_wall_sit','drill_home_shoulder_er','drill_home_bird_dog','drill_home_curl_up','drill_home_dead_bug']
     },
     {
       menuId: 'menu_junior_a',
@@ -17418,6 +17449,94 @@ function sharePoseResultImage() {
       originType: 'original',
       sources: [],
       video: null,
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_home_bird_dog',
+      name: 'バードドッグ',
+      menuId: 'menu_home_foundation',
+      category: '筋力・体づくり',
+      level: ['初級','中級'],
+      target: '手足を動かしても体幹がブレない「固める」力を養い、腰への負担を減らす',
+      steps: [
+        '四つ這いになり、手は肩の真下、膝は股関節の真下に置く',
+        '背中をまっすぐに保ち、お腹に軽く力を入れる',
+        '対角の手と脚（例：右手と左脚）を、床と平行になる高さまでゆっくり伸ばす',
+        '数秒キープしてゆっくり戻し、反対側も行う'
+      ],
+      dose: {
+        standard: '左右5〜8回×2セット（各5秒キープ）',
+        junior: '左右5回×1セットから。難しければ脚だけ・手だけでもよい',
+        note: '手足を高く上げすぎると腰が反る。遠くへ伸ばすイメージで。腰痛対策の定番（McGill Big 3）の一つ'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      videos: [
+        { label: '【腰痛・反り腰・姿勢改善】初心者でもOK！マクギル式3種目の体幹トレーニングで腰と姿勢を整えよう（のがちゃんねる）', url: 'https://www.youtube.com/watch?v=Ojbnql_Fjks' },
+        { label: '〖体幹強化〗ヒップアップや股関節トレーニングにも。「バードドッグ」のやり方（MELOS）', url: 'https://www.youtube.com/watch?v=FvU7izWY358' }
+      ],
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_home_curl_up',
+      name: 'カールアップ',
+      menuId: 'menu_home_foundation',
+      category: '筋力・体づくり',
+      level: ['初級'],
+      target: '腰を丸めずに腹筋を鍛え、腰に優しい形で体幹の前面を強化する',
+      steps: [
+        '仰向けになり、片方の膝を立て、もう片方の脚はまっすぐ伸ばす',
+        '両手を手のひらを下にして腰の下に入れる（腰の自然なカーブを保つため）',
+        'お腹に力を入れ、頭と肩をほんの少しだけ（数センチ）床から浮かせる。頭と首は一直線のまま',
+        '数秒キープしてゆっくり下ろす。脚を入れ替えて繰り返す'
+      ],
+      dose: {
+        standard: '8回×2セット（各7〜10秒キープ）',
+        junior: '5回×1セットから（各5秒キープ）',
+        note: '普通の腹筋運動（シットアップ）と違い、腰を丸めないので腰への負担が小さい。浮かせるのは少しだけでよい。腰痛対策の定番（McGill Big 3）の一つ'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      videos: [
+        { label: '【腰痛・反り腰・姿勢改善】初心者でもOK！マクギル式3種目の体幹トレーニングで腰と姿勢を整えよう（のがちゃんねる）', url: 'https://www.youtube.com/watch?v=Ojbnql_Fjks' }
+      ],
+      link: { type: 'footwork', target: '' },
+      poseChecks: []
+    },
+    {
+      id: 'drill_home_dead_bug',
+      name: 'デッドバグ',
+      menuId: 'menu_home_foundation',
+      category: '筋力・体づくり',
+      level: ['初級'],
+      target: '腰を反らさずに手足を動かすコントロールを身につけ、反り腰と腰への負担を減らす',
+      steps: [
+        '仰向けになり、両手を天井へ伸ばし、膝を90度に曲げて脚を持ち上げる',
+        '息を吐いてお腹を締め、腰と床の隙間をなくす。ここが基本姿勢',
+        '腰の位置を変えないまま、対角の手と脚をゆっくり床すれすれまで伸ばす',
+        'お腹の力を保ったままゆっくり戻し、反対側も行う'
+      ],
+      dose: {
+        standard: '左右5回×2セット',
+        junior: '左右5回×1セットから。難しければ脚だけでもよい',
+        note: '腰が浮いて反りそうになったら、伸ばす範囲を小さくする。お腹に効くのが正解で、腰に効く感覚があるなら範囲を狭くする'
+      },
+      durationMin: 5,
+      mode: 'solo',
+      referencePlayers: [],
+      originType: 'original',
+      sources: [],
+      videos: [
+        { label: '腹筋＆体幹に効く「デッドバグ」。プランクと違い、腕の力が弱くてもOK（MELOS）', url: 'https://www.youtube.com/watch?v=NlZzBzQWoNA' }
+      ],
       link: { type: 'footwork', target: '' },
       poseChecks: []
     }
@@ -19810,8 +19929,8 @@ function sharePoseResultImage() {
     var el = document.getElementById('btTnSyncStatus');
     if (!el) return;
     el.textContent = btTnSyncState === 'cloud'
-      ? '☁️ クラウド同期：ログイン中（対戦表・結果のみ同期／写真は端末内のみ）'
-      : '📱 端末のみに保存中（ログインすると対戦表・結果がクラウド同期されます）';
+      ? '☁️ クラウド保存：ログイン中（対戦表・結果のみ保存／写真は端末内のみ）'
+      : '📱 端末のみに保存中（ログインすると対戦表・結果がクラウドに保存されます）';
   }
   /* 同期ペイロード：写真は大会レコードに含まれない（imagesストア分離）が、
      明示フィールドのみで構築し、写真データが混入しないことを保証する */
