@@ -2264,6 +2264,34 @@
 
     <section id="tab-footwork" class="tab-panel active">
 
+      <div class="card" id="btWelcomeCard">
+        <div class="card-header">
+          <div class="card-title">👋 はじめての人へ</div>
+          <button type="button" class="btn" onclick="btWelcomeClose()">✕ 閉じる</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div>まずはこの3つだけで大丈夫です。</div>
+          <button type="button" class="btn btn-cyan-outline" onclick="switchTab('tab-basics')">① 🎯 お手本を見る（基礎）</button>
+          <button type="button" class="btn btn-cyan-outline" onclick="btWelcomeClose()">② 🏃 フットワークを試す（この画面）</button>
+          <button type="button" class="btn btn-cyan-outline" onclick="switchTab('tab-progress')">③ 👥 記録を見る（進捗）</button>
+        </div>
+      </div>
+      <script>
+        function btWelcomeClose() {
+          try { localStorage.setItem('badtore_welcome_off', '1'); } catch (e) {}
+          var c = document.getElementById('btWelcomeCard');
+          if (c) c.style.display = 'none';
+        }
+        (function() {
+          try {
+            if (localStorage.getItem('badtore_welcome_off') === '1') {
+              var c = document.getElementById('btWelcomeCard');
+              if (c) c.style.display = 'none';
+            }
+          } catch (e) {}
+        })();
+      </script>
+
       <div class="card">
 
         <div class="card-header">
@@ -3064,7 +3092,7 @@
 
             <span class="badge-version">AI診断</span>
 
-            <span>🎥 フォーム診断（動画ですぐ診断）</span>
+            <span>🎥 フォーム診断（動画で動きをチェック）</span>
 
           </div>
 
@@ -4035,7 +4063,7 @@
 
         <div class="card-header">
 
-          <div class="card-title">👥 進捗（家族グループ）</div>
+          <div class="card-title">👥 みんなの記録（家族グループ）</div>
 
           <div class="btn-group">
 
@@ -13996,7 +14024,7 @@ function sharePoseResultImage() {
     var profs = appProfiles();
     if (!profs.length) return;
     cloudSyncing = true;
-    setSyncStatus('同期中…');
+    setSyncStatus('保存中…');
     var meta = loadMeta();
     backupLocalOnce(meta);
     var nowIso = new Date().toISOString();
@@ -14043,10 +14071,10 @@ function sharePoseResultImage() {
       });
       saveMeta(meta);
       var d = new Date();
-      setSyncStatus('同期済み ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2));
+      setSyncStatus('保存済み ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2));
     } catch (e) {
       console.warn('[cloud] syncUp failed', e);
-      setSyncStatus('同期エラー: ' + (e.message || e));
+      setSyncStatus('保存エラー: ' + (e.message || e));
     } finally {
       cloudSyncing = false;
     }
@@ -14171,7 +14199,7 @@ function sharePoseResultImage() {
       await syncUp();
     } catch (e) {
       console.warn('[cloud] onSignedIn', e);
-      setSyncStatus('同期エラー: ' + (e.message || e));
+      setSyncStatus('保存エラー: ' + (e.message || e));
     }
     if (typeof window.refreshProgressUI === 'function') window.refreshProgressUI();
   }
@@ -14190,7 +14218,7 @@ function sharePoseResultImage() {
       area.innerHTML =
         '<div style="font-size:0.8rem;">✅ ログイン中: <b>' + esc(email) + '</b></div>' +
         '<div class="btn-group" style="margin-top:6px;">' +
-        '<button class="btn btn-emerald" onclick="cloudSyncNow()">☁️ 今すぐ同期</button>' +
+        '<button class="btn btn-emerald" onclick="cloudSyncNow()">☁️ 今すぐ保存</button>' +
         '<button class="btn btn-rose" onclick="cloudLogout()">ログアウト</button>' +
         '</div>';
     } else {
@@ -14745,8 +14773,8 @@ function sharePoseResultImage() {
       '<div>※未ログインの場合、記録はこの端末内にのみ保存されます。</div>' +
       '<div style="margin-top:6px;">皆様からのご意見・ご感想をお待ちしています。</div>' +
       '<div style="display:flex;gap:8px;margin-top:12px;">' +
-      '<button type="button" class="btn btn-cyan-outline" id="betaNoticeFeedbackBtn" style="flex:1;padding:8px 10px;font-size:12px;">💬 フィードバックを送る</button>' +
-      '<button type="button" class="btn" id="betaNoticeOkBtn" style="flex:1;padding:8px 10px;font-size:12px;">閉じる</button></div>' +
+      '<button type="button" class="btn btn-cyan-outline" id="betaNoticeFeedbackBtn" style="flex:1;padding:8px 10px;font-size:13px;">💬 フィードバックを送る</button>' +
+      '<button type="button" class="btn" id="betaNoticeOkBtn" style="flex:1;padding:8px 10px;font-size:13px;">閉じる</button></div>' +
       '<button type="button" class="btn btn-emerald" id="betaNoticeGuideBtn" style="width:100%;padding:12px 10px;font-size:14px;margin-top:10px;">📱 アプリ化の案内を見る →</button>' +
       '</div>' +
       '<div id="btNoticePage2" style="display:none;">' +
@@ -14772,12 +14800,12 @@ function sharePoseResultImage() {
       '</div>' +
       '</div>' +
       '<div style="display:flex;gap:8px;margin-top:12px;">' +
-      '<button type="button" class="btn" id="btInstallBackBtn" style="flex:1;padding:8px 10px;font-size:12px;">← 戻る</button>' +
-      '<button type="button" class="btn" id="btInstallCloseBtn" style="flex:1;padding:8px 10px;font-size:12px;">閉じる</button>' +
+      '<button type="button" class="btn" id="btInstallBackBtn" style="flex:1;padding:8px 10px;font-size:13px;">← 戻る</button>' +
+      '<button type="button" class="btn" id="btInstallCloseBtn" style="flex:1;padding:8px 10px;font-size:13px;">閉じる</button>' +
       '</div>' +
       '</div>' +
       '<div style="margin-top:12px;text-align:right;">' +
-      '<label style="font-size:12px;color:var(--text-secondary);cursor:pointer;"><input type="checkbox" id="betaNoticeOffChk" style="vertical-align:middle;margin-right:4px;">今後は表示しない</label>' +
+      '<label style="font-size:13px;color:var(--text-secondary);cursor:pointer;"><input type="checkbox" id="betaNoticeOffChk" style="vertical-align:middle;margin-right:4px;">今後は表示しない</label>' +
       '</div>';
     overlay.appendChild(card);
     document.body.appendChild(overlay);
@@ -19901,8 +19929,8 @@ function sharePoseResultImage() {
     var el = document.getElementById('btTnSyncStatus');
     if (!el) return;
     el.textContent = btTnSyncState === 'cloud'
-      ? '☁️ クラウド同期：ログイン中（対戦表・結果のみ同期／写真は端末内のみ）'
-      : '📱 端末のみに保存中（ログインすると対戦表・結果がクラウド同期されます）';
+      ? '☁️ クラウド保存：ログイン中（対戦表・結果のみ保存／写真は端末内のみ）'
+      : '📱 端末のみに保存中（ログインすると対戦表・結果がクラウドに保存されます）';
   }
   /* 同期ペイロード：写真は大会レコードに含まれない（imagesストア分離）が、
      明示フィールドのみで構築し、写真データが混入しないことを保証する */
