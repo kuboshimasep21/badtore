@@ -600,6 +600,14 @@
 
     .bt-board-examples .btn small { color: var(--text-secondary); font-weight: 500; font-size: 0.82rem; }
 
+    .bt-board-ex-row { display: flex; gap: 8px; align-items: stretch; }
+
+    .bt-board-ex-row .btn { flex: 1; }
+
+    .bt-board-ex-check { display: flex; align-items: center; justify-content: center; width: 48px; flex: none; min-height: 2.75rem; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 12px; cursor: pointer; margin: 0; }
+
+    .bt-board-ex-check input { width: 22px; height: 22px; accent-color: var(--accent-primary); cursor: pointer; }
+
     .bt-board-hint { font-size: 0.82rem; line-height: 1.7; color: var(--text-secondary); margin: 0; }
 
     .bt-board-hint b { color: var(--text-primary); }
@@ -3304,11 +3312,17 @@
 
         <div class="bt-board-sec-title">📖 お手本（読み込むと今の盤面は置き換わります）</div>
 
-        <div class="bt-board-examples">
+        <div class="bt-board-examples" id="btBoardExamples"></div>
 
-          <button class="btn" id="btBoardExDoubles" type="button">ダブルスのローテーション <small>攻撃の形 → 下がって打つ → 前に詰める</small></button>
+        <div class="bt-board-sec-title">🔗 お手本をつなげて再生（約10秒）</div>
 
-          <button class="btn" id="btBoardExSingles" type="button">シングルスの前後フットワーク <small>前へ → 戻る → 奥へ → 戻る</small></button>
+        <p class="bt-board-hint">お手本の左のチェックで選ぶと、選んだお手本を順番につなげて約10秒で再生します。「ランダム」は順番をシャッフルして再生します。再生が終わると、元の盤面に戻ります。</p>
+
+        <div class="bt-board-row" style="margin-top:8px;">
+
+          <button class="btn btn-emerald" id="btBoardChainBtn" type="button" style="flex:1 1 140px;">▶ つなげて再生</button>
+
+          <button class="btn" id="btBoardRandomBtn" type="button" style="flex:1 1 140px;">🔀 ランダムで再生</button>
 
         </div>
 
@@ -3350,6 +3364,9 @@
         var visionBtn = document.getElementById('btBoardVisionBtn');
         var rotLBtn = document.getElementById('btBoardRotLBtn');
         var rotRBtn = document.getElementById('btBoardRotRBtn');
+        var examplesEl = document.getElementById('btBoardExamples');
+        var chainBtn = document.getElementById('btBoardChainBtn');
+        var randomBtn = document.getElementById('btBoardRandomBtn');
 
         var VB_W = 650, VB_H = 1380;
         var SVGNS = 'http://www.w3.org/2000/svg';
@@ -3529,6 +3546,13 @@
           }
           undoArrowBtn.disabled = playing || steps[cur].arrows.length === 0;
           clearArrowsBtn.disabled = playing || steps[cur].arrows.length === 0;
+          var selCount = btBoardSelectedExamples().length;
+          chainBtn.disabled = playing || selCount === 0;
+          randomBtn.disabled = playing || selCount === 0;
+          var exBtns = examplesEl.querySelectorAll('.bt-board-ex-load');
+          for (var bi = 0; bi < exBtns.length; bi++) exBtns[bi].disabled = playing;
+          var exChecks = examplesEl.querySelectorAll('input[type="checkbox"]');
+          for (var ci = 0; ci < exChecks.length; ci++) exChecks[ci].disabled = playing;
         }
 
         function btBoardGoTo(i) {
@@ -3658,6 +3682,7 @@
 
         /* ---------- 再生 ---------- */
         var rafId = null, holdTimer = null;
+        var chainCtx = null; // お手本の連結再生中だけ使う {savedSteps, savedCur, savedMode, boundaries, moveMs, holdMs, segPauseMs}
         var SPEEDS = { slow: [1500, 650], normal: [1050, 480], fast: [680, 300] };
 
         function btBoardEaseInOut(t) {
@@ -3726,6 +3751,18 @@
           if (rafId) cancelAnimationFrame(rafId);
           if (holdTimer) clearTimeout(holdTimer);
           rafId = null; holdTimer = null;
+          if (chainCtx) {
+            var savedSteps = chainCtx.savedSteps;
+            var savedCur = chainCtx.savedCur;
+            var savedMode = chainCtx.savedMode;
+            chainCtx = null;
+            steps = savedSteps;
+            cur = Math.max(0, Math.min(steps.length - 1, savedCur));
+            btBoardSetPlayUI();
+            btBoardSetMode(savedMode);
+            btBoardRenderChrome();
+            return;
+          }
           btBoardSetPlayUI();
           btBoardRender();
         }
@@ -3798,10 +3835,8 @@
         /* ---------- お手本 ---------- */
         function btBoardA(x1, y1, x2, y2, kind) { return { x1: x1, y1: y1, x2: x2, y2: y2, kind: kind || 'move' }; }
 
-        function btBoardLoadDoubles() {
-          btBoardStopPlay();
-          btBoardSetMode('doubles');
-          steps = [
+        function btBoardBuildDoubles() {
+          return [
             btBoardMakeStep(
               { me: [325, 1120], partner: [325, 810], opp1: [215, 430], opp2: [435, 430], shuttle: [435, 500] },
               [],
@@ -3821,15 +3856,10 @@
               0
             )
           ];
-          cur = 0;
-          btBoardRender();
         }
-        document.getElementById('btBoardExDoubles').addEventListener('click', btBoardLoadDoubles);
 
-        function btBoardLoadSingles() {
-          btBoardStopPlay();
-          btBoardSetMode('singles');
-          steps = [
+        function btBoardBuildSingles() {
+          return [
             btBoardMakeStep(
               { me: [325, 950], partner: [325, 810], opp1: [325, 430], opp2: [435, 430], shuttle: [325, 690] },
               [],
@@ -3861,10 +3891,314 @@
               0
             )
           ];
+        }
+
+        function btBoardBuildRotFrontDown() {
+          return [
+            btBoardMakeStep(
+              { me: [325, 1120], partner: [325, 810], opp1: [215, 430], opp2: [435, 430], shuttle: [435, 500] },
+              [],
+              '攻撃の形：相方が前、自分が後ろ',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [445, 1110], partner: [205, 1085], opp1: [215, 430], opp2: [435, 430], shuttle: [150, 1250] },
+              [btBoardA(435, 500, 150, 1250, 'shot'), btBoardA(325, 810, 205, 1085), btBoardA(325, 1120, 445, 1110)],
+              '相手が奥に上げたら、前の相方が横に下がる。自分は反対側を守る',
+              -10
+            ),
+            btBoardMakeStep(
+              { me: [445, 1110], partner: [205, 1085], opp1: [300, 290], opp2: [435, 430], shuttle: [310, 240] },
+              [btBoardA(150, 1250, 310, 240, 'shot'), btBoardA(215, 430, 300, 290)],
+              '左右に並んで守備の形。相手のスマッシュに備える',
+              0
+            )
+          ];
+        }
+
+        function btBoardBuildRotBackIn() {
+          return [
+            btBoardMakeStep(
+              { me: [325, 1120], partner: [325, 810], opp1: [215, 430], opp2: [435, 430], shuttle: [435, 500] },
+              [],
+              '攻撃の形：相方が前、自分が後ろ',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [470, 790], partner: [245, 1020], opp1: [215, 430], opp2: [470, 520], shuttle: [520, 620] },
+              [btBoardA(330, 1090, 520, 620, 'shot'), btBoardA(325, 1120, 470, 790), btBoardA(325, 810, 245, 1020)],
+              '自分が前に落としたら、そのまま前に詰める。相方は後ろに回る',
+              15
+            ),
+            btBoardMakeStep(
+              { me: [450, 800], partner: [260, 1040], opp1: [215, 300], opp2: [435, 430], shuttle: [190, 240] },
+              [btBoardA(520, 620, 190, 240, 'shot'), btBoardA(215, 430, 215, 300)],
+              '入れ替わり完了：自分が前、相方が後ろで攻撃を続ける',
+              0
+            )
+          ];
+        }
+
+        function btBoardBuildRotDefAtk() {
+          return [
+            btBoardMakeStep(
+              { me: [215, 1080], partner: [435, 1080], opp1: [300, 300], opp2: [325, 520], shuttle: [250, 950] },
+              [btBoardA(300, 330, 250, 950, 'shot')],
+              '守備の形：左右に並んで相手の攻撃を受ける',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [250, 990], partner: [435, 1080], opp1: [200, 300], opp2: [325, 520], shuttle: [170, 280] },
+              [btBoardA(250, 950, 170, 280, 'shot'), btBoardA(215, 1080, 250, 990), btBoardA(300, 300, 200, 300)],
+              'ドライブで強く押し返すと、相手が下がる',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [325, 1120], partner: [325, 800], opp1: [215, 430], opp2: [435, 430], shuttle: [300, 380] },
+              [btBoardA(435, 1080, 325, 800), btBoardA(250, 990, 325, 1120)],
+              '押し込めたら前後に戻る：相方が前、自分が後ろ',
+              0
+            )
+          ];
+        }
+
+        function btBoardBuildRotReceive() {
+          return [
+            btBoardMakeStep(
+              { me: [430, 830], partner: [290, 1090], opp1: [290, 290], opp2: [450, 540], shuttle: [450, 565] },
+              [],
+              'サーブレシーブ：自分が前で受けて、相方は後ろ',
+              5
+            ),
+            btBoardMakeStep(
+              { me: [455, 775], partner: [320, 1100], opp1: [215, 300], opp2: [450, 540], shuttle: [175, 255] },
+              [btBoardA(450, 565, 175, 255, 'shot'), btBoardA(430, 830, 455, 775)],
+              'レシーブを奥に押したら、自分は前のまま。相方が後ろを守る',
+              10
+            ),
+            btBoardMakeStep(
+              { me: [445, 1085], partner: [210, 1085], opp1: [300, 270], opp2: [450, 500], shuttle: [305, 225] },
+              [btBoardA(455, 775, 305, 225, 'shot'), btBoardA(455, 775, 445, 1085), btBoardA(320, 1100, 210, 1085)],
+              '上げてしまったら、自分が下がって左右に並んで守る',
+              0
+            )
+          ];
+        }
+
+        function btBoardBuildRotSmash() {
+          return [
+            btBoardMakeStep(
+              { me: [325, 1150], partner: [325, 800], opp1: [215, 430], opp2: [435, 430], shuttle: [330, 1095] },
+              [],
+              '自分が後ろでスマッシュ。相方は前でネットを張る',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [325, 1105], partner: [350, 795], opp1: [215, 430], opp2: [455, 505], shuttle: [490, 555] },
+              [btBoardA(330, 1095, 490, 555, 'shot'), btBoardA(325, 800, 350, 795), btBoardA(325, 1150, 325, 1105)],
+              '打った後は無理に前に詰めない。詰めるのは前の相方',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [235, 1190], partner: [305, 800], opp1: [215, 430], opp2: [455, 505], shuttle: [215, 1245] },
+              [btBoardA(490, 555, 215, 1245, 'shot'), btBoardA(325, 1105, 235, 1190), btBoardA(350, 795, 305, 800)],
+              '相手が上げたら、また自分が下がって打つ',
+              -10
+            )
+          ];
+        }
+
+        function btBoardBuildRotCross() {
+          return [
+            btBoardMakeStep(
+              { me: [255, 1120], partner: [300, 800], opp1: [215, 430], opp2: [435, 430], shuttle: [450, 470] },
+              [],
+              '攻撃の形。相手の右側にシャトルがある',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [520, 1205], partner: [285, 795], opp1: [215, 430], opp2: [435, 430], shuttle: [545, 1255] },
+              [btBoardA(450, 470, 545, 1255, 'shot'), btBoardA(255, 1120, 520, 1205)],
+              'クロスに上げられたら、後ろの自分が回り込む。相方は下がらない',
+              10
+            ),
+            btBoardMakeStep(
+              { me: [520, 1205], partner: [310, 800], opp1: [215, 330], opp2: [435, 430], shuttle: [195, 290] },
+              [btBoardA(545, 1255, 195, 290, 'shot'), btBoardA(215, 430, 215, 330)],
+              '回り込んで打てたら、攻撃の形のまま続けられる',
+              0
+            )
+          ];
+        }
+
+        function btBoardBuildRotFrontShaken() {
+          return [
+            btBoardMakeStep(
+              { me: [325, 1120], partner: [195, 765], opp1: [215, 430], opp2: [470, 520], shuttle: [215, 700] },
+              [],
+              '相方がネット前で左に寄せられた場面',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [435, 955], partner: [210, 780], opp1: [215, 430], opp2: [480, 540], shuttle: [520, 715] },
+              [btBoardA(470, 545, 520, 715, 'shot'), btBoardA(325, 1120, 435, 955)],
+              '空いた右前は、後ろの自分が前に出てカバーする',
+              25
+            ),
+            btBoardMakeStep(
+              { me: [325, 1120], partner: [325, 800], opp1: [215, 430], opp2: [480, 540], shuttle: [480, 560] },
+              [btBoardA(520, 715, 480, 560, 'shot'), btBoardA(210, 780, 325, 800), btBoardA(435, 955, 325, 1120)],
+              '落ち着いたら元の形（相方が前、自分が後ろ）に戻す',
+              0
+            )
+          ];
+        }
+
+        function btBoardBuildRotFrontPressed() {
+          return [
+            btBoardMakeStep(
+              { me: [325, 1120], partner: [325, 790], opp1: [250, 320], opp2: [380, 545], shuttle: [335, 705] },
+              [btBoardA(380, 545, 335, 705, 'shot')],
+              '相方がネット前で速く詰められた場面',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [435, 1080], partner: [215, 1080], opp1: [290, 260], opp2: [380, 545], shuttle: [295, 215] },
+              [btBoardA(335, 705, 295, 215, 'shot'), btBoardA(325, 790, 215, 1080), btBoardA(325, 1120, 435, 1080)],
+              'ロブで奥に逃げたら、前の相方が下がって左右に並ぶ',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [435, 1080], partner: [215, 1080], opp1: [290, 260], opp2: [380, 545], shuttle: [295, 215] },
+              [],
+              '守備の形で相手の攻撃を待つ',
+              0
+            )
+          ];
+        }
+
+        /* お手本レジストリ（並び順＝表示順：基本ローテーション → ローテーション8種 → シングルス） */
+        var BT_BOARD_EXAMPLES = [
+          { id: 'rot-basic', name: 'ダブルスのローテーション', sub: '攻撃の形 → 下がって打つ → 前に詰める', mode: 'doubles', btnId: 'btBoardExDoubles', build: btBoardBuildDoubles },
+          { id: 'rot-front-down', name: 'ローテーション：前衛が下がる', sub: 'ロブを上げられたら前衛が横に下がって守備', mode: 'doubles', build: btBoardBuildRotFrontDown },
+          { id: 'rot-back-in', name: 'ローテーション：後衛が前に詰める', sub: '後ろが前に出て、前が横に回る入れ替わり', mode: 'doubles', build: btBoardBuildRotBackIn },
+          { id: 'rot-def-atk', name: 'ローテーション：守備から攻撃へ', sub: '左右で拾って、押し込めたら前後に戻る', mode: 'doubles', build: btBoardBuildRotDefAtk },
+          { id: 'rot-receive', name: 'ローテーション：レシーブの後', sub: '受けた人の動きで形が決まる', mode: 'doubles', build: btBoardBuildRotReceive },
+          { id: 'rot-smash', name: 'ローテーション：スマッシュの後', sub: '打った後ろは詰めない。前がネットを張る', mode: 'doubles', build: btBoardBuildRotSmash },
+          { id: 'rot-cross', name: 'ローテーション：クロスへの対応', sub: '後ろが回り込む。前は下がらない', mode: 'doubles', build: btBoardBuildRotCross },
+          { id: 'rot-front-shaken', name: 'ローテーション：前衛が揺さぶられた時', sub: '空いた側を後ろがカバーする', mode: 'doubles', build: btBoardBuildRotFrontShaken },
+          { id: 'rot-front-pressed', name: 'ローテーション：前衛が詰められた時', sub: 'ロブで逃げて、守備の左右並行へ', mode: 'doubles', build: btBoardBuildRotFrontPressed },
+          { id: 'singles-fw', name: 'シングルスの前後フットワーク', sub: '前へ → 戻る → 奥へ → 戻る', mode: 'singles', btnId: 'btBoardExSingles', build: btBoardBuildSingles }
+        ];
+
+        function btBoardFindExample(id) {
+          for (var i = 0; i < BT_BOARD_EXAMPLES.length; i++) {
+            if (BT_BOARD_EXAMPLES[i].id === id) return BT_BOARD_EXAMPLES[i];
+          }
+          return null;
+        }
+
+        function btBoardLoadExample(ex) {
+          btBoardStopPlay();
+          btBoardSetMode(ex.mode);
+          steps = ex.build();
           cur = 0;
           btBoardRender();
         }
-        document.getElementById('btBoardExSingles').addEventListener('click', btBoardLoadSingles);
+        function btBoardLoadDoubles() { btBoardLoadExample(btBoardFindExample('rot-basic')); }
+        function btBoardLoadSingles() { btBoardLoadExample(btBoardFindExample('singles-fw')); }
+
+        /* お手本一覧のUI（左に連結再生用のチェック、ボタンで読み込み） */
+        var exCheckById = {};
+        BT_BOARD_EXAMPLES.forEach(function (ex) {
+          var row = document.createElement('div');
+          row.className = 'bt-board-ex-row';
+          var label = document.createElement('label');
+          label.className = 'bt-board-ex-check';
+          label.title = ex.name + '（連結再生に使う）';
+          var cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.setAttribute('aria-label', ex.name + 'を連結再生に使う');
+          cb.addEventListener('change', function () { btBoardRenderChrome(); });
+          label.appendChild(cb);
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn bt-board-ex-load';
+          if (ex.btnId) btn.id = ex.btnId;
+          btn.appendChild(document.createTextNode(ex.name + ' '));
+          var small = document.createElement('small');
+          small.textContent = ex.sub;
+          btn.appendChild(small);
+          btn.addEventListener('click', function () { btBoardLoadExample(ex); });
+          row.appendChild(label);
+          row.appendChild(btn);
+          examplesEl.appendChild(row);
+          exCheckById[ex.id] = cb;
+        });
+
+        function btBoardSelectedExamples() {
+          return BT_BOARD_EXAMPLES.filter(function (ex) {
+            return exCheckById[ex.id] && exCheckById[ex.id].checked;
+          });
+        }
+
+        /* ---------- お手本の連結再生（全体で約10秒になるよう移動時間を自動調整） ---------- */
+        var CHAIN_TARGET_MS = 10000, CHAIN_HOLD_MS = 150, CHAIN_SEG_PAUSE_MS = 800;
+
+        function btBoardAdvanceChain(i) {
+          if (!playing || !chainCtx) return;
+          if (i >= steps.length - 1) { btBoardStopPlay(); return; }
+          var next = i + 1;
+          if (chainCtx.boundaries[next]) {
+            cur = next;
+            btBoardSetMode(chainCtx.boundaries[next]);
+            btBoardRender();
+            holdTimer = setTimeout(function () { btBoardAdvanceChain(next); }, chainCtx.segPauseMs);
+            return;
+          }
+          btBoardAnimateTo(i, next, chainCtx.moveMs, function () {
+            if (!playing) return;
+            holdTimer = setTimeout(function () { btBoardAdvanceChain(next); }, chainCtx.holdMs);
+          });
+        }
+
+        function btBoardPlaySelected(random) {
+          var list = btBoardSelectedExamples();
+          if (!list.length) return;
+          if (random) {
+            list = list.slice();
+            for (var i = list.length - 1; i > 0; i--) {
+              var j = Math.floor(Math.random() * (i + 1));
+              var tmp = list[i]; list[i] = list[j]; list[j] = tmp;
+            }
+          }
+          btBoardStopPlay();
+          var concat = [];
+          var boundaries = {};
+          list.forEach(function (ex, k) {
+            var built = ex.build();
+            if (k > 0) boundaries[concat.length] = ex.mode;
+            built.forEach(function (s) { concat.push(s); });
+          });
+          if (concat.length < 2) return;
+          var transitions = concat.length - list.length;
+          var moveMs = Math.round((CHAIN_TARGET_MS - (list.length - 1) * CHAIN_SEG_PAUSE_MS - transitions * CHAIN_HOLD_MS) / transitions);
+          moveMs = Math.max(300, Math.min(1400, moveMs));
+          chainCtx = {
+            savedSteps: steps, savedCur: cur, savedMode: mode,
+            boundaries: boundaries, moveMs: moveMs, holdMs: CHAIN_HOLD_MS, segPauseMs: CHAIN_SEG_PAUSE_MS,
+            order: list.map(function (ex) { return ex.id; })
+          };
+          steps = concat;
+          cur = 0;
+          playing = true;
+          btBoardSetPlayUI();
+          btBoardSetMode(list[0].mode);
+          btBoardRenderChrome();
+          btBoardAdvanceChain(0);
+        }
+        chainBtn.addEventListener('click', function () { btBoardPlaySelected(false); });
+        randomBtn.addEventListener('click', function () { btBoardPlaySelected(true); });
 
         btBoardRender();
 
@@ -3877,6 +4211,27 @@
           isPlaying: function () { return playing; },
           loadDoubles: btBoardLoadDoubles,
           loadSingles: btBoardLoadSingles,
+          getExamples: function () {
+            return BT_BOARD_EXAMPLES.map(function (ex) {
+              return { id: ex.id, name: ex.name, mode: ex.mode, stepCount: ex.build().length };
+            });
+          },
+          loadExample: function (id) {
+            var ex = btBoardFindExample(id);
+            if (ex) btBoardLoadExample(ex);
+          },
+          getSelectedExampleIds: function () {
+            return btBoardSelectedExamples().map(function (ex) { return ex.id; });
+          },
+          setSelectedExamples: function (ids) {
+            BT_BOARD_EXAMPLES.forEach(function (ex) {
+              if (exCheckById[ex.id]) exCheckById[ex.id].checked = ids.indexOf(ex.id) >= 0;
+            });
+            btBoardRenderChrome();
+          },
+          playSelected: function (random) { btBoardPlaySelected(!!random); },
+          isChainPlaying: function () { return !!chainCtx; },
+          getChainOrder: function () { return chainCtx ? chainCtx.order.slice() : null; },
           setVision: function (on) { visionOn = !!on; btBoardRender(); },
           rotate: btBoardRotate,
           goTo: btBoardGoTo,
