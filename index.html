@@ -538,7 +538,7 @@
 
     .bt-board-seg { display: inline-flex; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 3px; gap: 2px; }
 
-    .bt-board-seg button { border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.85rem; font-weight: 700; padding: 7px 14px; border-radius: 999px; cursor: pointer; min-height: 2.5rem; }
+    .bt-board-seg button { border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.9rem; font-weight: 700; padding: 10px 20px; border-radius: 999px; cursor: pointer; min-height: 3rem; }
 
     .bt-board-seg button.on { background: var(--accent-primary); color: #020617; }
 
@@ -574,17 +574,19 @@
 
     .bt-board-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
-    .bt-board-row .btn { font-size: 0.85rem; min-height: 2.75rem; }
+    .bt-board-row .btn { font-size: 0.9rem; min-height: 3rem; padding: 10px 18px; }
 
-    .bt-board-play { background: var(--accent-highlight); border-color: var(--accent-highlight); color: #241a02; flex: 1 1 130px; font-size: 0.95rem; }
+    .bt-board-play { background: var(--accent-highlight); border-color: var(--accent-highlight); color: #241a02; flex: 1 1 100%; }
+
+    .bt-board-row .btn.bt-board-play { min-height: 3.5rem; font-size: 1.05rem; }
 
     .bt-board-step-nav { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 
-    .bt-board-step-nav .bt-board-nav-btn { width: 46px; padding: 0; font-size: 1rem; }
+    .bt-board-step-nav .bt-board-nav-btn { width: 52px; min-height: 3rem; padding: 0; font-size: 1.1rem; }
 
     .bt-board-dots { display: flex; gap: 7px; flex: 1; flex-wrap: wrap; justify-content: center; }
 
-    .bt-board-dot { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border-subtle); background: var(--bg-panel); color: var(--text-secondary); font: inherit; font-size: 0.82rem; font-weight: 800; cursor: pointer; padding: 0; }
+    .bt-board-dot { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--border-subtle); background: var(--bg-panel); color: var(--text-secondary); font: inherit; font-size: 0.9rem; font-weight: 800; cursor: pointer; padding: 0; }
 
     .bt-board-dot.on { background: var(--accent-primary); border-color: var(--accent-primary); color: #020617; }
 
@@ -592,23 +594,23 @@
 
     .bt-board-memo { width: 100%; font: inherit; font-size: 0.95rem; color: var(--text-primary); background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; min-height: 2.75rem; box-sizing: border-box; }
 
-    .bt-board-speed { font: inherit; font-size: 0.9rem; color: var(--text-primary); background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 6px 10px; min-height: 2.5rem; }
+    .bt-board-speed { font: inherit; font-size: 0.9rem; color: var(--text-primary); background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px 14px; min-height: 3rem; flex: 1; }
 
     .bt-board-speed-label { font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); }
 
     .bt-board-examples { display: grid; gap: 8px; }
 
-    .bt-board-examples .btn { justify-content: flex-start; font-size: 0.85rem; min-height: 2.75rem; }
+    .bt-board-examples .btn { justify-content: flex-start; font-size: 0.9rem; min-height: 3rem; padding: 10px 16px; }
 
-    .bt-board-examples .btn small { color: var(--text-secondary); font-weight: 500; font-size: 0.82rem; }
+    .bt-board-examples .btn small { color: var(--text-secondary); font-weight: 500; font-size: 0.875rem; }
 
     .bt-board-ex-row { display: flex; gap: 8px; align-items: stretch; }
 
     .bt-board-ex-row .btn { flex: 1; }
 
-    .bt-board-ex-check { display: flex; align-items: center; justify-content: center; width: 48px; flex: none; min-height: 2.75rem; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 12px; cursor: pointer; margin: 0; }
+    .bt-board-ex-check { display: flex; align-items: center; justify-content: center; width: 56px; flex: none; min-height: 3rem; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 12px; cursor: pointer; margin: 0; }
 
-    .bt-board-ex-check input { width: 22px; height: 22px; accent-color: var(--accent-primary); cursor: pointer; }
+    .bt-board-ex-check input { width: 26px; height: 26px; accent-color: var(--accent-primary); cursor: pointer; }
 
     .bt-board-hint { font-size: 0.82rem; line-height: 1.7; color: var(--text-secondary); margin: 0; }
 
@@ -3247,6 +3249,10 @@
         <div class="bt-board-row">
 
           <button class="btn bt-board-play" id="btBoardPlayBtn" type="button"><span id="btBoardPlayLabel">▶ 再生する</span></button>
+
+        </div>
+
+        <div class="bt-board-row" style="margin-top:10px;">
 
           <label class="bt-board-speed-label" for="btBoardSpeed">速さ</label>
 
