@@ -530,6 +530,92 @@
 
 
 
+    /* ===== コート盤面ボード（tab-board） ===== */
+
+    .bt-board-desc { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px; }
+
+    .bt-board-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+
+    .bt-board-seg { display: inline-flex; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 999px; padding: 3px; gap: 2px; }
+
+    .bt-board-seg button { border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.85rem; font-weight: 700; padding: 7px 14px; border-radius: 999px; cursor: pointer; min-height: 2.5rem; }
+
+    .bt-board-seg button.on { background: var(--accent-primary); color: #020617; }
+
+    .bt-board-seg-label { font-size: 0.82rem; color: var(--text-secondary); font-weight: 700; }
+
+    .bt-board-court-wrap { max-width: 470px; margin: 0 auto; }
+
+    #btBoardSvg { width: 100%; height: auto; display: block; border-radius: 10px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+
+    #btBoardSvg.bt-board-arrow-mode { touch-action: none; cursor: crosshair; }
+
+    #btBoardSvg .bt-board-piece { touch-action: none; }
+
+    #btBoardSvg .bt-board-rot-handle { touch-action: none; }
+
+    #btBoardSvg .bt-board-hit { pointer-events: all; }
+
+    #btBoardSvg .bt-board-only-doubles { transition: opacity .2s; }
+
+    #btBoardSvg.bt-board-singles .bt-board-only-doubles { opacity: .28; }
+
+    #btBoardSvg.bt-board-singles .bt-board-singles-line { stroke-width: 7; }
+
+    .bt-board-caption { min-height: 52px; margin-top: 10px; padding: 10px 14px; background: var(--bg-panel); border-radius: 12px; font-size: 0.95rem; font-weight: 700; line-height: 1.5; display: flex; align-items: center; color: var(--text-primary); }
+
+    .bt-board-caption .bt-board-cap-num { flex: none; margin-right: 10px; background: var(--accent-primary); color: #020617; font-size: 0.82rem; font-weight: 800; border-radius: 999px; padding: 3px 9px; }
+
+    .bt-board-caption .bt-board-cap-empty { color: var(--text-secondary); font-weight: 500; font-size: 0.85rem; }
+
+    .bt-board-sec-title { font-size: 0.85rem; font-weight: 800; letter-spacing: .04em; color: var(--text-secondary); margin: 16px 0 8px; }
+
+    .bt-board-sec-title:first-child { margin-top: 0; }
+
+    .bt-board-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .bt-board-row .btn { font-size: 0.85rem; min-height: 2.75rem; }
+
+    .bt-board-play { background: var(--accent-highlight); border-color: var(--accent-highlight); color: #241a02; flex: 1 1 130px; font-size: 0.95rem; }
+
+    .bt-board-step-nav { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+
+    .bt-board-step-nav .bt-board-nav-btn { width: 46px; padding: 0; font-size: 1rem; }
+
+    .bt-board-dots { display: flex; gap: 7px; flex: 1; flex-wrap: wrap; justify-content: center; }
+
+    .bt-board-dot { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--border-subtle); background: var(--bg-panel); color: var(--text-secondary); font: inherit; font-size: 0.82rem; font-weight: 800; cursor: pointer; padding: 0; }
+
+    .bt-board-dot.on { background: var(--accent-primary); border-color: var(--accent-primary); color: #020617; }
+
+    .bt-board-step-count { text-align: center; font-size: 0.82rem; color: var(--text-secondary); margin-top: 8px; font-weight: 700; }
+
+    .bt-board-memo { width: 100%; font: inherit; font-size: 0.95rem; color: var(--text-primary); background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; min-height: 2.75rem; box-sizing: border-box; }
+
+    .bt-board-speed { font: inherit; font-size: 0.9rem; color: var(--text-primary); background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 6px 10px; min-height: 2.5rem; }
+
+    .bt-board-speed-label { font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); }
+
+    .bt-board-examples { display: grid; gap: 8px; }
+
+    .bt-board-examples .btn { justify-content: flex-start; font-size: 0.85rem; min-height: 2.75rem; }
+
+    .bt-board-examples .btn small { color: var(--text-secondary); font-weight: 500; font-size: 0.82rem; }
+
+    .bt-board-ex-row { display: flex; gap: 8px; align-items: stretch; }
+
+    .bt-board-ex-row .btn { flex: 1; }
+
+    .bt-board-ex-check { display: flex; align-items: center; justify-content: center; width: 48px; flex: none; min-height: 2.75rem; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 12px; cursor: pointer; margin: 0; }
+
+    .bt-board-ex-check input { width: 22px; height: 22px; accent-color: var(--accent-primary); cursor: pointer; }
+
+    .bt-board-hint { font-size: 0.82rem; line-height: 1.7; color: var(--text-secondary); margin: 0; }
+
+    .bt-board-hint b { color: var(--text-primary); }
+
+
+
     .card {
 
       background: var(--bg-card);
@@ -2232,19 +2318,21 @@
 
     <button class="nav-tab" onclick="switchTab('tab-reflex')" id="btn-tab-reflex">⚡ 2.反応</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-basics')" id="btn-tab-basics">🎯 5.基礎</button>
+    <button class="nav-tab" onclick="switchTab('tab-board')" id="btn-tab-board">🗺️ 5.盤面</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-pose')" id="btn-tab-pose">🎥 6.フォーム診断</button>
+    <button class="nav-tab" onclick="switchTab('tab-basics')" id="btn-tab-basics">🎯 6.基礎</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-score')" id="btn-tab-score">🧮 7.スコア</button>
+    <button class="nav-tab" onclick="switchTab('tab-pose')" id="btn-tab-pose">🎥 7.フォーム診断</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-racket')" id="btn-tab-racket">🏸 8.ラケット</button>
+    <button class="nav-tab" onclick="switchTab('tab-score')" id="btn-tab-score">🧮 8.スコア</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-profile')" id="btn-tab-profile">👤 9.メンバー</button>
+    <button class="nav-tab" onclick="switchTab('tab-racket')" id="btn-tab-racket">🏸 9.ラケット</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-progress')" id="btn-tab-progress">👥 10.進捗</button>
+    <button class="nav-tab" onclick="switchTab('tab-profile')" id="btn-tab-profile">👤 10.メンバー</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-guide')" id="btn-tab-guide">📖 11.ガイド</button>
+    <button class="nav-tab" onclick="switchTab('tab-progress')" id="btn-tab-progress">👥 11.進捗</button>
+
+    <button class="nav-tab" onclick="switchTab('tab-guide')" id="btn-tab-guide">📖 12.ガイド</button>
 
   </nav>
 
@@ -3050,6 +3138,1121 @@
 
     <!-- =========================================================
 
+         TAB 5: 🗺️ コート盤面ボード（駒の配置・矢印・ステップ再生・視野表示）
+
+    ========================================================== -->
+
+    <section id="tab-board" class="tab-panel">
+
+      <div class="card">
+
+        <div class="card-header">
+
+          <div class="card-title"><span>🗺️ コート盤面ボード</span></div>
+
+        </div>
+
+        <p class="bt-board-desc">コートの上で駒を動かして、「こっちに来たら、こう動く」を説明できます。ステップをつなげると動きを再生できます。</p>
+
+        <div class="bt-board-toolbar">
+
+          <span class="bt-board-seg-label">種目</span>
+
+          <div class="bt-board-seg" role="group" aria-label="種目">
+
+            <button id="btBoardModeSingles" type="button">シングルス</button>
+
+            <button id="btBoardModeDoubles" type="button" class="on">ダブルス</button>
+
+          </div>
+
+          <span class="bt-board-seg-label">ツール</span>
+
+          <div class="bt-board-seg" role="group" aria-label="ツール">
+
+            <button id="btBoardToolMove" type="button" class="on">駒を動かす</button>
+
+            <button id="btBoardToolArrow" type="button">矢印を引く</button>
+
+          </div>
+
+        </div>
+
+        <div class="bt-board-court-wrap">
+
+          <svg id="btBoardSvg" viewBox="0 0 650 1380" role="img" aria-label="バドミントンコート盤面">
+
+            <defs>
+
+              <marker id="btBoardMove" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+
+                <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"></path>
+
+              </marker>
+
+              <marker id="btBoardShot" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+
+                <path d="M0,0 L10,5 L0,10 z" fill="#ffd23e"></path>
+
+              </marker>
+
+            </defs>
+
+            <rect x="0" y="0" width="650" height="1380" fill="#247046"></rect>
+
+            <rect x="20" y="20" width="610" height="1340" fill="#2f9159"></rect>
+
+            <g stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="square">
+
+              <rect x="20" y="20" width="610" height="1340"></rect>
+
+              <line class="bt-board-singles-line" x1="66" y1="20" x2="66" y2="1360"></line>
+
+              <line class="bt-board-singles-line" x1="584" y1="20" x2="584" y2="1360"></line>
+
+              <line class="bt-board-only-doubles" x1="20" y1="92" x2="630" y2="92"></line>
+
+              <line class="bt-board-only-doubles" x1="20" y1="1288" x2="630" y2="1288"></line>
+
+              <line x1="20" y1="492" x2="630" y2="492"></line>
+
+              <line x1="20" y1="888" x2="630" y2="888"></line>
+
+              <line x1="325" y1="492" x2="325" y2="690"></line>
+
+              <line x1="325" y1="690" x2="325" y2="888"></line>
+
+            </g>
+
+            <line x1="8" y1="690" x2="642" y2="690" stroke="#20312a" stroke-width="13"></line>
+
+            <line x1="8" y1="685" x2="642" y2="685" stroke="#ffffff" stroke-width="4"></line>
+
+            <g id="btBoardArrows"></g>
+
+            <g id="btBoardPieces"></g>
+
+          </svg>
+
+        </div>
+
+        <div class="bt-board-caption" id="btBoardCaption"></div>
+
+      </div>
+
+      <div class="card">
+
+        <div class="bt-board-sec-title">▶️ 動きの再生</div>
+
+        <div class="bt-board-row">
+
+          <button class="btn bt-board-play" id="btBoardPlayBtn" type="button"><span id="btBoardPlayLabel">▶ 再生する</span></button>
+
+          <label class="bt-board-speed-label" for="btBoardSpeed">速さ</label>
+
+          <select class="bt-board-speed" id="btBoardSpeed">
+
+            <option value="slow">ゆっくり</option>
+
+            <option value="normal" selected>ふつう</option>
+
+            <option value="fast">はやい</option>
+
+          </select>
+
+        </div>
+
+        <div class="bt-board-step-nav">
+
+          <button class="btn bt-board-nav-btn" id="btBoardPrevBtn" type="button" aria-label="前のステップ">←</button>
+
+          <div class="bt-board-dots" id="btBoardDots"></div>
+
+          <button class="btn bt-board-nav-btn" id="btBoardNextBtn" type="button" aria-label="次のステップ">→</button>
+
+        </div>
+
+        <div class="bt-board-step-count" id="btBoardStepCount"></div>
+
+        <div class="bt-board-row" style="margin-top:12px;">
+
+          <button class="btn btn-emerald" id="btBoardAddStepBtn" type="button" style="flex:1 1 140px;">＋ 次のステップを追加</button>
+
+          <button class="btn" id="btBoardDelStepBtn" type="button" style="flex:1 1 140px;color:var(--accent-danger);">このステップを削除</button>
+
+        </div>
+
+        <div class="bt-board-sec-title">👀 自分の視野（目線）</div>
+
+        <div class="bt-board-row">
+
+          <button class="btn" id="btBoardVisionBtn" type="button">視野を表示する</button>
+
+          <button class="btn" id="btBoardRotLBtn" type="button">⟲ 左へ回す</button>
+
+          <button class="btn" id="btBoardRotRBtn" type="button">右へ回す ⟳</button>
+
+        </div>
+
+        <p class="bt-board-hint" style="margin-top:8px;">「自分」の駒が向いている方向を、半透明の扇形で示します。向きは上のボタンか、駒の先にある黄色い丸（⟳）をドラッグして変えられます。ステップごとに向きを覚えます。</p>
+
+        <div class="bt-board-sec-title">📝 このステップの説明</div>
+
+        <input class="bt-board-memo" id="btBoardMemo" type="text" maxlength="60" placeholder="例：相手が上げたら、自分が下がって打つ" />
+
+        <div class="bt-board-sec-title">✏️ 編集</div>
+
+        <div class="bt-board-row">
+
+          <button class="btn" id="btBoardUndoArrowBtn" type="button" style="flex:1 1 140px;">矢印を1つ消す</button>
+
+          <button class="btn" id="btBoardClearArrowsBtn" type="button" style="flex:1 1 140px;">矢印を全部消す</button>
+
+          <button class="btn" id="btBoardResetBtn" type="button" style="flex:1 1 140px;color:var(--accent-danger);">盤面を最初に戻す</button>
+
+        </div>
+
+        <div class="bt-board-sec-title">📖 お手本（読み込むと今の盤面は置き換わります）</div>
+
+        <div class="bt-board-examples" id="btBoardExamples"></div>
+
+        <div class="bt-board-sec-title">🔗 お手本をつなげて再生（約10秒）</div>
+
+        <p class="bt-board-hint">お手本の左のチェックで選ぶと、選んだお手本を順番につなげて約10秒で再生します。再生が終わると、元の盤面に戻ります。</p>
+
+        <div class="bt-board-row" style="margin-top:8px;">
+
+          <button class="btn btn-emerald" id="btBoardChainBtn" type="button" style="flex:1 1 140px;">▶ つなげて再生</button>
+
+        </div>
+
+        <div class="bt-board-sec-title">使い方</div>
+
+        <p class="bt-board-hint"><b>作り方：</b>駒をドラッグして位置を決め、「次のステップを追加」してから駒を動かすと、動きの続きが作れます。再生するとステップ順に駒が動きます。<br /><b>矢印：</b>「矢印を引く」に切り替えてコート上をドラッグすると、動きの方向を書き込めます（ステップごとに別々に付けられます）。</p>
+
+      </div>
+
+    </section>
+
+    <script>
+      // 🗺️ コート盤面ボード（tab-board）: 駒の配置・矢印・ステップ再生・自分の視野（目線）表示。状態はメモリ上のみ（保存しない）
+      (function () {
+        'use strict';
+
+        var svg = document.getElementById('btBoardSvg');
+        if (!svg) return;
+        var arrowsG = document.getElementById('btBoardArrows');
+        var piecesG = document.getElementById('btBoardPieces');
+        var captionEl = document.getElementById('btBoardCaption');
+        var dotsEl = document.getElementById('btBoardDots');
+        var stepCountEl = document.getElementById('btBoardStepCount');
+        var memoInput = document.getElementById('btBoardMemo');
+        var playBtn = document.getElementById('btBoardPlayBtn');
+        var playLabel = document.getElementById('btBoardPlayLabel');
+        var prevBtn = document.getElementById('btBoardPrevBtn');
+        var nextBtn = document.getElementById('btBoardNextBtn');
+        var addStepBtn = document.getElementById('btBoardAddStepBtn');
+        var delStepBtn = document.getElementById('btBoardDelStepBtn');
+        var undoArrowBtn = document.getElementById('btBoardUndoArrowBtn');
+        var clearArrowsBtn = document.getElementById('btBoardClearArrowsBtn');
+        var resetBtn = document.getElementById('btBoardResetBtn');
+        var speedSel = document.getElementById('btBoardSpeed');
+        var modeSinglesBtn = document.getElementById('btBoardModeSingles');
+        var modeDoublesBtn = document.getElementById('btBoardModeDoubles');
+        var toolMoveBtn = document.getElementById('btBoardToolMove');
+        var toolArrowBtn = document.getElementById('btBoardToolArrow');
+        var visionBtn = document.getElementById('btBoardVisionBtn');
+        var rotLBtn = document.getElementById('btBoardRotLBtn');
+        var rotRBtn = document.getElementById('btBoardRotRBtn');
+        var examplesEl = document.getElementById('btBoardExamples');
+        var chainBtn = document.getElementById('btBoardChainBtn');
+
+        var VB_W = 650, VB_H = 1380;
+        var SVGNS = 'http://www.w3.org/2000/svg';
+
+        var PIECE_DEFS = [
+          { id: 'opp2',    label: '相手', badge: '2', fill: '#f0762a', doublesOnly: true },
+          { id: 'opp1',    label: '相手', badge: '1', fill: '#e2483d', doublesOnly: false },
+          { id: 'partner', label: '相方', badge: '',  fill: '#1fa8c9', doublesOnly: true },
+          { id: 'me',      label: '自分', badge: '',  fill: '#2f6fe4', doublesOnly: false },
+          { id: 'shuttle', label: '',     badge: '',  fill: '#ffffff', doublesOnly: false, shuttle: true }
+        ];
+
+        function btBoardDefaultPositions() {
+          return {
+            me:      [325, 1120],
+            partner: [325, 810],
+            opp1:    [215, 430],
+            opp2:    [435, 430],
+            shuttle: [435, 500]
+          };
+        }
+        function btBoardMakeStep(pos, arrows, memo, face) {
+          return {
+            pos: JSON.parse(JSON.stringify(pos || btBoardDefaultPositions())),
+            arrows: JSON.parse(JSON.stringify(arrows || [])),
+            memo: memo || '',
+            face: (typeof face === 'number' && isFinite(face)) ? face : 0
+          };
+        }
+
+        var mode = 'doubles';
+        var tool = 'move';
+        var steps = [btBoardMakeStep()];
+        var cur = 0;
+        var playing = false;
+        var visionOn = false;
+
+        /* ---------- 駒の生成（「自分」には視野コーン＋回転ハンドルを持つ） ---------- */
+        var pieceEls = {};
+        var coneG = null;
+        PIECE_DEFS.forEach(function (def) {
+          var g = document.createElementNS(SVGNS, 'g');
+          g.setAttribute('data-id', def.id);
+          g.setAttribute('class', 'bt-board-piece');
+          g.style.cursor = 'grab';
+          if (def.shuttle) {
+            g.innerHTML =
+              '<circle class="bt-board-hit" r="56" fill="#000000" fill-opacity="0"></circle>' +
+              '<g>' +
+              '<path d="M-15,-20 L15,-20 L6,0 L-6,0 Z" fill="#ffffff" stroke="#8fa398" stroke-width="2.5"></path>' +
+              '<line x1="-5" y1="-20" x2="-2" y2="0" stroke="#c8d4cb" stroke-width="2"></line>' +
+              '<line x1="5" y1="-20" x2="2" y2="0" stroke="#c8d4cb" stroke-width="2"></line>' +
+              '<path d="M-7,0 L7,0 L7,6 A7,7 0 0 1 -7,6 Z" fill="#e2483d"></path>' +
+              '<circle r="26" fill="none" stroke="#ffd23e" stroke-width="3" opacity="0.85"></circle>' +
+              '</g>';
+          } else if (def.id === 'me') {
+            g.innerHTML =
+              '<circle class="bt-board-hit" r="60" fill="#000000" fill-opacity="0"></circle>' +
+              '<g class="bt-board-cone" style="display:none">' +
+              '<path d="M0,0 L-101,-149 A180,180 0 0 1 101,-149 Z" fill="#ffd23e" fill-opacity="0.30" stroke="#ffd23e" stroke-opacity="0.55" stroke-width="2"></path>' +
+              '<g class="bt-board-rot-handle" data-rot="1" style="cursor:grab">' +
+              '<circle class="bt-board-hit" cx="0" cy="-180" r="42" fill="#000000" fill-opacity="0"></circle>' +
+              '<circle cx="0" cy="-180" r="21" fill="#ffd23e" stroke="#ffffff" stroke-width="3.5"></circle>' +
+              '<text y="-171" text-anchor="middle" font-size="24" font-weight="800" fill="#20312a" pointer-events="none">⟳</text>' +
+              '</g>' +
+              '</g>' +
+              '<circle r="40" fill="' + def.fill + '" stroke="#ffffff" stroke-width="5"></circle>' +
+              '<text y="9" text-anchor="middle" font-size="27" font-weight="800" fill="#ffffff" pointer-events="none">' + def.label + '</text>';
+            coneG = g.querySelector('.bt-board-cone');
+          } else {
+            var badge = def.badge
+              ? '<g transform="translate(30,-30)"><circle r="14" fill="#20312a"></circle>' +
+                '<text y="5" text-anchor="middle" font-size="16" font-weight="800" fill="#ffffff">' + def.badge + '</text></g>'
+              : '';
+            g.innerHTML =
+              '<circle class="bt-board-hit" r="60" fill="#000000" fill-opacity="0"></circle>' +
+              '<circle r="40" fill="' + def.fill + '" stroke="#ffffff" stroke-width="5"></circle>' +
+              '<text y="9" text-anchor="middle" font-size="27" font-weight="800" fill="#ffffff" pointer-events="none">' + def.label + '</text>' +
+              badge;
+          }
+          piecesG.appendChild(g);
+          pieceEls[def.id] = g;
+        });
+
+        function btBoardPieceVisible(def) {
+          return !(def.doublesOnly && mode === 'singles');
+        }
+
+        /* ---------- 描画 ---------- */
+        function btBoardDrawArrows(step, opacity) {
+          arrowsG.innerHTML = '';
+          arrowsG.setAttribute('opacity', opacity == null ? 1 : opacity);
+          step.arrows.forEach(function (a) {
+            var under = document.createElementNS(SVGNS, 'line');
+            under.setAttribute('x1', a.x1); under.setAttribute('y1', a.y1);
+            under.setAttribute('x2', a.x2); under.setAttribute('y2', a.y2);
+            under.setAttribute('stroke', 'rgba(0,0,0,0.28)');
+            under.setAttribute('stroke-width', a.kind === 'shot' ? 9 : 13);
+            under.setAttribute('stroke-linecap', 'round');
+            arrowsG.appendChild(under);
+            var line = document.createElementNS(SVGNS, 'line');
+            line.setAttribute('x1', a.x1); line.setAttribute('y1', a.y1);
+            line.setAttribute('x2', a.x2); line.setAttribute('y2', a.y2);
+            if (a.kind === 'shot') {
+              line.setAttribute('stroke', '#ffd23e');
+              line.setAttribute('stroke-width', 5.5);
+              line.setAttribute('stroke-dasharray', '13 10');
+              line.setAttribute('marker-end', 'url(#btBoardShot)');
+            } else {
+              line.setAttribute('stroke', '#ffffff');
+              line.setAttribute('stroke-width', 8);
+              line.setAttribute('marker-end', 'url(#btBoardMove)');
+            }
+            line.setAttribute('stroke-linecap', 'round');
+            arrowsG.appendChild(line);
+          });
+        }
+
+        function btBoardPlacePieces(pos) {
+          PIECE_DEFS.forEach(function (def) {
+            var p = pos[def.id];
+            var el = pieceEls[def.id];
+            el.setAttribute('transform', 'translate(' + p[0] + ',' + p[1] + ')');
+            el.style.display = btBoardPieceVisible(def) ? '' : 'none';
+          });
+        }
+
+        function btBoardSetCone(face) {
+          if (!coneG) return;
+          coneG.style.display = visionOn ? '' : 'none';
+          coneG.setAttribute('transform', 'rotate(' + face + ')');
+        }
+
+        function btBoardRender() {
+          var step = steps[cur];
+          btBoardPlacePieces(step.pos);
+          btBoardSetCone(step.face);
+          btBoardDrawArrows(step);
+          btBoardRenderChrome();
+        }
+
+        function btBoardRenderChrome() {
+          dotsEl.innerHTML = '';
+          steps.forEach(function (_, i) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'bt-board-dot' + (i === cur ? ' on' : '');
+            b.textContent = String(i + 1);
+            b.setAttribute('aria-label', 'ステップ' + (i + 1));
+            b.addEventListener('click', function () { btBoardStopPlay(); btBoardGoTo(i); });
+            dotsEl.appendChild(b);
+          });
+          stepCountEl.textContent = 'ステップ ' + (cur + 1) + ' / ' + steps.length;
+          prevBtn.disabled = playing || cur <= 0;
+          nextBtn.disabled = playing || cur >= steps.length - 1;
+          delStepBtn.disabled = playing || steps.length <= 1;
+          addStepBtn.disabled = playing;
+          visionBtn.disabled = playing;
+          visionBtn.textContent = visionOn ? '視野を隠す' : '視野を表示する';
+          rotLBtn.disabled = playing || !visionOn;
+          rotRBtn.disabled = playing || !visionOn;
+          var memo = steps[cur].memo;
+          if (document.activeElement !== memoInput) memoInput.value = memo;
+          captionEl.innerHTML = '';
+          var num = document.createElement('span');
+          num.className = 'bt-board-cap-num';
+          num.textContent = 'STEP ' + (cur + 1);
+          captionEl.appendChild(num);
+          if (memo) {
+            var txt = document.createElement('span');
+            txt.textContent = memo;
+            captionEl.appendChild(txt);
+          } else {
+            var hint = document.createElement('span');
+            hint.className = 'bt-board-cap-empty';
+            hint.textContent = '下の欄に、この場面の説明を書けます';
+            captionEl.appendChild(hint);
+          }
+          undoArrowBtn.disabled = playing || steps[cur].arrows.length === 0;
+          clearArrowsBtn.disabled = playing || steps[cur].arrows.length === 0;
+          var selCount = btBoardSelectedExamples().length;
+          chainBtn.disabled = playing || selCount === 0;
+          var exBtns = examplesEl.querySelectorAll('.bt-board-ex-load');
+          for (var bi = 0; bi < exBtns.length; bi++) exBtns[bi].disabled = playing;
+          var exChecks = examplesEl.querySelectorAll('input[type="checkbox"]');
+          for (var ci = 0; ci < exChecks.length; ci++) exChecks[ci].disabled = playing;
+        }
+
+        function btBoardGoTo(i) {
+          cur = Math.max(0, Math.min(steps.length - 1, i));
+          btBoardRender();
+        }
+
+        /* ---------- ポインタ操作（駒ドラッグ／視野の回転／矢印描画） ---------- */
+        function btBoardToSVG(evt) {
+          var r = svg.getBoundingClientRect();
+          return {
+            x: (evt.clientX - r.left) / r.width * VB_W,
+            y: (evt.clientY - r.top) / r.height * VB_H
+          };
+        }
+        function btBoardClampPos(p) {
+          return [
+            Math.max(48, Math.min(VB_W - 48, p[0])),
+            Math.max(48, Math.min(VB_H - 48, p[1]))
+          ];
+        }
+        function btBoardFaceFromPoint(pt) {
+          var c = steps[cur].pos.me;
+          var dx = pt.x - c[0], dy = pt.y - c[1];
+          if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return steps[cur].face;
+          var deg = Math.atan2(dx, -dy) * 180 / Math.PI;
+          return Math.round(deg);
+        }
+
+        var drag = null; // {type:'piece', id, pid, dx, dy, sx, sy, moved} | {type:'rotate', pid} | {type:'arrow', x1, y1, pid}
+        var previewEls = null;
+        var BT_BOARD_DRAG_LIFT = 44; // ドラッグ中は駒を指の少し上（実機で約24px）にずらして、指で隠れないようにする量（SVG座標）
+        var BT_BOARD_DRAG_SLOP = 6;  // 押し始めからこの距離（SVG座標）を超えたらドラッグ開始とみなす（タップで駒が飛ばないように）
+
+        function btBoardMakePreview() {
+          var under = document.createElementNS(SVGNS, 'line');
+          under.setAttribute('stroke', 'rgba(0,0,0,0.28)');
+          under.setAttribute('stroke-width', 13);
+          under.setAttribute('stroke-linecap', 'round');
+          var line = document.createElementNS(SVGNS, 'line');
+          line.setAttribute('stroke', '#ffffff');
+          line.setAttribute('stroke-width', 8);
+          line.setAttribute('stroke-linecap', 'round');
+          line.setAttribute('marker-end', 'url(#btBoardMove)');
+          arrowsG.appendChild(under);
+          arrowsG.appendChild(line);
+          return [under, line];
+        }
+        function btBoardSetLine(el, x1, y1, x2, y2) {
+          el.setAttribute('x1', x1); el.setAttribute('y1', y1);
+          el.setAttribute('x2', x2); el.setAttribute('y2', y2);
+        }
+        function btBoardCapture(evt) {
+          try { svg.setPointerCapture(evt.pointerId); } catch (e) {}
+        }
+
+        svg.addEventListener('pointerdown', function (evt) {
+          if (playing || drag) return;
+          var pt = btBoardToSVG(evt);
+          if (tool === 'move') {
+            var node = evt.target, hitId = null, hitRot = false;
+            while (node && node !== svg) {
+              if (node.getAttribute) {
+                if (node.getAttribute('data-rot')) { hitRot = true; break; }
+                if (node.getAttribute('data-id')) { hitId = node.getAttribute('data-id'); break; }
+              }
+              node = node.parentNode;
+            }
+            if (hitRot && visionOn) {
+              drag = { type: 'rotate', pid: evt.pointerId };
+              steps[cur].face = btBoardFaceFromPoint(pt);
+              btBoardSetCone(steps[cur].face);
+              btBoardCapture(evt);
+              evt.preventDefault();
+            } else if (hitId) {
+              var def = PIECE_DEFS.filter(function (d) { return d.id === hitId; })[0];
+              if (!btBoardPieceVisible(def)) return;
+              var curPos = steps[cur].pos[hitId];
+              // 掴んだ位置と駒中心のずれ（dx, dy）を覚え、ドラッグ開始時に駒が指の位置へ吸着して飛ばないようにする
+              drag = { type: 'piece', id: hitId, pid: evt.pointerId, dx: pt.x - curPos[0], dy: pt.y - curPos[1], sx: pt.x, sy: pt.y, moved: false };
+              pieceEls[hitId].style.cursor = 'grabbing';
+              btBoardCapture(evt);
+              evt.preventDefault();
+            }
+          } else {
+            drag = { type: 'arrow', x1: pt.x, y1: pt.y, pid: evt.pointerId };
+            previewEls = btBoardMakePreview();
+            btBoardSetLine(previewEls[0], pt.x, pt.y, pt.x, pt.y);
+            btBoardSetLine(previewEls[1], pt.x, pt.y, pt.x, pt.y);
+            btBoardCapture(evt);
+            evt.preventDefault();
+          }
+        });
+
+        svg.addEventListener('pointermove', function (evt) {
+          if (!drag || evt.pointerId !== drag.pid) return;
+          var pt = btBoardToSVG(evt);
+          if (drag.type === 'piece') {
+            if (!drag.moved) {
+              var slopX = pt.x - drag.sx, slopY = pt.y - drag.sy;
+              if (slopX * slopX + slopY * slopY < BT_BOARD_DRAG_SLOP * BT_BOARD_DRAG_SLOP) return;
+              drag.moved = true;
+            }
+            // 掴んだずれを保ったまま、指の少し上に駒が来るよう持ち上げる。表示位置＝保存位置なので、離した瞬間に駒は飛ばない
+            var p = btBoardClampPos([pt.x - drag.dx, pt.y - drag.dy - BT_BOARD_DRAG_LIFT]);
+            steps[cur].pos[drag.id] = p;
+            pieceEls[drag.id].setAttribute('transform', 'translate(' + p[0] + ',' + p[1] + ')');
+          } else if (drag.type === 'rotate') {
+            steps[cur].face = btBoardFaceFromPoint(pt);
+            btBoardSetCone(steps[cur].face);
+          } else if (previewEls) {
+            btBoardSetLine(previewEls[0], drag.x1, drag.y1, pt.x, pt.y);
+            btBoardSetLine(previewEls[1], drag.x1, drag.y1, pt.x, pt.y);
+          }
+        });
+
+        function btBoardEndDrag(evt) {
+          if (!drag || evt.pointerId !== drag.pid) return;
+          if (drag.type === 'piece') {
+            pieceEls[drag.id].style.cursor = 'grab';
+          } else if (drag.type === 'arrow') {
+            var pt = btBoardToSVG(evt);
+            var dx = pt.x - drag.x1, dy = pt.y - drag.y1;
+            if (Math.sqrt(dx * dx + dy * dy) > 34) {
+              steps[cur].arrows.push({ x1: Math.round(drag.x1), y1: Math.round(drag.y1), x2: Math.round(pt.x), y2: Math.round(pt.y), kind: 'move' });
+            }
+            previewEls = null;
+            btBoardRender();
+          }
+          drag = null;
+        }
+        svg.addEventListener('pointerup', btBoardEndDrag);
+        svg.addEventListener('pointercancel', function (evt) {
+          if (!drag || evt.pointerId !== drag.pid) return;
+          if (drag.type === 'piece') pieceEls[drag.id].style.cursor = 'grab';
+          drag = null; previewEls = null; btBoardRender();
+        });
+        // ポインタキャプチャを失ったら（OS側の割り込み等）ドラッグ状態を確実に掃除する
+        svg.addEventListener('lostpointercapture', function (evt) {
+          if (!drag || evt.pointerId !== drag.pid) return;
+          if (drag.type === 'piece') pieceEls[drag.id].style.cursor = 'grab';
+          drag = null; previewEls = null; btBoardRender();
+        });
+
+        /* ---------- 再生 ---------- */
+        var rafId = null, holdTimer = null;
+        var chainCtx = null; // お手本の連結再生中だけ使う {savedSteps, savedCur, savedMode, boundaries, moveMs, holdMs, segPauseMs}
+        var SPEEDS = { slow: [1500, 650], normal: [1050, 480], fast: [680, 300] };
+
+        function btBoardEaseInOut(t) {
+          return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+        function btBoardFaceLerp(a, b, t) {
+          var d = ((b - a + 540) % 360) - 180;
+          return a + d * t;
+        }
+
+        function btBoardAnimateTo(fromIdx, toIdx, dur, done) {
+          var from = steps[fromIdx], to = steps[toIdx];
+          var start = null;
+          btBoardDrawArrows(to, 0);
+          function frame(ts) {
+            if (!playing) return;
+            if (start === null) start = ts;
+            var t = Math.min(1, (ts - start) / dur);
+            var e = btBoardEaseInOut(t);
+            var pos = {};
+            PIECE_DEFS.forEach(function (def) {
+              var a = from.pos[def.id], b = to.pos[def.id];
+              pos[def.id] = [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
+            });
+            btBoardPlacePieces(pos);
+            btBoardSetCone(btBoardFaceLerp(from.face, to.face, e));
+            arrowsG.setAttribute('opacity', t < 0.35 ? 0 : Math.min(1, (t - 0.35) / 0.4));
+            if (t < 1) {
+              rafId = requestAnimationFrame(frame);
+            } else {
+              cur = toIdx;
+              btBoardRender();
+              done();
+            }
+          }
+          rafId = requestAnimationFrame(frame);
+        }
+
+        function btBoardAdvance(i) {
+          if (!playing) return;
+          if (i >= steps.length - 1) { btBoardStopPlay(); btBoardGoTo(steps.length - 1); return; }
+          var sp = SPEEDS[speedSel.value] || SPEEDS.normal;
+          btBoardAnimateTo(i, i + 1, sp[0], function () {
+            if (!playing) return;
+            holdTimer = setTimeout(function () { btBoardAdvance(i + 1); }, sp[1]);
+          });
+        }
+
+        function btBoardSetPlayUI() {
+          playLabel.textContent = playing ? '⏸ 止める' : '▶ 再生する';
+        }
+
+        function btBoardStartPlay() {
+          if (steps.length < 2) return;
+          playing = true;
+          btBoardSetPlayUI();
+          btBoardRenderChrome();
+          var startIdx = cur >= steps.length - 1 ? 0 : cur;
+          cur = startIdx;
+          btBoardRender();
+          btBoardAdvance(startIdx);
+        }
+        function btBoardStopPlay() {
+          if (!playing) return;
+          playing = false;
+          if (rafId) cancelAnimationFrame(rafId);
+          if (holdTimer) clearTimeout(holdTimer);
+          rafId = null; holdTimer = null;
+          if (chainCtx) {
+            var savedSteps = chainCtx.savedSteps;
+            var savedCur = chainCtx.savedCur;
+            var savedMode = chainCtx.savedMode;
+            chainCtx = null;
+            steps = savedSteps;
+            cur = Math.max(0, Math.min(steps.length - 1, savedCur));
+            btBoardSetPlayUI();
+            btBoardSetMode(savedMode);
+            btBoardRenderChrome();
+            return;
+          }
+          btBoardSetPlayUI();
+          btBoardRender();
+        }
+        playBtn.addEventListener('click', function () { playing ? btBoardStopPlay() : btBoardStartPlay(); });
+
+        /* ---------- 操作ボタン ---------- */
+        prevBtn.addEventListener('click', function () { btBoardGoTo(cur - 1); });
+        nextBtn.addEventListener('click', function () { btBoardGoTo(cur + 1); });
+
+        addStepBtn.addEventListener('click', function () {
+          var s = steps[cur];
+          var copy = btBoardMakeStep(s.pos, s.arrows, s.memo, s.face);
+          steps.splice(cur + 1, 0, copy);
+          cur += 1;
+          btBoardRender();
+        });
+        delStepBtn.addEventListener('click', function () {
+          if (steps.length <= 1) return;
+          steps.splice(cur, 1);
+          cur = Math.max(0, cur - 1);
+          btBoardRender();
+        });
+        undoArrowBtn.addEventListener('click', function () { steps[cur].arrows.pop(); btBoardRender(); });
+        clearArrowsBtn.addEventListener('click', function () { steps[cur].arrows = []; btBoardRender(); });
+        resetBtn.addEventListener('click', function () {
+          btBoardStopPlay();
+          steps = [btBoardMakeStep()];
+          cur = 0;
+          btBoardRender();
+        });
+
+        memoInput.addEventListener('input', function () {
+          steps[cur].memo = memoInput.value;
+          btBoardRenderChrome();
+        });
+
+        visionBtn.addEventListener('click', function () {
+          visionOn = !visionOn;
+          btBoardRender();
+        });
+        function btBoardRotate(delta) {
+          var f = (steps[cur].face + delta) % 360;
+          if (f < 0) f += 360;
+          steps[cur].face = f;
+          btBoardSetCone(f);
+        }
+        rotLBtn.addEventListener('click', function () { btBoardRotate(-15); });
+        rotRBtn.addEventListener('click', function () { btBoardRotate(15); });
+
+        function btBoardSetMode(m) {
+          mode = m;
+          svg.classList.toggle('bt-board-singles', m === 'singles');
+          modeSinglesBtn.classList.toggle('on', m === 'singles');
+          modeDoublesBtn.classList.toggle('on', m === 'doubles');
+          btBoardRender();
+        }
+        modeSinglesBtn.addEventListener('click', function () { btBoardSetMode('singles'); });
+        modeDoublesBtn.addEventListener('click', function () { btBoardSetMode('doubles'); });
+
+        function btBoardSetTool(t) {
+          tool = t;
+          toolMoveBtn.classList.toggle('on', t === 'move');
+          toolArrowBtn.classList.toggle('on', t === 'arrow');
+          svg.classList.toggle('bt-board-arrow-mode', t === 'arrow');
+          PIECE_DEFS.forEach(function (def) { pieceEls[def.id].style.cursor = t === 'move' ? 'grab' : 'crosshair'; });
+        }
+        toolMoveBtn.addEventListener('click', function () { btBoardSetTool('move'); });
+        toolArrowBtn.addEventListener('click', function () { btBoardSetTool('arrow'); });
+
+        /* ---------- お手本 ---------- */
+        function btBoardA(x1, y1, x2, y2, kind) { return { x1: x1, y1: y1, x2: x2, y2: y2, kind: kind || 'move' }; }
+
+        function btBoardBuildDoubles() {
+          return [
+            btBoardMakeStep(
+              { me: [325, 1120], partner: [325, 810], opp1: [215, 430], opp2: [435, 430], shuttle: [435, 500] },
+              [],
+              '攻撃の形：相方が前、自分が後ろ。相手は左右に分かれて守る',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [215, 1200], partner: [325, 800], opp1: [215, 430], opp2: [435, 430], shuttle: [185, 1245] },
+              [btBoardA(435, 500, 185, 1245, 'shot'), btBoardA(325, 1120, 215, 1200)],
+              '相手が奥に上げたら、自分が下がって打つ。相方は前のまま',
+              -15
+            ),
+            btBoardMakeStep(
+              { me: [300, 985], partner: [325, 800], opp1: [205, 505], opp2: [435, 430], shuttle: [215, 545] },
+              [btBoardA(185, 1245, 215, 545, 'shot'), btBoardA(215, 1200, 300, 985), btBoardA(215, 430, 205, 505)],
+              '打った後は前に詰める。相手は前に落とされて取りに来る',
+              0
+            )
+          ];
+        }
+
+        function btBoardBuildSingles() {
+          return [
+            btBoardMakeStep(
+              { me: [325, 950], partner: [325, 810], opp1: [325, 430], opp2: [435, 430], shuttle: [325, 690] },
+              [],
+              'ベースポジション：コートの真ん中で待つ',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [500, 800], partner: [325, 810], opp1: [325, 430], opp2: [435, 430], shuttle: [545, 770] },
+              [btBoardA(325, 690, 545, 770, 'shot'), btBoardA(325, 950, 500, 800)],
+              '前に落とされたら、フォア前へ大きく一歩',
+              20
+            ),
+            btBoardMakeStep(
+              { me: [325, 950], partner: [325, 810], opp1: [215, 280], opp2: [435, 430], shuttle: [180, 225] },
+              [btBoardA(545, 770, 180, 225, 'shot'), btBoardA(500, 800, 325, 950), btBoardA(325, 430, 215, 280)],
+              '打ったらすぐベースへ戻る。相手は奥へ追い込まれた',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [165, 1205], partner: [325, 810], opp1: [215, 280], opp2: [435, 430], shuttle: [125, 1250] },
+              [btBoardA(180, 225, 125, 1250, 'shot'), btBoardA(325, 950, 165, 1205)],
+              '奥に上げられたら、バック側の奥まで下がる',
+              -10
+            ),
+            btBoardMakeStep(
+              { me: [325, 950], partner: [325, 810], opp1: [395, 545], opp2: [435, 430], shuttle: [430, 590] },
+              [btBoardA(125, 1250, 430, 590, 'shot'), btBoardA(165, 1205, 325, 950), btBoardA(215, 280, 395, 545)],
+              '返したらベースへ。この繰り返しが基本の動き',
+              0
+            )
+          ];
+        }
+
+        function btBoardBuildRotFrontDown() {
+          return [
+            btBoardMakeStep(
+              { me: [325, 1120], partner: [325, 810], opp1: [215, 430], opp2: [435, 430], shuttle: [435, 500] },
+              [],
+              '攻撃の形：相方が前、自分が後ろ',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [445, 1110], partner: [205, 1085], opp1: [215, 430], opp2: [435, 430], shuttle: [150, 1250] },
+              [btBoardA(435, 500, 150, 1250, 'shot'), btBoardA(325, 810, 205, 1085), btBoardA(325, 1120, 445, 1110)],
+              '相手が奥に上げたら、前の相方が横に下がる。自分は反対側を守る',
+              -10
+            ),
+            btBoardMakeStep(
+              { me: [445, 1110], partner: [205, 1085], opp1: [300, 290], opp2: [435, 430], shuttle: [310, 240] },
+              [btBoardA(150, 1250, 310, 240, 'shot'), btBoardA(215, 430, 300, 290)],
+              '左右に並んで守備の形。相手のスマッシュに備える',
+              0
+            )
+          ];
+        }
+
+        function btBoardBuildRotBackIn() {
+          return [
+            btBoardMakeStep(
+              { me: [325, 1120], partner: [325, 810], opp1: [215, 430], opp2: [435, 430], shuttle: [435, 500] },
+              [],
+              '攻撃の形：相方が前、自分が後ろ',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [470, 790], partner: [245, 1020], opp1: [215, 430], opp2: [470, 520], shuttle: [520, 620] },
+              [btBoardA(330, 1090, 520, 620, 'shot'), btBoardA(325, 1120, 470, 790), btBoardA(325, 810, 245, 1020)],
+              '自分が前に落としたら、そのまま前に詰める。相方は後ろに回る',
+              15
+            ),
+            btBoardMakeStep(
+              { me: [450, 800], partner: [260, 1040], opp1: [215, 300], opp2: [435, 430], shuttle: [190, 240] },
+              [btBoardA(520, 620, 190, 240, 'shot'), btBoardA(215, 430, 215, 300)],
+              '入れ替わり完了：自分が前、相方が後ろで攻撃を続ける',
+              0
+            )
+          ];
+        }
+
+        function btBoardBuildRotDefAtk() {
+          return [
+            btBoardMakeStep(
+              { me: [215, 1080], partner: [435, 1080], opp1: [300, 300], opp2: [325, 520], shuttle: [250, 950] },
+              [btBoardA(300, 330, 250, 950, 'shot')],
+              '守備の形：左右に並んで相手の攻撃を受ける',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [250, 990], partner: [435, 1080], opp1: [200, 300], opp2: [325, 520], shuttle: [170, 280] },
+              [btBoardA(250, 950, 170, 280, 'shot'), btBoardA(215, 1080, 250, 990), btBoardA(300, 300, 200, 300)],
+              'ドライブで強く押し返すと、相手が下がる',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [325, 1120], partner: [325, 800], opp1: [215, 430], opp2: [435, 430], shuttle: [300, 380] },
+              [btBoardA(435, 1080, 325, 800), btBoardA(250, 990, 325, 1120)],
+              '押し込めたら前後に戻る：相方が前、自分が後ろ',
+              0
+            )
+          ];
+        }
+
+        function btBoardBuildRotReceive() {
+          return [
+            btBoardMakeStep(
+              { me: [430, 830], partner: [290, 1090], opp1: [290, 290], opp2: [450, 540], shuttle: [450, 565] },
+              [],
+              'サーブレシーブ：自分が前で受けて、相方は後ろ',
+              5
+            ),
+            btBoardMakeStep(
+              { me: [455, 775], partner: [320, 1100], opp1: [215, 300], opp2: [450, 540], shuttle: [175, 255] },
+              [btBoardA(450, 565, 175, 255, 'shot'), btBoardA(430, 830, 455, 775)],
+              'レシーブを奥に押したら、自分は前のまま。相方が後ろを守る',
+              10
+            ),
+            btBoardMakeStep(
+              { me: [445, 1085], partner: [210, 1085], opp1: [300, 270], opp2: [450, 500], shuttle: [305, 225] },
+              [btBoardA(455, 775, 305, 225, 'shot'), btBoardA(455, 775, 445, 1085), btBoardA(320, 1100, 210, 1085)],
+              '上げてしまったら、自分が下がって左右に並んで守る',
+              0
+            )
+          ];
+        }
+
+        function btBoardBuildRotSmash() {
+          return [
+            btBoardMakeStep(
+              { me: [325, 1150], partner: [325, 800], opp1: [215, 430], opp2: [435, 430], shuttle: [330, 1095] },
+              [],
+              '自分が後ろでスマッシュ。相方は前でネットを張る',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [325, 1105], partner: [350, 795], opp1: [215, 430], opp2: [455, 505], shuttle: [490, 555] },
+              [btBoardA(330, 1095, 490, 555, 'shot'), btBoardA(325, 800, 350, 795), btBoardA(325, 1150, 325, 1105)],
+              '打った後は無理に前に詰めない。詰めるのは前の相方',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [235, 1190], partner: [305, 800], opp1: [215, 430], opp2: [455, 505], shuttle: [215, 1245] },
+              [btBoardA(490, 555, 215, 1245, 'shot'), btBoardA(325, 1105, 235, 1190), btBoardA(350, 795, 305, 800)],
+              '相手が上げたら、また自分が下がって打つ',
+              -10
+            )
+          ];
+        }
+
+        function btBoardBuildRotCross() {
+          return [
+            btBoardMakeStep(
+              { me: [255, 1120], partner: [300, 800], opp1: [215, 430], opp2: [435, 430], shuttle: [450, 470] },
+              [],
+              '攻撃の形。相手の右側にシャトルがある',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [520, 1205], partner: [285, 795], opp1: [215, 430], opp2: [435, 430], shuttle: [545, 1255] },
+              [btBoardA(450, 470, 545, 1255, 'shot'), btBoardA(255, 1120, 520, 1205)],
+              'クロスに上げられたら、後ろの自分が回り込む。相方は下がらない',
+              10
+            ),
+            btBoardMakeStep(
+              { me: [520, 1205], partner: [310, 800], opp1: [215, 330], opp2: [435, 430], shuttle: [195, 290] },
+              [btBoardA(545, 1255, 195, 290, 'shot'), btBoardA(215, 430, 215, 330)],
+              '回り込んで打てたら、攻撃の形のまま続けられる',
+              0
+            )
+          ];
+        }
+
+        function btBoardBuildRotFrontShaken() {
+          return [
+            btBoardMakeStep(
+              { me: [325, 1120], partner: [195, 765], opp1: [215, 430], opp2: [470, 520], shuttle: [215, 700] },
+              [],
+              '相方がネット前で左に寄せられた場面',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [435, 955], partner: [210, 780], opp1: [215, 430], opp2: [480, 540], shuttle: [520, 715] },
+              [btBoardA(470, 545, 520, 715, 'shot'), btBoardA(325, 1120, 435, 955)],
+              '空いた右前は、後ろの自分が前に出てカバーする',
+              25
+            ),
+            btBoardMakeStep(
+              { me: [325, 1120], partner: [325, 800], opp1: [215, 430], opp2: [480, 540], shuttle: [480, 560] },
+              [btBoardA(520, 715, 480, 560, 'shot'), btBoardA(210, 780, 325, 800), btBoardA(435, 955, 325, 1120)],
+              '落ち着いたら元の形（相方が前、自分が後ろ）に戻す',
+              0
+            )
+          ];
+        }
+
+        function btBoardBuildRotFrontPressed() {
+          return [
+            btBoardMakeStep(
+              { me: [325, 1120], partner: [325, 790], opp1: [250, 320], opp2: [380, 545], shuttle: [335, 705] },
+              [btBoardA(380, 545, 335, 705, 'shot')],
+              '相方がネット前で速く詰められた場面',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [435, 1080], partner: [215, 1080], opp1: [290, 260], opp2: [380, 545], shuttle: [295, 215] },
+              [btBoardA(335, 705, 295, 215, 'shot'), btBoardA(325, 790, 215, 1080), btBoardA(325, 1120, 435, 1080)],
+              'ロブで奥に逃げたら、前の相方が下がって左右に並ぶ',
+              0
+            ),
+            btBoardMakeStep(
+              { me: [435, 1080], partner: [215, 1080], opp1: [290, 260], opp2: [380, 545], shuttle: [295, 215] },
+              [],
+              '守備の形で相手の攻撃を待つ',
+              0
+            )
+          ];
+        }
+
+        /* お手本レジストリ（並び順＝表示順：基本ローテーション → ローテーション8種 → シングルス） */
+        var BT_BOARD_EXAMPLES = [
+          { id: 'rot-basic', name: 'ダブルスのローテーション', sub: '攻撃の形 → 下がって打つ → 前に詰める', mode: 'doubles', btnId: 'btBoardExDoubles', build: btBoardBuildDoubles },
+          { id: 'rot-front-down', name: 'ローテーション：前衛が下がる', sub: 'ロブを上げられたら前衛が横に下がって守備', mode: 'doubles', build: btBoardBuildRotFrontDown },
+          { id: 'rot-back-in', name: 'ローテーション：後衛が前に詰める', sub: '後ろが前に出て、前が横に回る入れ替わり', mode: 'doubles', build: btBoardBuildRotBackIn },
+          { id: 'rot-def-atk', name: 'ローテーション：守備から攻撃へ', sub: '左右で拾って、押し込めたら前後に戻る', mode: 'doubles', build: btBoardBuildRotDefAtk },
+          { id: 'rot-receive', name: 'ローテーション：レシーブの後', sub: '受けた人の動きで形が決まる', mode: 'doubles', build: btBoardBuildRotReceive },
+          { id: 'rot-smash', name: 'ローテーション：スマッシュの後', sub: '打った後ろは詰めない。前がネットを張る', mode: 'doubles', build: btBoardBuildRotSmash },
+          { id: 'rot-cross', name: 'ローテーション：クロスへの対応', sub: '後ろが回り込む。前は下がらない', mode: 'doubles', build: btBoardBuildRotCross },
+          { id: 'rot-front-shaken', name: 'ローテーション：前衛が揺さぶられた時', sub: '空いた側を後ろがカバーする', mode: 'doubles', build: btBoardBuildRotFrontShaken },
+          { id: 'rot-front-pressed', name: 'ローテーション：前衛が詰められた時', sub: 'ロブで逃げて、守備の左右並行へ', mode: 'doubles', build: btBoardBuildRotFrontPressed },
+          { id: 'singles-fw', name: 'シングルスの前後フットワーク', sub: '前へ → 戻る → 奥へ → 戻る', mode: 'singles', btnId: 'btBoardExSingles', build: btBoardBuildSingles }
+        ];
+
+        function btBoardFindExample(id) {
+          for (var i = 0; i < BT_BOARD_EXAMPLES.length; i++) {
+            if (BT_BOARD_EXAMPLES[i].id === id) return BT_BOARD_EXAMPLES[i];
+          }
+          return null;
+        }
+
+        function btBoardLoadExample(ex) {
+          btBoardStopPlay();
+          btBoardSetMode(ex.mode);
+          steps = ex.build();
+          cur = 0;
+          btBoardRender();
+        }
+        function btBoardLoadDoubles() { btBoardLoadExample(btBoardFindExample('rot-basic')); }
+        function btBoardLoadSingles() { btBoardLoadExample(btBoardFindExample('singles-fw')); }
+
+        /* お手本一覧のUI（左に連結再生用のチェック、ボタンで読み込み） */
+        var exCheckById = {};
+        BT_BOARD_EXAMPLES.forEach(function (ex) {
+          var row = document.createElement('div');
+          row.className = 'bt-board-ex-row';
+          var label = document.createElement('label');
+          label.className = 'bt-board-ex-check';
+          label.title = ex.name + '（連結再生に使う）';
+          var cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.setAttribute('aria-label', ex.name + 'を連結再生に使う');
+          cb.addEventListener('change', function () { btBoardRenderChrome(); });
+          label.appendChild(cb);
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn bt-board-ex-load';
+          if (ex.btnId) btn.id = ex.btnId;
+          btn.appendChild(document.createTextNode(ex.name + ' '));
+          var small = document.createElement('small');
+          small.textContent = ex.sub;
+          btn.appendChild(small);
+          btn.addEventListener('click', function () { btBoardLoadExample(ex); });
+          row.appendChild(label);
+          row.appendChild(btn);
+          examplesEl.appendChild(row);
+          exCheckById[ex.id] = cb;
+        });
+
+        function btBoardSelectedExamples() {
+          return BT_BOARD_EXAMPLES.filter(function (ex) {
+            return exCheckById[ex.id] && exCheckById[ex.id].checked;
+          });
+        }
+
+        /* ---------- お手本の連結再生（全体で約10秒になるよう移動時間を自動調整） ---------- */
+        var CHAIN_TARGET_MS = 10000, CHAIN_HOLD_MS = 150, CHAIN_SEG_PAUSE_MS = 800;
+
+        function btBoardAdvanceChain(i) {
+          if (!playing || !chainCtx) return;
+          if (i >= steps.length - 1) { btBoardStopPlay(); return; }
+          var next = i + 1;
+          if (chainCtx.boundaries[next]) {
+            cur = next;
+            btBoardSetMode(chainCtx.boundaries[next]);
+            btBoardRender();
+            holdTimer = setTimeout(function () { btBoardAdvanceChain(next); }, chainCtx.segPauseMs);
+            return;
+          }
+          btBoardAnimateTo(i, next, chainCtx.moveMs, function () {
+            if (!playing) return;
+            holdTimer = setTimeout(function () { btBoardAdvanceChain(next); }, chainCtx.holdMs);
+          });
+        }
+
+        function btBoardPlaySelected() {
+          var list = btBoardSelectedExamples();
+          if (!list.length) return;
+          btBoardStopPlay();
+          var concat = [];
+          var boundaries = {};
+          list.forEach(function (ex, k) {
+            var built = ex.build();
+            if (k > 0) boundaries[concat.length] = ex.mode;
+            built.forEach(function (s) { concat.push(s); });
+          });
+          if (concat.length < 2) return;
+          var transitions = concat.length - list.length;
+          var moveMs = Math.round((CHAIN_TARGET_MS - (list.length - 1) * CHAIN_SEG_PAUSE_MS - transitions * CHAIN_HOLD_MS) / transitions);
+          moveMs = Math.max(300, Math.min(1400, moveMs));
+          chainCtx = {
+            savedSteps: steps, savedCur: cur, savedMode: mode,
+            boundaries: boundaries, moveMs: moveMs, holdMs: CHAIN_HOLD_MS, segPauseMs: CHAIN_SEG_PAUSE_MS,
+            order: list.map(function (ex) { return ex.id; })
+          };
+          steps = concat;
+          cur = 0;
+          playing = true;
+          btBoardSetPlayUI();
+          btBoardSetMode(list[0].mode);
+          btBoardRenderChrome();
+          btBoardAdvanceChain(0);
+        }
+        chainBtn.addEventListener('click', function () { btBoardPlaySelected(); });
+
+        btBoardRender();
+
+        // テスト・連携用API（画面の状態は書き換えない読み取りと、お手本読込などの既存操作の公開のみ）
+        window.btBoard = {
+          getSteps: function () { return steps; },
+          getCur: function () { return cur; },
+          getMode: function () { return mode; },
+          isVisionOn: function () { return visionOn; },
+          isPlaying: function () { return playing; },
+          loadDoubles: btBoardLoadDoubles,
+          loadSingles: btBoardLoadSingles,
+          getExamples: function () {
+            return BT_BOARD_EXAMPLES.map(function (ex) {
+              return { id: ex.id, name: ex.name, mode: ex.mode, stepCount: ex.build().length };
+            });
+          },
+          loadExample: function (id) {
+            var ex = btBoardFindExample(id);
+            if (ex) btBoardLoadExample(ex);
+          },
+          getSelectedExampleIds: function () {
+            return btBoardSelectedExamples().map(function (ex) { return ex.id; });
+          },
+          setSelectedExamples: function (ids) {
+            BT_BOARD_EXAMPLES.forEach(function (ex) {
+              if (exCheckById[ex.id]) exCheckById[ex.id].checked = ids.indexOf(ex.id) >= 0;
+            });
+            btBoardRenderChrome();
+          },
+          playSelected: function () { btBoardPlaySelected(); },
+          isChainPlaying: function () { return !!chainCtx; },
+          getChainOrder: function () { return chainCtx ? chainCtx.order.slice() : null; },
+          setVision: function (on) { visionOn = !!on; btBoardRender(); },
+          rotate: btBoardRotate,
+          goTo: btBoardGoTo,
+          play: btBoardStartPlay,
+          stop: btBoardStopPlay
+        };
+      })();
+    </script>
+
+
+
+    <!-- =========================================================
+
          TAB 3: 🎯 基礎（お手本）— ショット別のお手本動画とフォームのポイント（試作：スマッシュのみ）
 
     ========================================================== -->
@@ -3822,7 +5025,7 @@
 
           <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:6px;">
 
-            Googleでログインすると、練習記録・自己ベスト・XPがクラウドに自動保存され、別のスマホでも続きが見られます。家族グループを作ると「👥 10.進捗」で家族の進捗も共有できます。ログインしなくても今まで通り使えます。
+            Googleでログインすると、練習記録・自己ベスト・XPがクラウドに自動保存され、別のスマホでも続きが見られます。家族グループを作ると「👥 11.進捗」で家族の進捗も共有できます。ログインしなくても今まで通り使えます。
 
           </p>
 
@@ -11255,13 +12458,13 @@
       }
     };
 
-    // 📋 TAB 3: メニュー作成＋📚 TAB 4: ドリル集（反応の後・基礎の前に並べて配置。ガイドは11番目）
+    // 📋 TAB 3: メニュー作成＋📚 TAB 4: ドリル集（反応の後・盤面の前に並べて配置。ガイドは12番目）
     // AI相談は販売版（有料キー前提）で復活予定。それまで UI・実行経路とも Coming Soon でゲートする（Phase 2 課金の BILLING_COMING_SOON と同じパターン。本ファイルには課金コードが無いため、この定数が相談ゲートの単一の置き場）
     const AI_CONSULT_COMING_SOON = true;
     function injectMenuPlannerTab() {
       const nav = document.querySelector('.nav-scroller'), guideBtn = document.getElementById('btn-tab-guide');
-      const anchorBtn = document.getElementById('btn-tab-basics') || document.getElementById('btn-tab-score') || document.getElementById('btn-tab-racket') || guideBtn;
-      if (guideBtn) guideBtn.textContent = '📖 11.ガイド';
+      const anchorBtn = document.getElementById('btn-tab-board') || document.getElementById('btn-tab-basics') || document.getElementById('btn-tab-score') || document.getElementById('btn-tab-racket') || guideBtn;
+      if (guideBtn) guideBtn.textContent = '📖 12.ガイド';
       if (nav && !document.getElementById('btn-tab-menu')) {
         const b = document.createElement('button'); b.className = 'nav-tab'; b.id = 'btn-tab-menu'; b.textContent = '📋 3.メニュー';
         b.onclick = () => switchTab('tab-menu');
@@ -12314,7 +13517,7 @@
               <div style="font-size:0.8rem;color:var(--text-primary);line-height:1.55;">
                 <b>① 足元のバネ作り：</b>「🏃 1.フットワーク」➔「🎵 モード②：リズムジャンプ」で50秒間、母趾球で弾む。<br>
                 <b>② 一歩目の反応（軽く沈む）：</b>「⚡ 2.反応」のクイック起動ボタンでネオン矢印またはカメラで一歩目の速さ測定。<br>
-                <b>③ 構え・素振り確認：</b>「🎥 6.フォーム診断」で手首を立てた構えと最高打点レーザーをチェック！
+                <b>③ 構え・素振り確認：</b>「🎥 7.フォーム診断」で手首を立てた構えと最高打点レーザーをチェック！
               </div>
             </div>
 
@@ -12333,7 +13536,7 @@
                 🎬 動画フォーム診断 ＆ ⚡ スマッシュ球速(km/h)計測
               </div>
               <div style="font-size:0.8rem;color:var(--text-primary);line-height:1.55;">
-                <b>① 動画の即時診断：</b>「🎥 6.フォーム診断」で<b>［📁 動画読込］</b>を選ぶだけで自動採点されます。長い動画は「📍開始(A)〜🏁終了(B)」で切り出せます。<br>
+                <b>① 動画の即時診断：</b>「🎥 7.フォーム診断」で<b>［📁 動画読込］</b>を選ぶだけで自動採点されます。長い動画は「📍開始(A)〜🏁終了(B)」で切り出せます。<br>
                 <b>② 球速(km/h)を測る：</b>動画パネルの<b>［⚡ 球速測定］</b>を押し、<b>［⏪ -1コマ］［⏩ +1コマ］</b>でインパクトの瞬間（①打点記録）とネット通過/着弾（②到達記録）の2箇所を押すだけで推定球速が出ます。
               </div>
             </div>
@@ -13028,8 +14231,8 @@ function sharePoseResultImage() {
   var GUIDE_KEY = 'badtore_onboarding_guide_seen_v1';
   var STEPS = [
     { title: '👋 ようこそ、バドトレPROへ！', body: 'バドミントン専用のAI動作解析＆実践トレーニングアプリです。フットワーク・一歩目の速さ・フォーム分析・スコア管理まで、日々の練習をまるごとサポートします。' },
-    { title: '🎥 AIフォーム分析の使い方', body: '「6.フォーム診断」タブで動画を読み込むかカメラを起動すると、姿勢を自動で解析してスコアと改善アドバイスを表示します。診断結果は「📸 診断結果を画像でシェア」ボタンから、画像で保存・共有もできます。' },
-    { title: '💾 データの保存について', body: '記録や自己ベストは、この端末の中に自動で保存されます。機種変更のときは「9.メンバー」タブの「📲 別の端末へデータを移す」でバックアップしておきましょう。詳しい使い方は「11.ガイド」タブにもあります。' }
+    { title: '🎥 AIフォーム分析の使い方', body: '「7.フォーム診断」タブで動画を読み込むかカメラを起動すると、姿勢を自動で解析してスコアと改善アドバイスを表示します。診断結果は「📸 診断結果を画像でシェア」ボタンから、画像で保存・共有もできます。' },
+    { title: '💾 データの保存について', body: '記録や自己ベストは、この端末の中に自動で保存されます。機種変更のときは「10.メンバー」タブの「📲 別の端末へデータを移す」でバックアップしておきましょう。詳しい使い方は「12.ガイド」タブにもあります。' }
   ];
   var idx = 0;
   var overlay = null, titleEl = null, bodyEl = null, dotsEl = null, prevBtn = null, nextBtn = null;
@@ -14240,7 +15443,7 @@ function sharePoseResultImage() {
   }
 
   window.cloudCreateGroup = async function () {
-    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「9.メンバー」タブの☁️カードから）。'); return; }
+    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「10.メンバー」タブの☁️カードから）。'); return; }
     var input = document.getElementById('cloudGroupNameInput');
     var name = ((input && input.value) || '').trim() || '家族グループ';
     var gid = newUuid();
@@ -14254,7 +15457,7 @@ function sharePoseResultImage() {
   };
 
   window.cloudJoinGroup = async function () {
-    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「9.メンバー」タブの☁️カードから）。'); return; }
+    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「10.メンバー」タブの☁️カードから）。'); return; }
     var input = document.getElementById('cloudJoinCodeInput');
     var code = ((input && input.value) || '').trim();
     if (!code) { alert('招待コードを入力してください。'); return; }
@@ -14319,7 +15522,7 @@ function sharePoseResultImage() {
       return;
     }
     if (!cloudUser) {
-      var msg = '<div style="font-size:0.78rem;color:var(--text-secondary);">ログインすると家族の進捗が見られます。「9.メンバー」タブの「☁️ クラウド保存＆家族グループ共有」カードからGoogleでログインしてください。</div>';
+      var msg = '<div style="font-size:0.78rem;color:var(--text-secondary);">ログインすると家族の進捗が見られます。「10.メンバー」タブの「☁️ クラウド保存＆家族グループ共有」カードからGoogleでログインしてください。</div>';
       pc.innerHTML = msg;
       gc.innerHTML = '<div style="font-size:0.78rem;color:var(--text-secondary);">ログインすると、グループを作ったり、招待コードで参加したりできます。上の「☁️ クラウド保存＆家族グループ共有」カードからGoogleでログインしてください。</div>';
       return;
