@@ -3316,13 +3316,11 @@
 
         <div class="bt-board-sec-title">🔗 お手本をつなげて再生（約10秒）</div>
 
-        <p class="bt-board-hint">お手本の左のチェックで選ぶと、選んだお手本を順番につなげて約10秒で再生します。「ランダム」は順番をシャッフルして再生します。再生が終わると、元の盤面に戻ります。</p>
+        <p class="bt-board-hint">お手本の左のチェックで選ぶと、選んだお手本を順番につなげて約10秒で再生します。再生が終わると、元の盤面に戻ります。</p>
 
         <div class="bt-board-row" style="margin-top:8px;">
 
           <button class="btn btn-emerald" id="btBoardChainBtn" type="button" style="flex:1 1 140px;">▶ つなげて再生</button>
-
-          <button class="btn" id="btBoardRandomBtn" type="button" style="flex:1 1 140px;">🔀 ランダムで再生</button>
 
         </div>
 
@@ -3366,7 +3364,6 @@
         var rotRBtn = document.getElementById('btBoardRotRBtn');
         var examplesEl = document.getElementById('btBoardExamples');
         var chainBtn = document.getElementById('btBoardChainBtn');
-        var randomBtn = document.getElementById('btBoardRandomBtn');
 
         var VB_W = 650, VB_H = 1380;
         var SVGNS = 'http://www.w3.org/2000/svg';
@@ -3548,7 +3545,6 @@
           clearArrowsBtn.disabled = playing || steps[cur].arrows.length === 0;
           var selCount = btBoardSelectedExamples().length;
           chainBtn.disabled = playing || selCount === 0;
-          randomBtn.disabled = playing || selCount === 0;
           var exBtns = examplesEl.querySelectorAll('.bt-board-ex-load');
           for (var bi = 0; bi < exBtns.length; bi++) exBtns[bi].disabled = playing;
           var exChecks = examplesEl.querySelectorAll('input[type="checkbox"]');
@@ -4162,16 +4158,9 @@
           });
         }
 
-        function btBoardPlaySelected(random) {
+        function btBoardPlaySelected() {
           var list = btBoardSelectedExamples();
           if (!list.length) return;
-          if (random) {
-            list = list.slice();
-            for (var i = list.length - 1; i > 0; i--) {
-              var j = Math.floor(Math.random() * (i + 1));
-              var tmp = list[i]; list[i] = list[j]; list[j] = tmp;
-            }
-          }
           btBoardStopPlay();
           var concat = [];
           var boundaries = {};
@@ -4197,8 +4186,7 @@
           btBoardRenderChrome();
           btBoardAdvanceChain(0);
         }
-        chainBtn.addEventListener('click', function () { btBoardPlaySelected(false); });
-        randomBtn.addEventListener('click', function () { btBoardPlaySelected(true); });
+        chainBtn.addEventListener('click', function () { btBoardPlaySelected(); });
 
         btBoardRender();
 
@@ -4229,7 +4217,7 @@
             });
             btBoardRenderChrome();
           },
-          playSelected: function (random) { btBoardPlaySelected(!!random); },
+          playSelected: function () { btBoardPlaySelected(); },
           isChainPlaying: function () { return !!chainCtx; },
           getChainOrder: function () { return chainCtx ? chainCtx.order.slice() : null; },
           setVision: function (on) { visionOn = !!on; btBoardRender(); },
