@@ -464,6 +464,92 @@
 
 
 
+    /* ===== モード切替トグル／見守るモードの帯サイン（使いやすさレビュー第5回） ===== */
+
+    .bt-mode-toggle {
+
+      display: inline-flex;
+
+      border: 1px solid var(--border-subtle);
+
+      border-radius: 999px;
+
+      overflow: hidden;
+
+      background: var(--bg-panel);
+
+    }
+
+
+
+    .bt-mode-toggle button {
+
+      appearance: none;
+
+      -webkit-appearance: none;
+
+      border: none;
+
+      background: transparent;
+
+      color: var(--text-secondary);
+
+      font-family: inherit;
+
+      font-size: 0.82rem;
+
+      font-weight: 800;
+
+      padding: 6px 12px;
+
+      min-height: 44px;
+
+      cursor: pointer;
+
+      white-space: nowrap;
+
+    }
+
+
+
+    .bt-mode-toggle button.bt-mode-on-player {
+
+      background: var(--accent-primary);
+
+      color: #020617;
+
+    }
+
+
+
+    .bt-mode-toggle button.bt-mode-on-watcher {
+
+      background: var(--accent-secondary);
+
+      color: #020617;
+
+    }
+
+
+
+    .bt-sticky-top.bt-mode-watcher header {
+
+      border-bottom: 2px solid var(--accent-secondary);
+
+    }
+
+
+
+    .bt-sticky-top.bt-mode-watcher .nav-scroller {
+
+      background-image: linear-gradient(color-mix(in srgb, var(--accent-secondary) 14%, transparent), color-mix(in srgb, var(--accent-secondary) 14%, transparent));
+
+      border-bottom: 2px solid var(--accent-secondary);
+
+    }
+
+
+
     .nav-tab {
 
       background: var(--bg-panel);
@@ -2296,6 +2382,14 @@
 
     <div class="header-controls">
 
+      <div class="bt-mode-toggle" id="btModeToggle" role="group" aria-label="モード切替">
+
+        <button type="button" id="btModeTogglePlayer" onclick="btModeChoose('player')">🏃 選手</button>
+
+        <button type="button" id="btModeToggleWatcher" onclick="btModeChoose('watcher')">👀 見守る</button>
+
+      </div>
+
       <select class="player-quick-select" id="headerPlayerSelect" onchange="switchActiveProfileById(this.value)" title="メンバー切替"></select>
 
       <select class="theme-switcher" id="uiThemeSelect" onchange="changeUITheme(this.value)" title="UIデザイン切替">
@@ -2385,20 +2479,52 @@
             '</div>' +
             '<div style="font-size:0.85rem;color:var(--text-secondary);margin-top:8px;">見守るモードでは「進捗・盤面・スコア・メンバー・ガイド」だけが表示されます。この設定はこの端末だけのものです。</div>';
         };
+        window.btModeRenderToggle = function () {
+          var mode = window.btModeGet();
+          var bp = document.getElementById('btModeTogglePlayer');
+          var bw = document.getElementById('btModeToggleWatcher');
+          if (bp) bp.classList.toggle('bt-mode-on-player', mode !== 'watcher');
+          if (bw) bw.classList.toggle('bt-mode-on-watcher', mode === 'watcher');
+          var sticky = document.querySelector('.bt-sticky-top');
+          if (sticky) sticky.classList.toggle('bt-mode-watcher', mode === 'watcher');
+        };
         window.btModeApply = function () {
           var mode = window.btModeGet();
           var watcher = mode === 'watcher';
           var ALL = ['tab-footwork', 'tab-reflex', 'tab-menu', 'tab-drills', 'tab-board', 'tab-basics', 'tab-pose', 'tab-score', 'tab-racket', 'tab-profile', 'tab-progress', 'tab-guide'];
           var WATCH = ['tab-progress', 'tab-board', 'tab-score', 'tab-profile', 'tab-guide'];
+          /* 見守るモードではナビを「1.進捗 2.盤面 3.スコア 4.メンバー 5.ガイド」に付け替える（レビュー第5回・指摘1） */
+          var WATCH_NAV = {
+            'tab-progress': { label: '\uD83D\uDC65 1.進捗', order: '1' },
+            'tab-board': { label: '\uD83D\uDDFA\uFE0F 2.盤面', order: '2' },
+            'tab-score': { label: '\uD83E\uDDEE 3.スコア', order: '3' },
+            'tab-profile': { label: '\uD83D\uDC64 4.メンバー', order: '4' },
+            'tab-guide': { label: '\uD83D\uDCD6 5.ガイド', order: '5' }
+          };
           var missing = false;
           ALL.forEach(function (t) {
             var b = document.getElementById('btn-' + t);
             if (!b) { missing = true; return; }
+            if (b.dataset.btOrigLabel === undefined) b.dataset.btOrigLabel = b.textContent;
             b.style.display = (!watcher || WATCH.indexOf(t) >= 0) ? '' : 'none';
+            if (watcher && WATCH_NAV[t]) {
+              b.textContent = WATCH_NAV[t].label;
+              b.style.order = WATCH_NAV[t].order;
+            } else {
+              b.textContent = b.dataset.btOrigLabel;
+              b.style.order = '';
+            }
           });
           var mc = document.getElementById('btModeCard');
           if (mc) mc.style.display = mode ? 'none' : '';
+          /* 進捗タブ先頭の「今日の意識」登録カードは選手向けなので、見守るモードでは隠す（レビュー第5回・指摘13） */
+          var fc = document.getElementById('btFocusTodayCard');
+          if (fc) fc.style.display = watcher ? 'none' : '';
+          /* ガイド内のドリル導線ボタンは見守るモードでは隠す（レビュー第5回・指摘2。遷移自体は switchTab 側でもガード） */
+          var gb = document.getElementById('btDrillGuideBtn');
+          if (gb) gb.style.display = watcher ? 'none' : '';
           window.btModeRenderSwitch();
+          window.btModeRenderToggle();
           var active = document.querySelector('.tab-panel.active');
           if (active && watcher && WATCH.indexOf(active.id) < 0 && typeof switchTab === 'function') {
             switchTab('tab-progress');
@@ -5345,7 +5471,7 @@
 
     <section id="tab-progress" class="tab-panel">
 
-      <div class="card" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px;">
+      <div class="card" id="btFocusTodayCard" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px;">
 
         <span style="font-weight:900;font-size:0.8rem;color:var(--accent-highlight);">🎯 今日の意識</span>
 
@@ -5354,6 +5480,27 @@
         <button type="button" onclick="btFocusStartAdd()" style="font-size:0.8rem;font-weight:800;padding:4px 10px;border-radius:999px;border:1px dashed var(--accent-primary);background:transparent;color:var(--accent-secondary);cursor:pointer;">＋ 追加</button>
 
       </div>
+
+      <div class="card" id="btNotesCard">
+
+        <div class="card-header">
+
+          <div class="card-title">📝 気付きメモ</div>
+
+        </div>
+
+        <div style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:8px;">コーチに教わったことや、練習で気づいたことを残しておけます。</div>
+
+        <textarea id="btNoteInput" rows="3" placeholder="気づいたことを書いてください" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:0.85rem;box-sizing:border-box;"></textarea>
+
+        <button type="button" class="btn" onclick="btNotesAdd()" style="width:100%;min-height:44px;font-size:0.88rem;margin-top:6px;">追加</button>
+
+        <input type="text" id="btNoteSearch" placeholder="メモを検索" oninput="btNotesRender()" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:0.85rem;box-sizing:border-box;margin-top:10px;" />
+
+        <div id="btNotesList" style="margin-top:10px;"></div>
+
+      </div>
+
 
       <div class="card" id="progressMainCard">
 
@@ -5376,27 +5523,6 @@
         </div>
 
         <div id="cloudMemberDetail" style="margin-top:8px;"></div>
-
-      </div>
-
-
-      <div class="card" id="btNotesCard">
-
-        <div class="card-header">
-
-          <div class="card-title">📝 気付きメモ</div>
-
-        </div>
-
-        <div style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:8px;">コーチに教わったことや、練習で気づいたことを残しておけます。</div>
-
-        <textarea id="btNoteInput" rows="3" placeholder="気づいたことを書いてください" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:0.85rem;box-sizing:border-box;"></textarea>
-
-        <button type="button" class="btn" onclick="btNotesAdd()" style="width:100%;min-height:44px;font-size:0.88rem;margin-top:6px;">追加</button>
-
-        <input type="text" id="btNoteSearch" placeholder="メモを検索" oninput="btNotesRender()" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:0.85rem;box-sizing:border-box;margin-top:10px;" />
-
-        <div id="btNotesList" style="margin-top:10px;"></div>
 
       </div>
 
@@ -5553,6 +5679,14 @@
 
 
     function switchTab(tabId) {
+
+      /* 見守るモードでは対象外タブへの遷移を進捗へ寄せる（ガイドのボタン等の抜け道対策。レビュー第5回・指摘2） */
+      try {
+        if (typeof window.btModeGet === 'function' && window.btModeGet() === 'watcher') {
+          var BT_WATCH_TABS = ['tab-progress', 'tab-board', 'tab-score', 'tab-profile', 'tab-guide'];
+          if (BT_WATCH_TABS.indexOf(tabId) < 0) tabId = 'tab-progress';
+        }
+      } catch (e) {}
 
       exitAllFullscreens();
 
@@ -23457,6 +23591,8 @@ if (btBasicsFillIdeals() || ++tries > 40) clearInterval(iv);
 
   /* おすすめドリルへ移動：ドリル集タブを開き、既存の詳細モーダル（マイルーティン追加の導線あり）を出す */
   window.btNotesOpenDrill = function (id) {
+    /* 見守るモードではドリル集を開かない（レビュー第5回・指摘2） */
+    try { if (typeof window.btModeGet === 'function' && window.btModeGet() === 'watcher') return; } catch (e) {}
     if (!drillById(id)) return;
     if (typeof switchTab === 'function') { try { switchTab('tab-drills'); } catch (e) {} }
     var tries = 0;
