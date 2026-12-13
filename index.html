@@ -5293,6 +5293,27 @@
       </div>
 
 
+      <div class="card" id="btNotesCard">
+
+        <div class="card-header">
+
+          <div class="card-title">📝 気付きメモ</div>
+
+        </div>
+
+        <div style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:8px;">コーチに教わったことや、練習で気づいたことを残しておけます。</div>
+
+        <textarea id="btNoteInput" rows="3" placeholder="気づいたことを書いてください" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:0.85rem;box-sizing:border-box;"></textarea>
+
+        <button type="button" class="btn" onclick="btNotesAdd()" style="width:100%;min-height:44px;font-size:0.88rem;margin-top:6px;">追加</button>
+
+        <input type="text" id="btNoteSearch" placeholder="メモを検索" oninput="btNotesRender()" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:0.85rem;box-sizing:border-box;margin-top:10px;" />
+
+        <div id="btNotesList" style="margin-top:10px;"></div>
+
+      </div>
+
+
       <div class="card" id="btBadgeCard">
 
         <div class="card-header">
@@ -15074,11 +15095,12 @@ function sharePoseResultImage() {
     'badtore_player_xp_v102': 'xp',
     'badtore_saved_menus_v100': 'saved_menus',
     'badtore_working_menu_v100': 'working_menu',
-    'badtore_custom_drill_bank_v104': 'custom_drills'
+    'badtore_custom_drill_bank_v104': 'custom_drills',
+    'badtore_notes_v1': 'notes'
   };
   // プロフィール単位で分割して保存する種別 / アカウント全体で1つの種別
   var SPLIT_TYPES = { personal_bests: true, xp: true };
-  var GLOBAL_TYPES = ['profiles_list', 'practice_logs', 'saved_menus', 'working_menu', 'custom_drills'];
+  var GLOBAL_TYPES = ['profiles_list', 'practice_logs', 'saved_menus', 'working_menu', 'custom_drills', 'notes'];
   var KEY_BY_TYPE = {};
   Object.keys(SYNC_KEYS).forEach(function (k) { KEY_BY_TYPE[SYNC_KEYS[k]] = k; });
 
@@ -15166,6 +15188,7 @@ function sharePoseResultImage() {
   function appMenus() { try { return Array.isArray(savedMenusDB) ? savedMenusDB : []; } catch (e) { return []; } }
   function appWorkingMenu() { try { return currentMenuPlan || {}; } catch (e) { return {}; } }
   function appDrills() { try { return Array.isArray(customDrillBankDB) ? customDrillBankDB : []; } catch (e) { return []; } }
+  function appNotes() { try { var a = JSON.parse(rawGet('badtore_notes_v1') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function appThemes() { try { return profileThemesMap || {}; } catch (e) { return {}; } }
 
   function globalPayload(type) {
@@ -15174,6 +15197,7 @@ function sharePoseResultImage() {
     if (type === 'saved_menus') return appMenus();
     if (type === 'working_menu') return appWorkingMenu();
     if (type === 'custom_drills') return appDrills();
+    if (type === 'notes') return appNotes();
     return null;
   }
 
@@ -15310,6 +15334,7 @@ function sharePoseResultImage() {
       else if (type === 'working_menu') { try { currentMenuPlan = payload; } catch (e) {} }
       else if (type === 'custom_drills') { try { customDrillBankDB = payload; } catch (e) {} }
       rawSet(KEY_BY_TYPE[type], JSON.stringify(payload));
+      if (type === 'notes' && typeof window.btNotesRender === 'function') { try { window.btNotesRender(); } catch (e) {} }
     }
 
     // グローバル種別: 自分の全プロフィール行の中で最新のものを採用
@@ -23004,6 +23029,280 @@ if (btBasicsFillIdeals() || ++tries > 40) clearInterval(iv);
 }, 250);
 })();
 </script></script>
+
+<script id="badtore-insight-notes">
+/* =========================================================================
+   気付きメモ（進捗タブ）
+   - localStorage キー badtore_notes_v1 に [{id, date, text, ai?}] で保存（新しい順）
+   - ai は「AIに整理してもらう」の結果 {clean, drills:[ドリルid], point}。元の text は書き換えない
+   - AI呼び出しは既存の Gemini 基盤（callGeminiWithFallback / getSavedGeminiApiKey）に乗せる
+   - クラウド同期は Phase 1 スクリプトの SYNC_KEYS 経由（global 種別 'notes'）
+   ========================================================================= */
+(function () {
+  'use strict';
+  var NOTES_KEY = 'badtore_notes_v1';
+  var editingId = null;
+  var aiBusy = {};  // id -> true（AI整理の処理中）
+  var aiMsg = {};   // id -> ステータス表示文（処理中・失敗時）
+
+  function loadNotes() {
+    try {
+      var a = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]');
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function saveNotes(list) {
+    try { localStorage.setItem(NOTES_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+  function escNote(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate();
+  }
+  function drillById(id) {
+    try {
+      if (window.__bt_drills && typeof window.__bt_drills.byId === 'function') return window.__bt_drills.byId(id);
+    } catch (e) {}
+    return null;
+  }
+  function aiButtonHtml(n) {
+    var busy = !!aiBusy[n.id];
+    var label = busy ? '整理中…' : (n.ai ? '🤖 AI整理をやり直す' : '🤖 AIに整理してもらう');
+    var h = '<button type="button" class="btn" style="width:100%;min-height:44px;font-size:0.85rem;margin-top:6px;"' + (busy ? ' disabled' : '') + ' onclick="btNotesAiOrganize(\'' + escNote(n.id) + '\')">' + label + '</button>';
+    if (aiMsg[n.id]) h += '<div style="font-size:0.82rem;color:var(--text-secondary);margin-top:6px;line-height:1.5;">' + escNote(aiMsg[n.id]) + '</div>';
+    return h;
+  }
+  function aiResultHtml(n) {
+    var ai = n.ai;
+    if (!ai || typeof ai !== 'object') return '';
+    var h = '<div style="margin-top:8px;background:var(--bg-base);border:1px solid var(--border-subtle);border-radius:8px;padding:9px;">';
+    h += '<div style="font-size:0.82rem;font-weight:700;margin-bottom:4px;">🤖 AIの整理</div>';
+    if (ai.clean) h += '<div style="font-size:0.88rem;line-height:1.5;white-space:pre-wrap;word-break:break-word;">' + escNote(ai.clean) + '</div>';
+    if (ai.point) h += '<div style="font-size:0.85rem;line-height:1.5;margin-top:6px;">💡 意識するポイント：' + escNote(ai.point) + '</div>';
+    var drills = (Array.isArray(ai.drills) ? ai.drills : []).map(drillById).filter(function (d) { return !!d; });
+    if (drills.length) {
+      h += '<div style="font-size:0.82rem;font-weight:700;margin-top:8px;">おすすめドリル</div>';
+      drills.forEach(function (d) {
+        h += '<button type="button" class="btn" style="width:100%;min-height:44px;font-size:0.85rem;text-align:left;margin-top:6px;" onclick="btNotesOpenDrill(\'' + escNote(d.id) + '\')">📖 ' + escNote(d.name) + '</button>';
+      });
+    }
+    h += '</div>';
+    return h;
+  }
+
+  window.btNotesRender = function () {
+    var box = document.getElementById('btNotesList');
+    if (!box) return;
+    var searchEl = document.getElementById('btNoteSearch');
+    var q = searchEl ? String(searchEl.value || '').trim() : '';
+    var list = loadNotes();
+    var shown = list.filter(function (n) { return !q || String(n.text || '').indexOf(q) !== -1; });
+    if (!list.length) {
+      box.innerHTML = '<div style="font-size:0.82rem;color:var(--text-secondary);">まだメモがありません。最初の気付きを書いてみましょう。</div>';
+      return;
+    }
+    if (!shown.length) {
+      box.innerHTML = '<div style="font-size:0.82rem;color:var(--text-secondary);">「' + escNote(q) + '」に合うメモは見つかりませんでした。</div>';
+      return;
+    }
+    var html = '';
+    shown.forEach(function (n) {
+      html += '<div style="background:var(--bg-panel);border:1px solid var(--border-subtle);border-radius:10px;padding:9px;margin-bottom:8px;">';
+      html += '<div style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:4px;">' + escNote(n.date) + '</div>';
+      if (editingId === n.id) {
+        html += '<textarea id="btNoteEdit-' + escNote(n.id) + '" rows="3" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:0.85rem;box-sizing:border-box;">' + escNote(n.text) + '</textarea>';
+        html += '<div style="display:flex;gap:6px;margin-top:6px;">' +
+          '<button type="button" class="btn" style="flex:1;min-height:44px;font-size:0.85rem;" onclick="btNotesEditSave(\'' + escNote(n.id) + '\')">保存</button>' +
+          '<button type="button" class="btn" style="flex:1;min-height:44px;font-size:0.85rem;" onclick="btNotesEditCancel()">キャンセル</button></div>';
+      } else {
+        html += '<div style="font-size:0.88rem;line-height:1.5;white-space:pre-wrap;word-break:break-word;">' + escNote(n.text) + '</div>';
+        html += '<div style="display:flex;gap:6px;margin-top:6px;">' +
+          '<button type="button" class="btn" style="flex:1;min-height:44px;font-size:0.85rem;" onclick="btNotesEditStart(\'' + escNote(n.id) + '\')">編集</button>' +
+          '<button type="button" class="btn" style="flex:1;min-height:44px;font-size:0.85rem;" onclick="btNotesDelete(\'' + escNote(n.id) + '\')">削除</button></div>';
+        html += aiButtonHtml(n);
+        html += aiResultHtml(n);
+      }
+      html += '</div>';
+    });
+    box.innerHTML = html;
+  };
+
+  window.btNotesAdd = function () {
+    var input = document.getElementById('btNoteInput');
+    if (!input) return;
+    var text = String(input.value || '').trim();
+    if (!text) return;
+    var list = loadNotes();
+    list.unshift({ id: 'n' + Date.now().toString(36) + Math.floor(Math.random() * 100000).toString(36), date: todayStr(), text: text });
+    saveNotes(list);
+    input.value = '';
+    editingId = null;
+    window.btNotesRender();
+  };
+
+  window.btNotesEditStart = function (id) {
+    editingId = id;
+    window.btNotesRender();
+    var ta = document.getElementById('btNoteEdit-' + id);
+    if (ta) { try { ta.focus(); } catch (e) {} }
+  };
+
+  window.btNotesEditCancel = function () {
+    editingId = null;
+    window.btNotesRender();
+  };
+
+  window.btNotesEditSave = function (id) {
+    var ta = document.getElementById('btNoteEdit-' + id);
+    if (!ta) return;
+    var text = String(ta.value || '').trim();
+    if (!text) { alert('メモが空です。削除したい場合は「削除」を押してください。'); return; }
+    var list = loadNotes();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) {
+        if (list[i].text !== text) { list[i].text = text; delete list[i].ai; }  // 本文が変わったら古いAI整理は付け直す
+        break;
+      }
+    }
+    saveNotes(list);
+    editingId = null;
+    window.btNotesRender();
+  };
+
+  window.btNotesDelete = function (id) {
+    if (!window.confirm('このメモを削除しますか？')) return;
+    var list = loadNotes().filter(function (n) { return n.id !== id; });
+    saveNotes(list);
+    if (editingId === id) editingId = null;
+    window.btNotesRender();
+  };
+
+  /* ---------- AI整理（既存の Gemini 基盤に乗せる。キーの取り扱いには触れない） ---------- */
+  function btNotesDrillCatalog() {
+    try {
+      var ds = (window.__bt_drills && window.__bt_drills.drills) || [];
+      return ds.filter(function (d) { return d && d.id && d.name; }).map(function (d) { return { id: String(d.id), name: String(d.name) }; });
+    } catch (e) { return []; }
+  }
+  function btNotesBuildPrompt(text, catalog) {
+    return [
+      'あなたはバドミントンのコーチングアシスタントです。選手や保護者が書いた「気付きメモ」を整理してください。',
+      '',
+      '【メモ】',
+      text,
+      '',
+      '【アプリ内ドリル一覧】（id | ドリル名）',
+      catalog.map(function (d) { return d.id + ' | ' + d.name; }).join('\n'),
+      '',
+      '出力はJSONだけにしてください（説明文やコードフェンスは付けない）。形式は次のとおりです：',
+      '{"clean":"整理した文章","drills":["ドリルid"],"point":"意識するポイント（1文）"}',
+      'ルール：',
+      '- clean は元の意味を変えず、誤字や口語を整えた読みやすい文章にしてください。情報を足したり削ったりしないでください。',
+      '- drills はメモの課題に合うドリルを一覧の id から最大3つ選んでください。一覧に合うものがなければ空配列にしてください。一覧にない id は作らないでください。',
+      '- point は練習や試合で意識するポイントを1文で書いてください。'
+    ].join('\n');
+  }
+  function btNotesParseJson(text) {
+    if (!text) return null;
+    var t = String(text).replace(/```json/gi, '').replace(/```/g, '');
+    var s = t.indexOf('{'), e = t.lastIndexOf('}');
+    if (s < 0 || e <= s) return null;
+    try { return JSON.parse(t.slice(s, e + 1)); } catch (err) { return null; }
+  }
+  /* AIメニュー相談・深掘り診断と同じ流儀：FAST優先、1リクエスト最大60秒、混雑時は少し待って1回だけ再試行、全体は最大150秒 */
+  function btNotesCallGemini(prompt, onWait) {
+    if (typeof callGeminiWithFallback !== 'function' || typeof getSavedGeminiApiKey !== 'function') {
+      return Promise.reject(new Error('AI機能が見つかりませんでした'));
+    }
+    var fast = (typeof GEMINI_MODEL_FAST !== 'undefined') ? GEMINI_MODEL_FAST : 'gemini-3.8-flash';
+    var REQ_TIMEOUT_MS = 60000;
+    var TOTAL_MS = 150000;
+    var deadline = Date.now() + TOTAL_MS;
+    var waits = [15000];
+    function attempt(round) {
+      var remain = deadline - Date.now();
+      if (remain <= 0) return Promise.reject(new Error('AI応答がタイムアウトしました'));
+      return callGeminiWithFallback(getSavedGeminiApiKey(), [{ text: prompt }], fast, Math.min(REQ_TIMEOUT_MS, remain), deadline)
+        .catch(function (e) {
+          var transient = (typeof isGeminiTransientError === 'function') ? isGeminiTransientError(e) : !!(e && (e.status === 429 || e.status === 503));
+          if (round >= waits.length || !transient) throw e;
+          var remain2 = deadline - Date.now();
+          if (remain2 <= 0) throw e;
+          if (onWait) onWait();
+          return new Promise(function (r) { setTimeout(r, Math.min(waits[round], remain2)); }).then(function () { return attempt(round + 1); });
+        });
+    }
+    return attempt(0);
+  }
+
+  window.btNotesAiOrganize = function (id) {
+    if (aiBusy[id]) return;
+    var list = loadNotes();
+    var note = null;
+    for (var i = 0; i < list.length; i++) { if (list[i].id === id) { note = list[i]; break; } }
+    if (!note) return;
+    var catalog = btNotesDrillCatalog();
+    aiBusy[id] = true;
+    aiMsg[id] = 'AIは無料枠を使っています。混雑時は時間がかかることがあります。整理しています…';
+    window.btNotesRender();
+    btNotesCallGemini(btNotesBuildPrompt(String(note.text || ''), catalog), function () {
+      aiMsg[id] = 'AIが混雑しています…少し待って再試行します。';
+      window.btNotesRender();
+    }).then(function (res) {
+      var parsed = btNotesParseJson(res && res.text);
+      if (!parsed || !String(parsed.clean || '').trim()) throw new Error('AIの結果を解釈できませんでした');
+      var validIds = {};
+      catalog.forEach(function (d) { validIds[d.id] = true; });
+      var seen = {}, drillIds = [];
+      (Array.isArray(parsed.drills) ? parsed.drills : []).forEach(function (x) {
+        var did = String(x || '');
+        if (validIds[did] && !seen[did] && drillIds.length < 3) { seen[did] = true; drillIds.push(did); }
+      });
+      var fresh = loadNotes();
+      for (var j = 0; j < fresh.length; j++) {
+        if (fresh[j].id === id) {
+          fresh[j].ai = { clean: String(parsed.clean).trim(), drills: drillIds, point: String(parsed.point || '').trim() };
+          break;
+        }
+      }
+      saveNotes(fresh);
+      delete aiBusy[id];
+      delete aiMsg[id];
+      window.btNotesRender();
+    }).catch(function () {
+      delete aiBusy[id];
+      aiMsg[id] = 'AIが混雑しているようです。時間をおいてもう一度お試しください。';
+      window.btNotesRender();
+      var shownMsg = aiMsg[id];
+      setTimeout(function () {
+        if (aiMsg[id] === shownMsg && !aiBusy[id]) { delete aiMsg[id]; window.btNotesRender(); }
+      }, 10000);
+    });
+  };
+
+  /* おすすめドリルへ移動：ドリル集タブを開き、既存の詳細モーダル（マイルーティン追加の導線あり）を出す */
+  window.btNotesOpenDrill = function (id) {
+    if (!drillById(id)) return;
+    if (typeof switchTab === 'function') { try { switchTab('tab-drills'); } catch (e) {} }
+    var tries = 0;
+    var iv = setInterval(function () {
+      var ok = false;
+      try { ok = (typeof window.btDrillOpenDetail === 'function') && window.btDrillOpenDetail(id); } catch (e) {}
+      if (ok || ++tries > 30) clearInterval(iv);
+    }, 100);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { window.btNotesRender(); });
+  } else {
+    window.btNotesRender();
+  }
+})();
+</script>
 
 </body>
 </html>
