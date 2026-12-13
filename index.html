@@ -5293,6 +5293,27 @@
       </div>
 
 
+      <div class="card" id="btNotesCard">
+
+        <div class="card-header">
+
+          <div class="card-title">📝 気付きメモ</div>
+
+        </div>
+
+        <div style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:8px;">コーチに教わったことや、練習で気づいたことを残しておけます。</div>
+
+        <textarea id="btNoteInput" rows="3" placeholder="気づいたことを書いてください" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:0.85rem;box-sizing:border-box;"></textarea>
+
+        <button type="button" class="btn" onclick="btNotesAdd()" style="width:100%;min-height:44px;font-size:0.88rem;margin-top:6px;">追加</button>
+
+        <input type="text" id="btNoteSearch" placeholder="メモを検索" oninput="btNotesRender()" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:0.85rem;box-sizing:border-box;margin-top:10px;" />
+
+        <div id="btNotesList" style="margin-top:10px;"></div>
+
+      </div>
+
+
       <div class="card" id="btBadgeCard">
 
         <div class="card-header">
@@ -15074,11 +15095,12 @@ function sharePoseResultImage() {
     'badtore_player_xp_v102': 'xp',
     'badtore_saved_menus_v100': 'saved_menus',
     'badtore_working_menu_v100': 'working_menu',
-    'badtore_custom_drill_bank_v104': 'custom_drills'
+    'badtore_custom_drill_bank_v104': 'custom_drills',
+    'badtore_notes_v1': 'notes'
   };
   // プロフィール単位で分割して保存する種別 / アカウント全体で1つの種別
   var SPLIT_TYPES = { personal_bests: true, xp: true };
-  var GLOBAL_TYPES = ['profiles_list', 'practice_logs', 'saved_menus', 'working_menu', 'custom_drills'];
+  var GLOBAL_TYPES = ['profiles_list', 'practice_logs', 'saved_menus', 'working_menu', 'custom_drills', 'notes'];
   var KEY_BY_TYPE = {};
   Object.keys(SYNC_KEYS).forEach(function (k) { KEY_BY_TYPE[SYNC_KEYS[k]] = k; });
 
@@ -15166,6 +15188,7 @@ function sharePoseResultImage() {
   function appMenus() { try { return Array.isArray(savedMenusDB) ? savedMenusDB : []; } catch (e) { return []; } }
   function appWorkingMenu() { try { return currentMenuPlan || {}; } catch (e) { return {}; } }
   function appDrills() { try { return Array.isArray(customDrillBankDB) ? customDrillBankDB : []; } catch (e) { return []; } }
+  function appNotes() { try { var a = JSON.parse(rawGet('badtore_notes_v1') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function appThemes() { try { return profileThemesMap || {}; } catch (e) { return {}; } }
 
   function globalPayload(type) {
@@ -15174,6 +15197,7 @@ function sharePoseResultImage() {
     if (type === 'saved_menus') return appMenus();
     if (type === 'working_menu') return appWorkingMenu();
     if (type === 'custom_drills') return appDrills();
+    if (type === 'notes') return appNotes();
     return null;
   }
 
@@ -15310,6 +15334,7 @@ function sharePoseResultImage() {
       else if (type === 'working_menu') { try { currentMenuPlan = payload; } catch (e) {} }
       else if (type === 'custom_drills') { try { customDrillBankDB = payload; } catch (e) {} }
       rawSet(KEY_BY_TYPE[type], JSON.stringify(payload));
+      if (type === 'notes' && typeof window.btNotesRender === 'function') { try { window.btNotesRender(); } catch (e) {} }
     }
 
     // グローバル種別: 自分の全プロフィール行の中で最新のものを採用
@@ -23004,6 +23029,126 @@ if (btBasicsFillIdeals() || ++tries > 40) clearInterval(iv);
 }, 250);
 })();
 </script></script>
+
+<script id="badtore-insight-notes">
+/* =========================================================================
+   気付きメモ（進捗タブ）
+   - localStorage キー badtore_notes_v1 に [{id, date, text}] で保存（新しい順）
+   - クラウド同期は Phase 1 スクリプトの SYNC_KEYS 経由（global 種別 'notes'）
+   ========================================================================= */
+(function () {
+  'use strict';
+  var NOTES_KEY = 'badtore_notes_v1';
+  var editingId = null;
+
+  function loadNotes() {
+    try {
+      var a = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]');
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function saveNotes(list) {
+    try { localStorage.setItem(NOTES_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+  function escNote(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate();
+  }
+
+  window.btNotesRender = function () {
+    var box = document.getElementById('btNotesList');
+    if (!box) return;
+    var searchEl = document.getElementById('btNoteSearch');
+    var q = searchEl ? String(searchEl.value || '').trim() : '';
+    var list = loadNotes();
+    var shown = list.filter(function (n) { return !q || String(n.text || '').indexOf(q) !== -1; });
+    if (!list.length) {
+      box.innerHTML = '<div style="font-size:0.82rem;color:var(--text-secondary);">まだメモがありません。最初の気付きを書いてみましょう。</div>';
+      return;
+    }
+    if (!shown.length) {
+      box.innerHTML = '<div style="font-size:0.82rem;color:var(--text-secondary);">「' + escNote(q) + '」に合うメモは見つかりませんでした。</div>';
+      return;
+    }
+    var html = '';
+    shown.forEach(function (n) {
+      html += '<div style="background:var(--bg-panel);border:1px solid var(--border-subtle);border-radius:10px;padding:9px;margin-bottom:8px;">';
+      html += '<div style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:4px;">' + escNote(n.date) + '</div>';
+      if (editingId === n.id) {
+        html += '<textarea id="btNoteEdit-' + escNote(n.id) + '" rows="3" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:0.85rem;box-sizing:border-box;">' + escNote(n.text) + '</textarea>';
+        html += '<div style="display:flex;gap:6px;margin-top:6px;">' +
+          '<button type="button" class="btn" style="flex:1;min-height:44px;font-size:0.85rem;" onclick="btNotesEditSave(\'' + escNote(n.id) + '\')">保存</button>' +
+          '<button type="button" class="btn" style="flex:1;min-height:44px;font-size:0.85rem;" onclick="btNotesEditCancel()">キャンセル</button></div>';
+      } else {
+        html += '<div style="font-size:0.88rem;line-height:1.5;white-space:pre-wrap;word-break:break-word;">' + escNote(n.text) + '</div>';
+        html += '<div style="display:flex;gap:6px;margin-top:6px;">' +
+          '<button type="button" class="btn" style="flex:1;min-height:44px;font-size:0.85rem;" onclick="btNotesEditStart(\'' + escNote(n.id) + '\')">編集</button>' +
+          '<button type="button" class="btn" style="flex:1;min-height:44px;font-size:0.85rem;" onclick="btNotesDelete(\'' + escNote(n.id) + '\')">削除</button></div>';
+      }
+      html += '</div>';
+    });
+    box.innerHTML = html;
+  };
+
+  window.btNotesAdd = function () {
+    var input = document.getElementById('btNoteInput');
+    if (!input) return;
+    var text = String(input.value || '').trim();
+    if (!text) return;
+    var list = loadNotes();
+    list.unshift({ id: 'n' + Date.now().toString(36) + Math.floor(Math.random() * 100000).toString(36), date: todayStr(), text: text });
+    saveNotes(list);
+    input.value = '';
+    editingId = null;
+    window.btNotesRender();
+  };
+
+  window.btNotesEditStart = function (id) {
+    editingId = id;
+    window.btNotesRender();
+    var ta = document.getElementById('btNoteEdit-' + id);
+    if (ta) { try { ta.focus(); } catch (e) {} }
+  };
+
+  window.btNotesEditCancel = function () {
+    editingId = null;
+    window.btNotesRender();
+  };
+
+  window.btNotesEditSave = function (id) {
+    var ta = document.getElementById('btNoteEdit-' + id);
+    if (!ta) return;
+    var text = String(ta.value || '').trim();
+    if (!text) { alert('メモが空です。削除したい場合は「削除」を押してください。'); return; }
+    var list = loadNotes();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) { list[i].text = text; break; }
+    }
+    saveNotes(list);
+    editingId = null;
+    window.btNotesRender();
+  };
+
+  window.btNotesDelete = function (id) {
+    if (!window.confirm('このメモを削除しますか？')) return;
+    var list = loadNotes().filter(function (n) { return n.id !== id; });
+    saveNotes(list);
+    if (editingId === id) editingId = null;
+    window.btNotesRender();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { window.btNotesRender(); });
+  } else {
+    window.btNotesRender();
+  }
+})();
+</script>
 
 </body>
 </html>
