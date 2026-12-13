@@ -2354,6 +2354,77 @@
 
     <section id="tab-footwork" class="tab-panel active">
 
+      <div class="card" id="btModeCard" style="display:none;">
+        <div class="card-header">
+          <div class="card-title">👀 使い方を選んでください</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:0.85rem;">このアプリをどう使いますか？ あとから「10.メンバー」タブでいつでも変えられます。</div>
+          <button type="button" class="btn btn-emerald" style="min-height:48px;font-size:0.95rem;" onclick="btModeChoose('player')">🏃 自分が練習する</button>
+          <button type="button" class="btn btn-cyan-outline" style="min-height:48px;font-size:0.95rem;" onclick="btModeChoose('watcher')">👀 見守る・教える（親・コーチ）</button>
+        </div>
+      </div>
+      <script>
+        /* ===== モード選び（選手／見守る）: 端末ごとの設定。クラウド同期には入れない ===== */
+        window.btModeGet = function () {
+          try {
+            var v = localStorage.getItem('badtore_mode_v1');
+            return (v === 'player' || v === 'watcher') ? v : null;
+          } catch (e) { return null; }
+        };
+        window.btModeRenderSwitch = function () {
+          var body = document.getElementById('btModeSwitchBody');
+          if (!body) return;
+          var mode = window.btModeGet();
+          var cur = mode === 'watcher' ? '見守る・教える（親・コーチ）' : (mode === 'player' ? '自分が練習する（選手）' : '未選択');
+          body.innerHTML =
+            '<div style="font-size:0.85rem;margin-bottom:8px;">今のモード: <b>' + cur + '</b></div>' +
+            '<div style="display:flex;flex-direction:column;gap:8px;">' +
+            '<button type="button" class="btn btn-emerald" style="min-height:44px;font-size:0.9rem;" onclick="btModeChoose(\'player\')">🏃 自分が練習する（選手）</button>' +
+            '<button type="button" class="btn btn-cyan-outline" style="min-height:44px;font-size:0.9rem;" onclick="btModeChoose(\'watcher\')">👀 見守る・教える（親・コーチ）</button>' +
+            '</div>' +
+            '<div style="font-size:0.85rem;color:var(--text-secondary);margin-top:8px;">見守るモードでは「進捗・盤面・スコア・メンバー・ガイド」だけが表示されます。この設定はこの端末だけのものです。</div>';
+        };
+        window.btModeApply = function () {
+          var mode = window.btModeGet();
+          var watcher = mode === 'watcher';
+          var ALL = ['tab-footwork', 'tab-reflex', 'tab-menu', 'tab-drills', 'tab-board', 'tab-basics', 'tab-pose', 'tab-score', 'tab-racket', 'tab-profile', 'tab-progress', 'tab-guide'];
+          var WATCH = ['tab-progress', 'tab-board', 'tab-score', 'tab-profile', 'tab-guide'];
+          var missing = false;
+          ALL.forEach(function (t) {
+            var b = document.getElementById('btn-' + t);
+            if (!b) { missing = true; return; }
+            b.style.display = (!watcher || WATCH.indexOf(t) >= 0) ? '' : 'none';
+          });
+          var mc = document.getElementById('btModeCard');
+          if (mc) mc.style.display = mode ? 'none' : '';
+          window.btModeRenderSwitch();
+          var active = document.querySelector('.tab-panel.active');
+          if (active && watcher && WATCH.indexOf(active.id) < 0 && typeof switchTab === 'function') {
+            switchTab('tab-progress');
+          }
+          return !missing;
+        };
+        window.btModeChoose = function (mode) {
+          if (mode !== 'player' && mode !== 'watcher') return;
+          try { localStorage.setItem('badtore_mode_v1', mode); } catch (e) {}
+          if (!window.btModeApply() && mode === 'player' && typeof switchTab === 'function') {
+            /* player では何も隠れないので移動不要 */
+          }
+        };
+        (function () {
+          var tries = 0;
+          function init() {
+            var done = window.btModeApply();
+            if (!done && tries < 10) { tries++; setTimeout(init, 300); }
+          }
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+          } else { init(); }
+          window.addEventListener('load', init);
+        })();
+      </script>
+
       <div class="card" id="btWelcomeCard">
         <div class="card-header">
           <div class="card-title">👋 はじめての人へ</div>
@@ -4994,6 +5065,22 @@
     ========================================================== -->
 
     <section id="tab-profile" class="tab-panel">
+
+      <div class="card" id="btModeSwitchCard">
+
+        <div class="card-header">
+
+          <div class="card-title">👀 モード切替</div>
+
+        </div>
+
+        <div id="btModeSwitchBody">
+
+          <div style="font-size:0.85rem;color:var(--text-secondary);">読み込み中…</div>
+
+        </div>
+
+      </div>
 
       <div class="card">
 
@@ -15509,6 +15596,51 @@ function sharePoseResultImage() {
     window.refreshProgressUI();
   };
 
+  /* ---------- グループ管理（オーナー用） ---------- */
+  // メンバーの表示名は renderGroupsUI が描画時にここへ控える（onclick文字列に名前を埋め込まないため）
+  var btMemberLabels = {};
+
+  window.cloudRenameGroup = async function (gid) {
+    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「10.メンバー」タブの☁️カードから）。'); return; }
+    var input = document.getElementById('btGroupRename-' + gid);
+    var name = ((input && input.value) || '').trim();
+    if (!name) { alert('グループ名を入力してください。'); return; }
+    var res = await sb.from('groups').update({ name: name }).eq('id', gid);
+    if (res.error) { alert('グループ名の変更に失敗しました: ' + res.error.message); return; }
+    alert('グループ名を「' + name + '」に変更しました。');
+    window.refreshProgressUI();
+  };
+
+  window.cloudRemoveMember = async function (gid, uid) {
+    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「10.メンバー」タブの☁️カードから）。'); return; }
+    if (uid === cloudUser.id) { alert('オーナー自身は外せません。'); return; }
+    var label = btMemberLabels[gid + ':' + uid] || 'このメンバー';
+    if (!confirm('「' + label + '」をこのグループから外しますか？\n外すと、その人はこのグループの進捗を見られなくなります。')) return;
+    var res = await sb.from('group_members').delete().eq('group_id', gid).eq('user_id', uid);
+    if (res.error) { alert('メンバーを外せませんでした: ' + res.error.message); return; }
+    alert('メンバーを外しました。');
+    window.refreshProgressUI();
+  };
+
+  window.cloudDisbandGroup = async function (gid) {
+    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「10.メンバー」タブの☁️カードから）。'); return; }
+    var gname = 'このグループ';
+    try {
+      var gRes = await sb.from('groups').select('name').eq('id', gid).maybeSingle();
+      if (gRes && gRes.data && gRes.data.name) gname = gRes.data.name;
+    } catch (e) {}
+    if (!confirm('グループ「' + gname + '」を解散しますか？\nメンバー全員がこのグループから外れ、共有されていた進捗も見られなくなります。この操作は取り消せません。')) return;
+    if (!confirm('最終確認です。本当に「' + gname + '」を解散しますか？')) return;
+    var e1 = await sb.from('profile_group_shares').delete().eq('group_id', gid);
+    if (e1.error) { alert('解散に失敗しました（共有の解除）: ' + e1.error.message); return; }
+    var e2 = await sb.from('group_members').delete().eq('group_id', gid);
+    if (e2.error) { alert('解散に失敗しました（メンバーの解除）: ' + e2.error.message); return; }
+    var e3 = await sb.from('groups').delete().eq('id', gid);
+    if (e3.error) { alert('解散に失敗しました（グループの削除）: ' + e3.error.message); return; }
+    alert('グループ「' + gname + '」を解散しました。');
+    window.refreshProgressUI();
+  };
+
   window.cloudCopyInvite = function (code) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(code).then(function () { alert('招待コードをコピーしました'); }, function () { window.prompt('招待コードをコピーしてください', code); });
@@ -15581,6 +15713,18 @@ function sharePoseResultImage() {
     var mems = memsRes.data || [];
     var sharesRes = await sb.from('profile_group_shares').select('*').in('group_id', gids);
     var shares = sharesRes.data || [];
+    // メンバーの表示名（共有中プロフィールの持ち主名から解決。取れない人はIDの一部で表示）
+    var nameByUser = {};
+    if (shares.length) {
+      try {
+        var profRes = await sb.from('player_profiles').select('id, display_name, owner_user_id').in('id', shares.map(function (s) { return s.profile_id; }));
+        (profRes.data || []).forEach(function (p) {
+          if (!p.owner_user_id) return;
+          if (!nameByUser[p.owner_user_id]) nameByUser[p.owner_user_id] = [];
+          if (p.display_name && nameByUser[p.owner_user_id].indexOf(p.display_name) < 0) nameByUser[p.owner_user_id].push(p.display_name);
+        });
+      } catch (e) {}
+    }
     var myProfs = appProfiles();
     var html = '';
     groups.forEach(function (g) {
@@ -15605,6 +15749,33 @@ function sharePoseResultImage() {
       }
       if (g.myRole !== 'owner') {
         html += '<div style="margin-top:8px;"><button class="btn btn-rose" style="padding:7px 11px;font-size:0.8rem;" onclick="cloudLeaveGroup(\'' + esc(g.id) + '\')">グループから退出</button></div>';
+      }
+      if (g.myRole === 'owner') {
+        var gMems = mems.filter(function (m) { return m.group_id === g.id; });
+        html += '<div style="margin-top:10px;border-top:1px solid var(--border-subtle);padding-top:9px;">' +
+          '<div style="font-size:0.85rem;font-weight:700;">🛠️ オーナーの管理</div>' +
+          '<div style="font-size:0.85rem;margin-top:8px;font-weight:700;">グループ名の変更</div>' +
+          '<div style="display:flex;gap:5px;align-items:center;margin-top:4px;">' +
+          '<input type="text" id="btGroupRename-' + esc(g.id) + '" value="' + esc(g.name) + '" style="flex:1;padding:8px;font-size:0.85rem;min-height:44px;" />' +
+          '<button class="btn btn-cyan-outline" style="min-height:44px;padding:7px 11px;font-size:0.85rem;" onclick="cloudRenameGroup(\'' + esc(g.id) + '\')">変更する</button></div>' +
+          '<div style="font-size:0.85rem;margin-top:10px;font-weight:700;">メンバーを外す</div>';
+        gMems.forEach(function (m) {
+          var label;
+          if (m.user_id === cloudUser.id) label = 'あなた（オーナー）';
+          else if (nameByUser[m.user_id] && nameByUser[m.user_id].length) label = nameByUser[m.user_id].join('・') + ' さん';
+          else label = 'メンバー（ID: ' + String(m.user_id).slice(0, 8) + '…）';
+          btMemberLabels[g.id + ':' + m.user_id] = label;
+          html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:5px;">' +
+            '<span style="font-size:0.85rem;">' + esc(label) + '</span>';
+          if (m.user_id !== cloudUser.id) {
+            html += '<button class="btn btn-rose" style="min-height:44px;padding:7px 11px;font-size:0.85rem;" onclick="cloudRemoveMember(\'' + esc(g.id) + '\',\'' + esc(m.user_id) + '\')">外す</button>';
+          }
+          html += '</div>';
+        });
+        html += '<div style="font-size:0.85rem;margin-top:12px;font-weight:700;">グループの解散</div>' +
+          '<div style="font-size:0.85rem;color:var(--text-secondary);margin-top:3px;">解散するとメンバー全員が外れ、共有されていた進捗も見られなくなります。</div>' +
+          '<div style="margin-top:6px;"><button class="btn btn-rose" style="min-height:44px;padding:7px 11px;font-size:0.85rem;" onclick="cloudDisbandGroup(\'' + esc(g.id) + '\')">グループを解散する</button></div>' +
+          '</div>';
       }
       html += '</div>';
     });
