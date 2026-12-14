@@ -4236,7 +4236,7 @@
         }
 
         /* ---------- お手本の連結再生（全体で約10秒になるよう移動時間を自動調整） ---------- */
-        var CHAIN_TARGET_MS = 10000, CHAIN_HOLD_MS = 150, CHAIN_SEG_PAUSE_MS = 800;
+        var CHAIN_TARGET_MS = 10000, CHAIN_HOLD_MS = 150, CHAIN_SEG_PAUSE_MS = 800, CHAIN_START_DELAY_MS = 900;
 
         function btBoardAdvanceChain(i) {
           if (!playing || !chainCtx) return;
@@ -4253,6 +4253,28 @@
             if (!playing) return;
             holdTimer = setTimeout(function () { btBoardAdvanceChain(next); }, chainCtx.holdMs);
           });
+        }
+
+        /* 連結再生の開始前に、盤面が見える位置までスクロールする（スティッキーなヘッダーの高さ分を差し引く）。
+           スクロールできない環境（テスト等）では何もしない */
+        function btBoardScrollToBoard() {
+          try {
+            var wrap = svg && svg.parentNode;
+            if (!wrap || typeof wrap.getBoundingClientRect !== 'function') return;
+            var sticky = document.querySelector('.bt-sticky-top');
+            var offset = 0;
+            if (sticky && typeof sticky.getBoundingClientRect === 'function') {
+              offset = sticky.getBoundingClientRect().height || 0;
+            }
+            var scrolled = window.pageYOffset || (document.documentElement && document.documentElement.scrollTop) || 0;
+            var y = wrap.getBoundingClientRect().top + scrolled - offset - 8;
+            if (y < 0) y = 0;
+            try {
+              window.scrollTo({ top: y, behavior: 'smooth' });
+            } catch (e2) {
+              window.scrollTo(0, y);
+            }
+          } catch (e) { /* スクロールできない環境では何もしない */ }
         }
 
         function btBoardPlaySelected() {
@@ -4281,7 +4303,10 @@
           btBoardSetPlayUI();
           btBoardSetMode(list[0].mode);
           btBoardRenderChrome();
-          btBoardAdvanceChain(0);
+          /* 盤面まで自動スクロールし、少し間を置いてから再生を始める。
+             待ちは holdTimer 経由なので、「止める」で待ちごと止まって再生前の状態に戻る */
+          btBoardScrollToBoard();
+          holdTimer = setTimeout(function () { btBoardAdvanceChain(0); }, CHAIN_START_DELAY_MS);
         }
         chainBtn.addEventListener('click', function () { btBoardPlaySelected(); });
 
