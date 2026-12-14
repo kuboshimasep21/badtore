@@ -616,6 +616,16 @@
 
     .bt-board-hint b { color: var(--text-primary); }
 
+    .bt-board-toggle-btn { border: 1px solid var(--border-subtle); background: var(--bg-panel); color: var(--text-secondary); font: inherit; font-size: 0.9rem; font-weight: 700; padding: 10px 18px; border-radius: 999px; cursor: pointer; min-height: 3rem; }
+
+    .bt-board-toggle-btn.on { background: var(--accent-primary); border-color: var(--accent-primary); color: #020617; }
+
+    #btBoardSvg.bt-board-pen-mode { touch-action: none; cursor: crosshair; }
+
+    .bt-board-court-wrap.bt-board-pinned { position: sticky; z-index: 40; background: var(--bg-card); border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.45); padding: 6px; }
+
+    .bt-board-court-wrap.bt-board-pinned #btBoardSvg { width: auto; height: 48vh; max-width: 100%; margin: 0 auto; }
+
 
 
     .card {
@@ -3247,7 +3257,13 @@
 
             <button id="btBoardToolArrow" type="button">矢印を引く</button>
 
+            <button id="btBoardToolPen" type="button">✏️ ペン</button>
+
           </div>
+
+          <button class="bt-board-toggle-btn" id="btBoardPinBtn" type="button" aria-pressed="false">📌 固定</button>
+
+          <button class="bt-board-toggle-btn" id="btBoardLockBtn" type="button" aria-pressed="false">🔒 ロック</button>
 
         </div>
 
@@ -3304,6 +3320,8 @@
             <g id="btBoardArrows"></g>
 
             <g id="btBoardPieces"></g>
+
+            <g id="btBoardPen"></g>
 
           </svg>
 
@@ -3419,6 +3437,7 @@
         var svg = document.getElementById('btBoardSvg');
         if (!svg) return;
         var arrowsG = document.getElementById('btBoardArrows');
+        var penG = document.getElementById('btBoardPen');
         var piecesG = document.getElementById('btBoardPieces');
         var captionEl = document.getElementById('btBoardCaption');
         var dotsEl = document.getElementById('btBoardDots');
@@ -3438,6 +3457,10 @@
         var modeDoublesBtn = document.getElementById('btBoardModeDoubles');
         var toolMoveBtn = document.getElementById('btBoardToolMove');
         var toolArrowBtn = document.getElementById('btBoardToolArrow');
+        var toolPenBtn = document.getElementById('btBoardToolPen');
+        var pinBtn = document.getElementById('btBoardPinBtn');
+        var lockBtn = document.getElementById('btBoardLockBtn');
+        var courtWrap = svg.parentNode;
         var visionBtn = document.getElementById('btBoardVisionBtn');
         var rotLBtn = document.getElementById('btBoardRotLBtn');
         var rotRBtn = document.getElementById('btBoardRotRBtn');
@@ -3464,10 +3487,11 @@
             shuttle: [435, 500]
           };
         }
-        function btBoardMakeStep(pos, arrows, memo, face) {
+        function btBoardMakeStep(pos, arrows, memo, face, pen) {
           return {
             pos: JSON.parse(JSON.stringify(pos || btBoardDefaultPositions())),
             arrows: JSON.parse(JSON.stringify(arrows || [])),
+            pen: JSON.parse(JSON.stringify(pen || [])),
             memo: memo || '',
             face: (typeof face === 'number' && isFinite(face)) ? face : 0
           };
@@ -3479,6 +3503,8 @@
         var cur = 0;
         var playing = false;
         var visionOn = false;
+        var pinOn = false;
+        var lockOn = false;
 
         /* ---------- 駒の生成（「自分」には視野コーン＋回転ハンドルを持つ） ---------- */
         var pieceEls = {};
@@ -3561,6 +3587,32 @@
           });
         }
 
+        /* ---------- ペンの線（ステップごとに保存。駒より上の注釈レイヤーに描く） ---------- */
+        function btBoardPenPathD(pts) {
+          var d = '';
+          for (var i = 0; i < pts.length; i++) d += (i === 0 ? 'M' : 'L') + pts[i][0] + ',' + pts[i][1] + ' ';
+          return d;
+        }
+        function btBoardMakePenPath(pts) {
+          var path = document.createElementNS(SVGNS, 'path');
+          path.setAttribute('d', btBoardPenPathD(pts));
+          path.setAttribute('fill', 'none');
+          path.setAttribute('stroke', '#ff5252');
+          path.setAttribute('stroke-width', 7);
+          path.setAttribute('stroke-linecap', 'round');
+          path.setAttribute('stroke-linejoin', 'round');
+          path.setAttribute('pointer-events', 'none');
+          return path;
+        }
+        function btBoardDrawPen(step, opacity) {
+          penG.innerHTML = '';
+          penG.setAttribute('opacity', opacity == null ? 1 : opacity);
+          (step.pen || []).forEach(function (stroke) {
+            if (!stroke || stroke.length < 2) return;
+            penG.appendChild(btBoardMakePenPath(stroke));
+          });
+        }
+
         function btBoardPlacePieces(pos) {
           PIECE_DEFS.forEach(function (def) {
             var p = pos[def.id];
@@ -3581,6 +3633,7 @@
           btBoardPlacePieces(step.pos);
           btBoardSetCone(step.face);
           btBoardDrawArrows(step);
+          btBoardDrawPen(step);
           btBoardRenderChrome();
         }
 
@@ -3602,8 +3655,8 @@
           addStepBtn.disabled = playing;
           visionBtn.disabled = playing;
           visionBtn.textContent = visionOn ? '視野を隠す' : '視野を表示する';
-          rotLBtn.disabled = playing || !visionOn;
-          rotRBtn.disabled = playing || !visionOn;
+          rotLBtn.disabled = playing || lockOn || !visionOn;
+          rotRBtn.disabled = playing || lockOn || !visionOn;
           var memo = steps[cur].memo;
           if (document.activeElement !== memoInput) memoInput.value = memo;
           captionEl.innerHTML = '';
@@ -3621,8 +3674,12 @@
             hint.textContent = '下の欄に、この場面の説明を書けます';
             captionEl.appendChild(hint);
           }
-          undoArrowBtn.disabled = playing || steps[cur].arrows.length === 0;
-          clearArrowsBtn.disabled = playing || steps[cur].arrows.length === 0;
+          var penMode = tool === 'pen';
+          undoArrowBtn.textContent = penMode ? '線を1本戻す' : '矢印を1つ消す';
+          clearArrowsBtn.textContent = penMode ? '線を全部消す' : '矢印を全部消す';
+          var editArr = penMode ? (steps[cur].pen || []) : steps[cur].arrows;
+          undoArrowBtn.disabled = playing || lockOn || editArr.length === 0;
+          clearArrowsBtn.disabled = playing || lockOn || editArr.length === 0;
           var selCount = btBoardSelectedExamples().length;
           chainBtn.disabled = playing || selCount === 0;
           var exBtns = examplesEl.querySelectorAll('.bt-board-ex-load');
@@ -3660,6 +3717,7 @@
 
         var drag = null; // {type:'piece', id, pid, dx, dy, sx, sy, moved} | {type:'rotate', pid} | {type:'arrow', x1, y1, pid}
         var previewEls = null;
+        var previewPenEl = null; // ペン描画中のプレビュー用パス
         var BT_BOARD_DRAG_LIFT = 44; // ドラッグ中は駒を指の少し上（実機で約24px）にずらして、指で隠れないようにする量（SVG座標）
         var BT_BOARD_DRAG_SLOP = 6;  // 押し始めからこの距離（SVG座標）を超えたらドラッグ開始とみなす（タップで駒が飛ばないように）
 
@@ -3686,7 +3744,7 @@
         }
 
         svg.addEventListener('pointerdown', function (evt) {
-          if (playing || drag) return;
+          if (playing || drag || lockOn) return;
           var pt = btBoardToSVG(evt);
           if (tool === 'move') {
             var node = evt.target, hitId = null, hitRot = false;
@@ -3713,6 +3771,12 @@
               btBoardCapture(evt);
               evt.preventDefault();
             }
+          } else if (tool === 'pen') {
+            drag = { type: 'pen', pid: evt.pointerId, pts: [[Math.round(pt.x), Math.round(pt.y)]] };
+            previewPenEl = btBoardMakePenPath(drag.pts);
+            penG.appendChild(previewPenEl);
+            btBoardCapture(evt);
+            evt.preventDefault();
           } else {
             drag = { type: 'arrow', x1: pt.x, y1: pt.y, pid: evt.pointerId };
             previewEls = btBoardMakePreview();
@@ -3739,6 +3803,14 @@
           } else if (drag.type === 'rotate') {
             steps[cur].face = btBoardFaceFromPoint(pt);
             btBoardSetCone(steps[cur].face);
+          } else if (drag.type === 'pen') {
+            var lastPt = drag.pts[drag.pts.length - 1];
+            var nx = Math.round(pt.x), ny = Math.round(pt.y);
+            var pdx = nx - lastPt[0], pdy = ny - lastPt[1];
+            if (pdx * pdx + pdy * pdy >= 16) { // 細かすぎる移動は間引いて点の数を抑える
+              drag.pts.push([nx, ny]);
+              if (previewPenEl) previewPenEl.setAttribute('d', btBoardPenPathD(drag.pts));
+            }
           } else if (previewEls) {
             btBoardSetLine(previewEls[0], drag.x1, drag.y1, pt.x, pt.y);
             btBoardSetLine(previewEls[1], drag.x1, drag.y1, pt.x, pt.y);
@@ -3749,6 +3821,12 @@
           if (!drag || evt.pointerId !== drag.pid) return;
           if (drag.type === 'piece') {
             pieceEls[drag.id].style.cursor = 'grab';
+          } else if (drag.type === 'pen') {
+            if (drag.pts.length === 1) drag.pts.push(drag.pts[0].slice()); // タップだけでも点として残す
+            var penArr = steps[cur].pen || (steps[cur].pen = []);
+            penArr.push(drag.pts);
+            previewPenEl = null;
+            btBoardRender();
           } else if (drag.type === 'arrow') {
             var pt = btBoardToSVG(evt);
             var dx = pt.x - drag.x1, dy = pt.y - drag.y1;
@@ -3764,13 +3842,13 @@
         svg.addEventListener('pointercancel', function (evt) {
           if (!drag || evt.pointerId !== drag.pid) return;
           if (drag.type === 'piece') pieceEls[drag.id].style.cursor = 'grab';
-          drag = null; previewEls = null; btBoardRender();
+          drag = null; previewEls = null; previewPenEl = null; btBoardRender();
         });
         // ポインタキャプチャを失ったら（OS側の割り込み等）ドラッグ状態を確実に掃除する
         svg.addEventListener('lostpointercapture', function (evt) {
           if (!drag || evt.pointerId !== drag.pid) return;
           if (drag.type === 'piece') pieceEls[drag.id].style.cursor = 'grab';
-          drag = null; previewEls = null; btBoardRender();
+          drag = null; previewEls = null; previewPenEl = null; btBoardRender();
         });
 
         /* ---------- 再生 ---------- */
@@ -3790,6 +3868,7 @@
           var from = steps[fromIdx], to = steps[toIdx];
           var start = null;
           btBoardDrawArrows(to, 0);
+          btBoardDrawPen(to, 0);
           function frame(ts) {
             if (!playing) return;
             if (start === null) start = ts;
@@ -3802,7 +3881,9 @@
             });
             btBoardPlacePieces(pos);
             btBoardSetCone(btBoardFaceLerp(from.face, to.face, e));
-            arrowsG.setAttribute('opacity', t < 0.35 ? 0 : Math.min(1, (t - 0.35) / 0.4));
+            var fadeOp = t < 0.35 ? 0 : Math.min(1, (t - 0.35) / 0.4);
+            arrowsG.setAttribute('opacity', fadeOp);
+            penG.setAttribute('opacity', fadeOp);
             if (t < 1) {
               rafId = requestAnimationFrame(frame);
             } else {
@@ -3867,7 +3948,7 @@
 
         addStepBtn.addEventListener('click', function () {
           var s = steps[cur];
-          var copy = btBoardMakeStep(s.pos, s.arrows, s.memo, s.face);
+          var copy = btBoardMakeStep(s.pos, s.arrows, s.memo, s.face, s.pen);
           steps.splice(cur + 1, 0, copy);
           cur += 1;
           btBoardRender();
@@ -3878,8 +3959,14 @@
           cur = Math.max(0, cur - 1);
           btBoardRender();
         });
-        undoArrowBtn.addEventListener('click', function () { steps[cur].arrows.pop(); btBoardRender(); });
-        clearArrowsBtn.addEventListener('click', function () { steps[cur].arrows = []; btBoardRender(); });
+        undoArrowBtn.addEventListener('click', function () {
+          if (tool === 'pen') { (steps[cur].pen || []).pop(); } else { steps[cur].arrows.pop(); }
+          btBoardRender();
+        });
+        clearArrowsBtn.addEventListener('click', function () {
+          if (tool === 'pen') { steps[cur].pen = []; } else { steps[cur].arrows = []; }
+          btBoardRender();
+        });
         resetBtn.addEventListener('click', function () {
           btBoardStopPlay();
           steps = [btBoardMakeStep()];
@@ -3897,6 +3984,7 @@
           btBoardRender();
         });
         function btBoardRotate(delta) {
+          if (lockOn) return;
           var f = (steps[cur].face + delta) % 360;
           if (f < 0) f += 360;
           steps[cur].face = f;
@@ -3919,11 +4007,43 @@
           tool = t;
           toolMoveBtn.classList.toggle('on', t === 'move');
           toolArrowBtn.classList.toggle('on', t === 'arrow');
+          toolPenBtn.classList.toggle('on', t === 'pen');
           svg.classList.toggle('bt-board-arrow-mode', t === 'arrow');
+          svg.classList.toggle('bt-board-pen-mode', t === 'pen');
           PIECE_DEFS.forEach(function (def) { pieceEls[def.id].style.cursor = t === 'move' ? 'grab' : 'crosshair'; });
+          btBoardRenderChrome();
         }
         toolMoveBtn.addEventListener('click', function () { btBoardSetTool('move'); });
         toolArrowBtn.addEventListener('click', function () { btBoardSetTool('arrow'); });
+        toolPenBtn.addEventListener('click', function () { btBoardSetTool('pen'); });
+
+        /* ---------- 盤面の固定表示（ピン）：スティッキーヘッダーの下に盤面を貼り付ける ---------- */
+        function btBoardSetPin(on) {
+          pinOn = !!on;
+          pinBtn.classList.toggle('on', pinOn);
+          pinBtn.setAttribute('aria-pressed', pinOn ? 'true' : 'false');
+          courtWrap.classList.toggle('bt-board-pinned', pinOn);
+          if (pinOn) {
+            var topPx = 0;
+            try {
+              var sticky = document.querySelector('.bt-sticky-top');
+              if (sticky && typeof sticky.getBoundingClientRect === 'function') topPx = sticky.getBoundingClientRect().height || 0;
+            } catch (e) { topPx = 0; }
+            courtWrap.style.top = topPx + 'px';
+          } else {
+            courtWrap.style.top = '';
+          }
+        }
+        pinBtn.addEventListener('click', function () { btBoardSetPin(!pinOn); });
+
+        /* ---------- 編集ロック：駒・矢印・ペン・視野の回転を止める（移動と再生は可能） ---------- */
+        function btBoardSetLock(on) {
+          lockOn = !!on;
+          lockBtn.classList.toggle('on', lockOn);
+          lockBtn.setAttribute('aria-pressed', lockOn ? 'true' : 'false');
+          btBoardRenderChrome();
+        }
+        lockBtn.addEventListener('click', function () { btBoardSetLock(!lockOn); });
 
         /* ---------- お手本 ---------- */
         function btBoardA(x1, y1, x2, y2, kind) { return { x1: x1, y1: y1, x2: x2, y2: y2, kind: kind || 'move' }; }
@@ -4343,6 +4463,13 @@
           isChainPlaying: function () { return !!chainCtx; },
           getChainOrder: function () { return chainCtx ? chainCtx.order.slice() : null; },
           setVision: function (on) { visionOn = !!on; btBoardRender(); },
+          getTool: function () { return tool; },
+          setTool: btBoardSetTool,
+          isPinned: function () { return pinOn; },
+          setPin: btBoardSetPin,
+          isLocked: function () { return lockOn; },
+          setLock: btBoardSetLock,
+          getPenCount: function () { return (steps[cur].pen || []).length; },
           rotate: btBoardRotate,
           goTo: btBoardGoTo,
           play: btBoardStartPlay,
