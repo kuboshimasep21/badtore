@@ -639,6 +639,20 @@
     /* 見せるモードでは作る専用の要素（ツール切替など）を隠す */
     #tab-board.bt-board-view-show .bt-board-edit-only { display: none; }
 
+    /* 📌固定ボタン（ツールバー内・見せる／作る両モード共通） */
+    .bt-board-pin-btn { border: 1px solid var(--border-subtle); background: var(--bg-panel); color: var(--text-secondary); font: inherit; font-size: 0.9rem; font-weight: 700; padding: 8px 16px; border-radius: 999px; cursor: pointer; min-height: 2.5rem; }
+
+    .bt-board-pin-btn.on { background: var(--accent-primary); border-color: var(--accent-primary); color: #020617; }
+
+    /* 📌固定：盤面ブロック（#btBoardStage）は #tab-board の直下に置き、タブ内容全体を
+       貼り付け範囲にする（以前は盤面だけのカードが親で、操作カードまで届かなかった）。
+       top はJSがスティッキーヘッダーの実高さ＋8pxを実測して設定する */
+    #tab-board.bt-board-pinned #btBoardStage { position: sticky; z-index: 50; box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55); }
+
+    #tab-board.bt-board-pinned .bt-board-court-wrap { max-width: none; }
+
+    #tab-board.bt-board-pinned #btBoardSvg { height: 46vh; width: auto; max-width: 100%; margin: 0 auto; }
+
     .bt-board-row .btn.bt-board-nav-big { min-height: 3.5rem; font-size: 1rem; flex: 1 1 90px; }
 
     .bt-board-row .btn.bt-board-play-inline { flex: 2 1 170px; }
@@ -3283,6 +3297,8 @@
 
           </div>
 
+          <button id="btBoardPinBtn" type="button" class="bt-board-pin-btn" aria-pressed="false">📌 固定</button>
+
           <span class="bt-board-seg-label bt-board-edit-only">ツール</span>
 
           <div class="bt-board-seg bt-board-edit-only" role="group" aria-label="ツール">
@@ -3296,6 +3312,10 @@
           </div>
 
         </div>
+
+      </div>
+
+      <div class="card bt-board-stage" id="btBoardStage">
 
         <div class="bt-board-court-wrap">
 
@@ -3497,7 +3517,7 @@
 
         <div class="bt-board-sec-title">使い方</div>
 
-        <p class="bt-board-hint"><b>見せる：</b>「👀 見せる」では、再生とコマ送りで動きを見せられます。「✏️ 一時ペン」を押すかペンでなぞると、一時的に線を引けます。<br /><b>作る：</b>駒をドラッグして位置を決め、「次のステップを追加」してから駒を動かすと、動きの続きが作れます。矢印とペンの線はステップごとに付けられます。ペン（Apple Pencil）で触れると、ツールを切り替えなくても線を引けます。</p>
+        <p class="bt-board-hint"><b>見せる：</b>「👀 見せる」では、再生とコマ送りで動きを見せられます。「✏️ 一時ペン」を押すかペンでなぞると、一時的に線を引けます。<br /><b>作る：</b>駒をドラッグして位置を決め、「次のステップを追加」してから駒を動かすと、動きの続きが作れます。矢印とペンの線はステップごとに付けられます。ペン（Apple Pencil）で触れると、ツールを切り替えなくても線を引けます。<br /><b>固定：</b>「📌 固定」を押すと、盤面を画面の上に残したまま、下の操作やパターン練習の読み込みができます。もう一度押すと戻ります。</p>
 
       </div>
 
@@ -3563,6 +3583,8 @@
         var toolArrowBtn = document.getElementById('btBoardToolArrow');
         var toolPenBtn = document.getElementById('btBoardToolPen');
         var boardSection = document.getElementById('tab-board');
+        var pinBtn = document.getElementById('btBoardPinBtn');
+        var stageEl = document.getElementById('btBoardStage');
         var viewShowBtn = document.getElementById('btBoardViewShow');
         var viewEditBtn = document.getElementById('btBoardViewEdit');
         var showCard = document.getElementById('btBoardShowCard');
@@ -3626,6 +3648,7 @@
         var viewMode = 'show'; // 'show' = 👀見せる（既定） / 'edit' = ✏️作る
         var tempStrokes = []; // 見せるモードの一時ペン（保存しない。場面を切り替えると消える）
         var tempPenOn = false; // 一時ペンのトグル。OFFの間、指・マウスの盤面スワイプはページスクロール（ペン入力はいつでも描ける）
+        var pinOn = false; // 📌固定（盤面の貼り付け表示。メモリ内のみ・両モード共通で保持）
         var lastCur = 0; // 一時ペンの消去判定用（直前に描画したステップ）
 
         /* ---------- 駒の生成（「自分」には視野コーン＋回転ハンドルを持つ） ---------- */
@@ -3808,6 +3831,10 @@
           tempClearBtn.disabled = playing || tempStrokes.length === 0;
           tempPenBtn.disabled = playing;
           tempPenBtn.classList.toggle('on', tempPenOn);
+          if (pinBtn) {
+            pinBtn.classList.toggle('on', pinOn);
+            pinBtn.setAttribute('aria-pressed', pinOn ? 'true' : 'false');
+          }
           svg.classList.toggle('bt-board-temp-on', viewMode === 'show' && tempPenOn);
           firstHintEl.style.display = btBoardIsPristine() ? '' : 'none';
           var memo = steps[cur].memo;
@@ -4232,6 +4259,26 @@
         viewShowBtn.addEventListener('click', function () { btBoardSetView('show'); });
         viewEditBtn.addEventListener('click', function () { btBoardSetView('edit'); });
 
+        /* ---------- 📌固定（盤面の貼り付け表示・両モード共通） ---------- */
+        function btBoardMeasurePinTop() {
+          var top = 84; // 実測できない環境向けの既定値
+          try {
+            var sticky = document.querySelector('.bt-sticky-top');
+            if (sticky && typeof sticky.getBoundingClientRect === 'function') {
+              var h = sticky.getBoundingClientRect().height || 0;
+              if (h > 0) top = Math.round(h) + 8;
+            }
+          } catch (e) { /* 実測できない環境では既定値のまま */ }
+          if (stageEl) stageEl.style.top = top + 'px';
+        }
+        function btBoardSetPin(on) {
+          pinOn = !!on;
+          if (pinOn) btBoardMeasurePinTop();
+          if (boardSection) boardSection.classList.toggle('bt-board-pinned', pinOn);
+          btBoardRenderChrome();
+        }
+        if (pinBtn) pinBtn.addEventListener('click', function () { btBoardSetPin(!pinOn); });
+
         /* ---------- お手本パネル（両モード共通のモーダル） ---------- */
         function btBoardOpenExamples() { examplesPanel.style.display = ''; }
         function btBoardCloseExamples() { examplesPanel.style.display = 'none'; }
@@ -4596,6 +4643,7 @@
         /* 連結再生の開始前に、盤面が見える位置までスクロールする（スティッキーなヘッダーの高さ分を差し引く）。
            スクロールできない環境（テスト等）では何もしない */
         function btBoardScrollToBoard() {
+          if (pinOn) return; // 📌固定中は盤面が常に見えているので、自動スクロールはしない（競合防止）
           try {
             var wrap = svg && svg.parentNode;
             if (!wrap || typeof wrap.getBoundingClientRect !== 'function') return;
@@ -4689,6 +4737,8 @@
           getTempPenCount: function () { return tempStrokes.length; },
           getTempPenOn: function () { return tempPenOn; },
           setTempPenOn: function (on) { tempPenOn = !!on; btBoardRenderChrome(); },
+          getPinOn: function () { return pinOn; },
+          setPinOn: function (on) { btBoardSetPin(!!on); },
           clearTempPen: function () { btBoardClearTemp(); btBoardRenderChrome(); },
           isExamplesOpen: function () { return examplesPanel.style.display !== 'none'; },
           openExamples: btBoardOpenExamples,
