@@ -620,7 +620,16 @@
 
     #btBoardSvg.bt-board-pen-mode { touch-action: none; cursor: crosshair; }
 
-    #btBoardSvg.bt-board-temp-mode { touch-action: none; }
+    /* 見せるモード：既定は盤面スワイプ＝ページスクロール（SVG本体は pan-y のまま）。
+       一時ペンON（bt-board-temp-on）のときだけ盤面全体で描画を受け付ける */
+    #btBoardSvg.bt-board-temp-on { touch-action: none; }
+
+    /* 一時ペンOFFの間は、駒や回転ハンドルの上からでもページスクロールできるようにする */
+    #btBoardSvg.bt-board-temp-mode:not(.bt-board-temp-on) .bt-board-piece,
+    #btBoardSvg.bt-board-temp-mode:not(.bt-board-temp-on) .bt-board-rot-handle { touch-action: pan-y; }
+
+    /* 一時ペンボタンの選択状態 */
+    #btBoardTempPenBtn.on { background: var(--accent-primary); border-color: var(--accent-primary); color: #020617; }
 
     /* 見せる／作るモード：盤面の帯（枠）の色でモードを示す。見せる=accent-secondary、作る=accent-primary */
     #tab-board.bt-board-view-show .bt-board-court-wrap { box-shadow: 0 0 0 3px var(--accent-secondary); border-radius: 12px; }
@@ -3388,13 +3397,15 @@
 
         <div class="bt-board-row" style="margin-top:10px;">
 
+          <button class="btn" id="btBoardTempPenBtn" type="button" style="flex:1 1 140px;min-height:2.5rem;">✏️ 一時ペン</button>
+
           <button class="btn" id="btBoardTempClearBtn" type="button" style="flex:1 1 140px;min-height:2.5rem;">線を消す</button>
 
           <button class="btn btn-emerald" id="btBoardExamplesBtn2" type="button" style="flex:1 1 140px;min-height:2.5rem;">🏸 パターン練習</button>
 
         </div>
 
-        <p class="bt-board-hint" style="margin-top:8px;">盤面をなぞると一時的に線を引けます（場面を切り替えると消えます）。駒は動きません。</p>
+        <p class="bt-board-hint" style="margin-top:8px;">盤面のスワイプでページをスクロールできます。線を引きたいときは「✏️ 一時ペン」を押すか、ペン（Apple Pencil）でなぞってください（場面を切り替えると消えます）。駒は動きません。</p>
 
       </div>
 
@@ -3486,7 +3497,7 @@
 
         <div class="bt-board-sec-title">使い方</div>
 
-        <p class="bt-board-hint"><b>見せる：</b>「👀 見せる」では、再生とコマ送りで動きを見せられます。盤面をなぞると一時的に線を引けます。<br /><b>作る：</b>駒をドラッグして位置を決め、「次のステップを追加」してから駒を動かすと、動きの続きが作れます。矢印とペンの線はステップごとに付けられます。ペン（Apple Pencil）で触れると、ツールを切り替えなくても線を引けます。</p>
+        <p class="bt-board-hint"><b>見せる：</b>「👀 見せる」では、再生とコマ送りで動きを見せられます。「✏️ 一時ペン」を押すかペンでなぞると、一時的に線を引けます。<br /><b>作る：</b>駒をドラッグして位置を決め、「次のステップを追加」してから駒を動かすと、動きの続きが作れます。矢印とペンの線はステップごとに付けられます。ペン（Apple Pencil）で触れると、ツールを切り替えなくても線を引けます。</p>
 
       </div>
 
@@ -3564,6 +3575,7 @@
         var visionBtn2 = document.getElementById('btBoardVisionBtn2');
         var tempPenG = document.getElementById('btBoardTempPen');
         var tempClearBtn = document.getElementById('btBoardTempClearBtn');
+        var tempPenBtn = document.getElementById('btBoardTempPenBtn');
         var examplesBtn = document.getElementById('btBoardExamplesBtn');
         var examplesBtn2 = document.getElementById('btBoardExamplesBtn2');
         var examplesPanel = document.getElementById('btBoardExamplesPanel');
@@ -3613,6 +3625,7 @@
         var visionOn = false;
         var viewMode = 'show'; // 'show' = 👀見せる（既定） / 'edit' = ✏️作る
         var tempStrokes = []; // 見せるモードの一時ペン（保存しない。場面を切り替えると消える）
+        var tempPenOn = false; // 一時ペンのトグル。OFFの間、指・マウスの盤面スワイプはページスクロール（ペン入力はいつでも描ける）
         var lastCur = 0; // 一時ペンの消去判定用（直前に描画したステップ）
 
         /* ---------- 駒の生成（「自分」には視野コーン＋回転ハンドルを持つ） ---------- */
@@ -3793,6 +3806,9 @@
           modeDoublesBtn.disabled = playing;
           memoInput.disabled = playing; // 再生中はメモ入力も止める（別の場面に入るのを防ぐ）
           tempClearBtn.disabled = playing || tempStrokes.length === 0;
+          tempPenBtn.disabled = playing;
+          tempPenBtn.classList.toggle('on', tempPenOn);
+          svg.classList.toggle('bt-board-temp-on', viewMode === 'show' && tempPenOn);
           firstHintEl.style.display = btBoardIsPristine() ? '' : 'none';
           var memo = steps[cur].memo;
           if (document.activeElement !== memoInput) memoInput.value = memo;
@@ -3887,10 +3903,13 @@
           if (playing || drag) return;
           var pt = btBoardToSVG(evt);
           if (viewMode === 'show') {
-            // 見せるモード：駒は動かさず、なぞると一時ペンの線を引く
+            // 見せるモード：駒は動かさない。一時ペンONのときか、ペン（Apple Pencil）入力のときだけ一時線を引く。
+            // それ以外（指・マウスのドラッグ）は捕捉せず、ページスクロールに任せる
+            if (!tempPenOn && evt.pointerType !== 'pen') return;
             drag = { type: 'temp', pid: evt.pointerId, pts: [[Math.round(pt.x), Math.round(pt.y)]] };
             previewTempEl = btBoardMakePenPath(drag.pts);
             if (tempPenG) tempPenG.appendChild(previewTempEl);
+            svg.style.touchAction = 'none'; // このジェスチャの間はスクロールより描画を優先する
             btBoardCapture(evt);
             evt.preventDefault();
             return;
@@ -3978,6 +3997,7 @@
 
         function btBoardEndDrag(evt) {
           if (!drag || evt.pointerId !== drag.pid) return;
+          var endedType = drag.type;
           if (drag.type === 'piece') {
             pieceEls[drag.id].style.cursor = 'grab';
           } else if (drag.type === 'pen') {
@@ -4000,18 +4020,21 @@
             previewEls = null;
             btBoardRender();
           }
+          if (endedType === 'temp') svg.style.touchAction = ''; // ジェスチャ終了後は既定（トグル状態に応じたCSS）に戻す
           drag = null;
         }
         svg.addEventListener('pointerup', btBoardEndDrag);
         svg.addEventListener('pointercancel', function (evt) {
           if (!drag || evt.pointerId !== drag.pid) return;
           if (drag.type === 'piece') pieceEls[drag.id].style.cursor = 'grab';
+          if (drag.type === 'temp') svg.style.touchAction = '';
           drag = null; previewEls = null; previewPenEl = null; previewTempEl = null; btBoardRender();
         });
         // ポインタキャプチャを失ったら（OS側の割り込み等）ドラッグ状態を確実に掃除する
         svg.addEventListener('lostpointercapture', function (evt) {
           if (!drag || evt.pointerId !== drag.pid) return;
           if (drag.type === 'piece') pieceEls[drag.id].style.cursor = 'grab';
+          if (drag.type === 'temp') svg.style.touchAction = '';
           drag = null; previewEls = null; previewPenEl = null; previewTempEl = null; btBoardRender();
         });
 
@@ -4115,6 +4138,7 @@
         showPrevBtn.addEventListener('click', function () { btBoardGoTo(cur - 1); });
         showNextBtn.addEventListener('click', function () { btBoardGoTo(cur + 1); });
         tempClearBtn.addEventListener('click', function () { btBoardClearTemp(); btBoardRenderChrome(); });
+        tempPenBtn.addEventListener('click', function () { tempPenOn = !tempPenOn; btBoardRenderChrome(); });
         // 速さセレクトは見せる／作るで同じ値を共有する
         speedSel.addEventListener('change', function () { showSpeedSel.value = speedSel.value; });
         showSpeedSel.addEventListener('change', function () { speedSel.value = showSpeedSel.value; });
@@ -4663,6 +4687,8 @@
           getViewMode: function () { return viewMode; },
           setViewMode: btBoardSetView,
           getTempPenCount: function () { return tempStrokes.length; },
+          getTempPenOn: function () { return tempPenOn; },
+          setTempPenOn: function (on) { tempPenOn = !!on; btBoardRenderChrome(); },
           clearTempPen: function () { btBoardClearTemp(); btBoardRenderChrome(); },
           isExamplesOpen: function () { return examplesPanel.style.display !== 'none'; },
           openExamples: btBoardOpenExamples,
