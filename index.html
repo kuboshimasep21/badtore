@@ -616,15 +616,30 @@
 
     .bt-board-hint b { color: var(--text-primary); }
 
-    .bt-board-toggle-btn { border: 1px solid var(--border-subtle); background: var(--bg-panel); color: var(--text-secondary); font: inherit; font-size: 0.9rem; font-weight: 700; padding: 10px 18px; border-radius: 999px; cursor: pointer; min-height: 3rem; }
-
-    .bt-board-toggle-btn.on { background: var(--accent-primary); border-color: var(--accent-primary); color: #020617; }
-
     #btBoardSvg.bt-board-pen-mode { touch-action: none; cursor: crosshair; }
 
-    .bt-board-court-wrap.bt-board-pinned { position: sticky; z-index: 40; background: var(--bg-card); border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.45); padding: 6px; }
+    #btBoardSvg.bt-board-temp-mode { touch-action: none; }
 
-    .bt-board-court-wrap.bt-board-pinned #btBoardSvg { width: auto; height: 48vh; max-width: 100%; margin: 0 auto; }
+    /* 見せる／作るモード：盤面の帯（枠）の色でモードを示す。見せる=accent-secondary、作る=accent-primary */
+    #tab-board.bt-board-view-show .bt-board-court-wrap { box-shadow: 0 0 0 3px var(--accent-secondary); border-radius: 12px; }
+
+    #tab-board.bt-board-view-edit .bt-board-court-wrap { box-shadow: 0 0 0 3px var(--accent-primary); border-radius: 12px; }
+
+    /* 見せるモードでは作る専用の要素（ツール切替など）を隠す */
+    #tab-board.bt-board-view-show .bt-board-edit-only { display: none; }
+
+    .bt-board-nav-big { min-height: 3.5rem; font-size: 1rem; flex: 1 1 90px; }
+
+    .bt-board-row .btn.bt-board-play-inline { flex: 2 1 170px; }
+
+    /* お手本パネル（モーダル） */
+    .bt-board-ex-panel { position: fixed; inset: 0; z-index: 500; background: rgba(2,6,23,0.66); display: flex; align-items: flex-end; justify-content: center; padding: 12px; box-sizing: border-box; }
+
+    .bt-board-ex-panel-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 14px; width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto; box-sizing: border-box; }
+
+    .bt-board-ex-panel-head { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 1rem; margin-bottom: 8px; }
+
+    .bt-board-ex-panel-head .btn { min-height: 2.75rem; }
 
 
 
@@ -3239,6 +3254,14 @@
 
         <div class="bt-board-toolbar">
 
+          <div class="bt-board-seg" role="group" aria-label="盤面のモード">
+
+            <button id="btBoardViewShow" type="button" class="on">👀 見せる</button>
+
+            <button id="btBoardViewEdit" type="button">✏️ 作る</button>
+
+          </div>
+
           <span class="bt-board-seg-label">種目</span>
 
           <div class="bt-board-seg" role="group" aria-label="種目">
@@ -3249,9 +3272,9 @@
 
           </div>
 
-          <span class="bt-board-seg-label">ツール</span>
+          <span class="bt-board-seg-label bt-board-edit-only">ツール</span>
 
-          <div class="bt-board-seg" role="group" aria-label="ツール">
+          <div class="bt-board-seg bt-board-edit-only" role="group" aria-label="ツール">
 
             <button id="btBoardToolMove" type="button" class="on">駒を動かす</button>
 
@@ -3260,10 +3283,6 @@
             <button id="btBoardToolPen" type="button">✏️ ペン</button>
 
           </div>
-
-          <button class="bt-board-toggle-btn" id="btBoardPinBtn" type="button" aria-pressed="false">📌 固定</button>
-
-          <button class="bt-board-toggle-btn" id="btBoardLockBtn" type="button" aria-pressed="false">🔒 ロック</button>
 
         </div>
 
@@ -3323,15 +3342,61 @@
 
             <g id="btBoardPen"></g>
 
+            <g id="btBoardTempPen"></g>
+
           </svg>
 
         </div>
 
         <div class="bt-board-caption" id="btBoardCaption"></div>
 
+        <p class="bt-board-hint bt-board-edit-only" id="btBoardFirstHint" style="display:none;margin-top:8px;">駒をドラッグで動かせます。位置が決まったら「＋ 次のステップを追加」でもう1場面作れます。</p>
+
       </div>
 
-      <div class="card">
+      <div class="card" id="btBoardShowCard">
+
+        <div class="bt-board-row">
+
+          <button class="btn bt-board-nav-big" id="btBoardShowPrevBtn" type="button">◀ 前へ</button>
+
+          <button class="btn bt-board-play bt-board-play-inline" id="btBoardShowPlayBtn" type="button"><span id="btBoardShowPlayLabel">▶ 再生する</span></button>
+
+          <button class="btn bt-board-nav-big" id="btBoardShowNextBtn" type="button">次へ ▶</button>
+
+        </div>
+
+        <div class="bt-board-row" style="margin-top:10px;">
+
+          <label class="bt-board-speed-label" for="btBoardShowSpeed">速さ</label>
+
+          <select class="bt-board-speed" id="btBoardShowSpeed">
+
+            <option value="slow">ゆっくり</option>
+
+            <option value="normal" selected>ふつう</option>
+
+            <option value="fast">はやい</option>
+
+          </select>
+
+          <button class="btn" id="btBoardVisionBtn2" type="button" style="min-height:3rem;">視野を表示する</button>
+
+        </div>
+
+        <div class="bt-board-row" style="margin-top:10px;">
+
+          <button class="btn" id="btBoardTempClearBtn" type="button" style="flex:1 1 140px;min-height:3rem;">線を消す</button>
+
+          <button class="btn btn-emerald" id="btBoardExamplesBtn2" type="button" style="flex:1 1 140px;min-height:3rem;">📖 お手本</button>
+
+        </div>
+
+        <p class="bt-board-hint" style="margin-top:8px;">盤面をなぞると一時的に線を引けます（場面を切り替えると消えます）。駒は動きません。</p>
+
+      </div>
+
+      <div class="card" id="btBoardEditCard" style="display:none;">
 
         <div class="bt-board-sec-title">▶️ 動きの再生</div>
 
@@ -3407,23 +3472,49 @@
 
         </div>
 
-        <div class="bt-board-sec-title">📖 お手本（読み込むと今の盤面は置き換わります）</div>
+        <div class="bt-board-sec-title">📖 お手本</div>
 
-        <div class="bt-board-examples" id="btBoardExamples"></div>
+        <div class="bt-board-row">
 
-        <div class="bt-board-sec-title">🔗 お手本をつなげて再生（約10秒）</div>
-
-        <p class="bt-board-hint">お手本の左のチェックで選ぶと、選んだお手本を順番につなげて約10秒で再生します。再生が終わると、元の盤面に戻ります。</p>
-
-        <div class="bt-board-row" style="margin-top:8px;">
-
-          <button class="btn btn-emerald" id="btBoardChainBtn" type="button" style="flex:1 1 140px;">▶ つなげて再生</button>
+          <button class="btn btn-emerald" id="btBoardExamplesBtn" type="button" style="flex:1 1 140px;">📖 お手本を開く</button>
 
         </div>
 
+        <p class="bt-board-hint" style="margin-top:8px;">お手本の読み込みと、つなげて再生はここから。</p>
+
         <div class="bt-board-sec-title">使い方</div>
 
-        <p class="bt-board-hint"><b>作り方：</b>駒をドラッグして位置を決め、「次のステップを追加」してから駒を動かすと、動きの続きが作れます。再生するとステップ順に駒が動きます。<br /><b>矢印：</b>「矢印を引く」に切り替えてコート上をドラッグすると、動きの方向を書き込めます（ステップごとに別々に付けられます）。</p>
+        <p class="bt-board-hint"><b>見せる：</b>「👀 見せる」では、再生とコマ送りで動きを見せられます。盤面をなぞると一時的に線を引けます。<br /><b>作る：</b>駒をドラッグして位置を決め、「次のステップを追加」してから駒を動かすと、動きの続きが作れます。矢印とペンの線はステップごとに付けられます。ペン（Apple Pencil）で触れると、ツールを切り替えなくても線を引けます。</p>
+
+      </div>
+
+      <div class="bt-board-ex-panel" id="btBoardExamplesPanel" style="display:none;" role="dialog" aria-label="お手本">
+
+        <div class="bt-board-ex-panel-box">
+
+          <div class="bt-board-ex-panel-head">
+
+            <span>📖 お手本</span>
+
+            <button class="btn" id="btBoardExamplesClose" type="button">閉じる</button>
+
+          </div>
+
+          <p class="bt-board-hint">読み込むと今の盤面は置き換わります（自分で作った盤面があるときは確認が出ます）。</p>
+
+          <div class="bt-board-examples" id="btBoardExamples" style="margin-top:10px;"></div>
+
+          <div class="bt-board-sec-title">🔗 つなげて再生（左のチェックで選ぶ・約10秒）</div>
+
+          <p class="bt-board-hint">チェックを入れたお手本を、選んだ順番につなげて約10秒で再生します。再生が終わると、元の盤面に戻ります。</p>
+
+          <div class="bt-board-row" style="margin-top:8px;">
+
+            <button class="btn btn-emerald" id="btBoardChainBtn" type="button" style="flex:1 1 140px;">▶ つなげて再生</button>
+
+          </div>
+
+        </div>
 
       </div>
 
@@ -3458,9 +3549,24 @@
         var toolMoveBtn = document.getElementById('btBoardToolMove');
         var toolArrowBtn = document.getElementById('btBoardToolArrow');
         var toolPenBtn = document.getElementById('btBoardToolPen');
-        var pinBtn = document.getElementById('btBoardPinBtn');
-        var lockBtn = document.getElementById('btBoardLockBtn');
-        var courtWrap = svg.parentNode;
+        var boardSection = document.getElementById('tab-board');
+        var viewShowBtn = document.getElementById('btBoardViewShow');
+        var viewEditBtn = document.getElementById('btBoardViewEdit');
+        var showCard = document.getElementById('btBoardShowCard');
+        var editCard = document.getElementById('btBoardEditCard');
+        var showPlayBtn = document.getElementById('btBoardShowPlayBtn');
+        var showPlayLabel = document.getElementById('btBoardShowPlayLabel');
+        var showPrevBtn = document.getElementById('btBoardShowPrevBtn');
+        var showNextBtn = document.getElementById('btBoardShowNextBtn');
+        var showSpeedSel = document.getElementById('btBoardShowSpeed');
+        var visionBtn2 = document.getElementById('btBoardVisionBtn2');
+        var tempPenG = document.getElementById('btBoardTempPen');
+        var tempClearBtn = document.getElementById('btBoardTempClearBtn');
+        var examplesBtn = document.getElementById('btBoardExamplesBtn');
+        var examplesBtn2 = document.getElementById('btBoardExamplesBtn2');
+        var examplesPanel = document.getElementById('btBoardExamplesPanel');
+        var examplesCloseBtn = document.getElementById('btBoardExamplesClose');
+        var firstHintEl = document.getElementById('btBoardFirstHint');
         var visionBtn = document.getElementById('btBoardVisionBtn');
         var rotLBtn = document.getElementById('btBoardRotLBtn');
         var rotRBtn = document.getElementById('btBoardRotRBtn');
@@ -3503,8 +3609,9 @@
         var cur = 0;
         var playing = false;
         var visionOn = false;
-        var pinOn = false;
-        var lockOn = false;
+        var viewMode = 'show'; // 'show' = 👀見せる（既定） / 'edit' = ✏️作る
+        var tempStrokes = []; // 見せるモードの一時ペン（保存しない。場面を切り替えると消える）
+        var lastCur = 0; // 一時ペンの消去判定用（直前に描画したステップ）
 
         /* ---------- 駒の生成（「自分」には視野コーン＋回転ハンドルを持つ） ---------- */
         var pieceEls = {};
@@ -3613,6 +3720,20 @@
           });
         }
 
+        /* ---------- 一時ペン（見せるモード専用。保存せず、場面を切り替えると消える） ---------- */
+        function btBoardDrawTemp() {
+          if (!tempPenG) return;
+          tempPenG.innerHTML = '';
+          tempStrokes.forEach(function (stroke) {
+            if (!stroke || stroke.length < 2) return;
+            tempPenG.appendChild(btBoardMakePenPath(stroke));
+          });
+        }
+        function btBoardClearTemp() {
+          tempStrokes = [];
+          btBoardDrawTemp();
+        }
+
         function btBoardPlacePieces(pos) {
           PIECE_DEFS.forEach(function (def) {
             var p = pos[def.id];
@@ -3629,11 +3750,13 @@
         }
 
         function btBoardRender() {
+          if (cur !== lastCur) { tempStrokes = []; lastCur = cur; } // 場面が変わったら一時ペンは消える
           var step = steps[cur];
           btBoardPlacePieces(step.pos);
           btBoardSetCone(step.face);
           btBoardDrawArrows(step);
           btBoardDrawPen(step);
+          btBoardDrawTemp();
           btBoardRenderChrome();
         }
 
@@ -3651,12 +3774,24 @@
           stepCountEl.textContent = 'ステップ ' + (cur + 1) + ' / ' + steps.length;
           prevBtn.disabled = playing || cur <= 0;
           nextBtn.disabled = playing || cur >= steps.length - 1;
+          showPrevBtn.disabled = playing || cur <= 0;
+          showNextBtn.disabled = playing || cur >= steps.length - 1;
+          var singleStep = steps.length < 2;
+          playBtn.disabled = !playing && singleStep; // 場面が1つだけの間は押せない（再生中は「止める」として押せる）
+          showPlayBtn.disabled = !playing && singleStep;
           delStepBtn.disabled = playing || steps.length <= 1;
           addStepBtn.disabled = playing;
           visionBtn.disabled = playing;
           visionBtn.textContent = visionOn ? '視野を隠す' : '視野を表示する';
-          rotLBtn.disabled = playing || lockOn || !visionOn;
-          rotRBtn.disabled = playing || lockOn || !visionOn;
+          visionBtn2.disabled = playing;
+          visionBtn2.textContent = visionOn ? '視野を隠す' : '視野を表示する';
+          rotLBtn.disabled = playing || !visionOn;
+          rotRBtn.disabled = playing || !visionOn;
+          modeSinglesBtn.disabled = playing; // 再生中は種目切替も止める（線引きをそろえる）
+          modeDoublesBtn.disabled = playing;
+          memoInput.disabled = playing; // 再生中はメモ入力も止める（別の場面に入るのを防ぐ）
+          tempClearBtn.disabled = playing || tempStrokes.length === 0;
+          firstHintEl.style.display = btBoardIsPristine() ? '' : 'none';
           var memo = steps[cur].memo;
           if (document.activeElement !== memoInput) memoInput.value = memo;
           captionEl.innerHTML = '';
@@ -3671,15 +3806,17 @@
           } else {
             var hint = document.createElement('span');
             hint.className = 'bt-board-cap-empty';
-            hint.textContent = '下の欄に、この場面の説明を書けます';
+            hint.textContent = singleStep
+              ? 'お手本を選ぶか、作るモードで場面を足すと再生できます'
+              : (viewMode === 'edit' ? '下の欄に、この場面の説明を書けます' : 'この場面の説明は「✏️ 作る」で書けます');
             captionEl.appendChild(hint);
           }
           var penMode = tool === 'pen';
           undoArrowBtn.textContent = penMode ? '線を1本戻す' : '矢印を1つ消す';
           clearArrowsBtn.textContent = penMode ? '線を全部消す' : '矢印を全部消す';
           var editArr = penMode ? (steps[cur].pen || []) : steps[cur].arrows;
-          undoArrowBtn.disabled = playing || lockOn || editArr.length === 0;
-          clearArrowsBtn.disabled = playing || lockOn || editArr.length === 0;
+          undoArrowBtn.disabled = playing || editArr.length === 0;
+          clearArrowsBtn.disabled = playing || editArr.length === 0;
           var selCount = btBoardSelectedExamples().length;
           chainBtn.disabled = playing || selCount === 0;
           var exBtns = examplesEl.querySelectorAll('.bt-board-ex-load');
@@ -3715,9 +3852,10 @@
           return Math.round(deg);
         }
 
-        var drag = null; // {type:'piece', id, pid, dx, dy, sx, sy, moved} | {type:'rotate', pid} | {type:'arrow', x1, y1, pid}
+        var drag = null; // {type:'piece', id, pid, dx, dy, sx, sy, moved} | {type:'rotate', pid} | {type:'arrow', x1, y1, pid} | {type:'pen', pid, pts} | {type:'temp', pid, pts}
         var previewEls = null;
         var previewPenEl = null; // ペン描画中のプレビュー用パス
+        var previewTempEl = null; // 一時ペン描画中のプレビュー用パス
         var BT_BOARD_DRAG_LIFT = 44; // ドラッグ中は駒を指の少し上（実機で約24px）にずらして、指で隠れないようにする量（SVG座標）
         var BT_BOARD_DRAG_SLOP = 6;  // 押し始めからこの距離（SVG座標）を超えたらドラッグ開始とみなす（タップで駒が飛ばないように）
 
@@ -3744,9 +3882,20 @@
         }
 
         svg.addEventListener('pointerdown', function (evt) {
-          if (playing || drag || lockOn) return;
+          if (playing || drag) return;
           var pt = btBoardToSVG(evt);
-          if (tool === 'move') {
+          if (viewMode === 'show') {
+            // 見せるモード：駒は動かさず、なぞると一時ペンの線を引く
+            drag = { type: 'temp', pid: evt.pointerId, pts: [[Math.round(pt.x), Math.round(pt.y)]] };
+            previewTempEl = btBoardMakePenPath(drag.pts);
+            if (tempPenG) tempPenG.appendChild(previewTempEl);
+            btBoardCapture(evt);
+            evt.preventDefault();
+            return;
+          }
+          // 作るモード：ペン（Apple Pencil等）で触れたら、ツールが「動かす」でも線を引く
+          var effTool = (evt.pointerType === 'pen' && tool === 'move') ? 'pen' : tool;
+          if (effTool === 'move') {
             var node = evt.target, hitId = null, hitRot = false;
             while (node && node !== svg) {
               if (node.getAttribute) {
@@ -3771,7 +3920,7 @@
               btBoardCapture(evt);
               evt.preventDefault();
             }
-          } else if (tool === 'pen') {
+          } else if (effTool === 'pen') {
             drag = { type: 'pen', pid: evt.pointerId, pts: [[Math.round(pt.x), Math.round(pt.y)]] };
             previewPenEl = btBoardMakePenPath(drag.pts);
             penG.appendChild(previewPenEl);
@@ -3811,6 +3960,14 @@
               drag.pts.push([nx, ny]);
               if (previewPenEl) previewPenEl.setAttribute('d', btBoardPenPathD(drag.pts));
             }
+          } else if (drag.type === 'temp') {
+            var lastPtT = drag.pts[drag.pts.length - 1];
+            var tx = Math.round(pt.x), ty = Math.round(pt.y);
+            var tdx = tx - lastPtT[0], tdy = ty - lastPtT[1];
+            if (tdx * tdx + tdy * tdy >= 16) {
+              drag.pts.push([tx, ty]);
+              if (previewTempEl) previewTempEl.setAttribute('d', btBoardPenPathD(drag.pts));
+            }
           } else if (previewEls) {
             btBoardSetLine(previewEls[0], drag.x1, drag.y1, pt.x, pt.y);
             btBoardSetLine(previewEls[1], drag.x1, drag.y1, pt.x, pt.y);
@@ -3827,6 +3984,11 @@
             penArr.push(drag.pts);
             previewPenEl = null;
             btBoardRender();
+          } else if (drag.type === 'temp') {
+            if (drag.pts.length === 1) drag.pts.push(drag.pts[0].slice()); // タップだけでも点として残す
+            tempStrokes.push(drag.pts);
+            previewTempEl = null;
+            btBoardRender();
           } else if (drag.type === 'arrow') {
             var pt = btBoardToSVG(evt);
             var dx = pt.x - drag.x1, dy = pt.y - drag.y1;
@@ -3842,13 +4004,13 @@
         svg.addEventListener('pointercancel', function (evt) {
           if (!drag || evt.pointerId !== drag.pid) return;
           if (drag.type === 'piece') pieceEls[drag.id].style.cursor = 'grab';
-          drag = null; previewEls = null; previewPenEl = null; btBoardRender();
+          drag = null; previewEls = null; previewPenEl = null; previewTempEl = null; btBoardRender();
         });
         // ポインタキャプチャを失ったら（OS側の割り込み等）ドラッグ状態を確実に掃除する
         svg.addEventListener('lostpointercapture', function (evt) {
           if (!drag || evt.pointerId !== drag.pid) return;
           if (drag.type === 'piece') pieceEls[drag.id].style.cursor = 'grab';
-          drag = null; previewEls = null; previewPenEl = null; btBoardRender();
+          drag = null; previewEls = null; previewPenEl = null; previewTempEl = null; btBoardRender();
         });
 
         /* ---------- 再生 ---------- */
@@ -3907,6 +4069,7 @@
 
         function btBoardSetPlayUI() {
           playLabel.textContent = playing ? '⏸ 止める' : '▶ 再生する';
+          showPlayLabel.textContent = playing ? '⏸ 止める' : '▶ 再生する';
         }
 
         function btBoardStartPlay() {
@@ -3917,6 +4080,7 @@
           var startIdx = cur >= steps.length - 1 ? 0 : cur;
           cur = startIdx;
           btBoardRender();
+          if (viewMode === 'show') btBoardScrollToBoard(); // 見せるモードでは盤面が見える位置へ寄せる
           btBoardAdvance(startIdx);
         }
         function btBoardStopPlay() {
@@ -3941,10 +4105,17 @@
           btBoardRender();
         }
         playBtn.addEventListener('click', function () { playing ? btBoardStopPlay() : btBoardStartPlay(); });
+        showPlayBtn.addEventListener('click', function () { playing ? btBoardStopPlay() : btBoardStartPlay(); });
 
         /* ---------- 操作ボタン ---------- */
         prevBtn.addEventListener('click', function () { btBoardGoTo(cur - 1); });
         nextBtn.addEventListener('click', function () { btBoardGoTo(cur + 1); });
+        showPrevBtn.addEventListener('click', function () { btBoardGoTo(cur - 1); });
+        showNextBtn.addEventListener('click', function () { btBoardGoTo(cur + 1); });
+        tempClearBtn.addEventListener('click', function () { btBoardClearTemp(); btBoardRenderChrome(); });
+        // 速さセレクトは見せる／作るで同じ値を共有する
+        speedSel.addEventListener('change', function () { showSpeedSel.value = speedSel.value; });
+        showSpeedSel.addEventListener('change', function () { speedSel.value = showSpeedSel.value; });
 
         addStepBtn.addEventListener('click', function () {
           var s = steps[cur];
@@ -3979,12 +4150,13 @@
           btBoardRenderChrome();
         });
 
-        visionBtn.addEventListener('click', function () {
+        function btBoardToggleVision() {
           visionOn = !visionOn;
           btBoardRender();
-        });
+        }
+        visionBtn.addEventListener('click', btBoardToggleVision);
+        visionBtn2.addEventListener('click', btBoardToggleVision);
         function btBoardRotate(delta) {
-          if (lockOn) return;
           var f = (steps[cur].face + delta) % 360;
           if (f < 0) f += 360;
           steps[cur].face = f;
@@ -4017,33 +4189,30 @@
         toolArrowBtn.addEventListener('click', function () { btBoardSetTool('arrow'); });
         toolPenBtn.addEventListener('click', function () { btBoardSetTool('pen'); });
 
-        /* ---------- 盤面の固定表示（ピン）：スティッキーヘッダーの下に盤面を貼り付ける ---------- */
-        function btBoardSetPin(on) {
-          pinOn = !!on;
-          pinBtn.classList.toggle('on', pinOn);
-          pinBtn.setAttribute('aria-pressed', pinOn ? 'true' : 'false');
-          courtWrap.classList.toggle('bt-board-pinned', pinOn);
-          if (pinOn) {
-            var topPx = 0;
-            try {
-              var sticky = document.querySelector('.bt-sticky-top');
-              if (sticky && typeof sticky.getBoundingClientRect === 'function') topPx = sticky.getBoundingClientRect().height || 0;
-            } catch (e) { topPx = 0; }
-            courtWrap.style.top = topPx + 'px';
-          } else {
-            courtWrap.style.top = '';
+        /* ---------- 見せる／作るモード切替（場面データ・種目・視野は両モードで共有） ---------- */
+        function btBoardSetView(v) {
+          viewMode = v === 'edit' ? 'edit' : 'show';
+          viewShowBtn.classList.toggle('on', viewMode === 'show');
+          viewEditBtn.classList.toggle('on', viewMode === 'edit');
+          if (boardSection) {
+            boardSection.classList.toggle('bt-board-view-show', viewMode === 'show');
+            boardSection.classList.toggle('bt-board-view-edit', viewMode === 'edit');
           }
-        }
-        pinBtn.addEventListener('click', function () { btBoardSetPin(!pinOn); });
-
-        /* ---------- 編集ロック：駒・矢印・ペン・視野の回転を止める（移動と再生は可能） ---------- */
-        function btBoardSetLock(on) {
-          lockOn = !!on;
-          lockBtn.classList.toggle('on', lockOn);
-          lockBtn.setAttribute('aria-pressed', lockOn ? 'true' : 'false');
+          showCard.style.display = viewMode === 'show' ? '' : 'none';
+          editCard.style.display = viewMode === 'edit' ? '' : 'none';
+          svg.classList.toggle('bt-board-temp-mode', viewMode === 'show');
           btBoardRenderChrome();
         }
-        lockBtn.addEventListener('click', function () { btBoardSetLock(!lockOn); });
+        viewShowBtn.addEventListener('click', function () { btBoardSetView('show'); });
+        viewEditBtn.addEventListener('click', function () { btBoardSetView('edit'); });
+
+        /* ---------- お手本パネル（両モード共通のモーダル） ---------- */
+        function btBoardOpenExamples() { examplesPanel.style.display = ''; }
+        function btBoardCloseExamples() { examplesPanel.style.display = 'none'; }
+        examplesBtn.addEventListener('click', btBoardOpenExamples);
+        examplesBtn2.addEventListener('click', btBoardOpenExamples);
+        examplesCloseBtn.addEventListener('click', btBoardCloseExamples);
+        examplesPanel.addEventListener('click', function (evt) { if (evt.target === examplesPanel) btBoardCloseExamples(); });
 
         /* ---------- お手本 ---------- */
         function btBoardA(x1, y1, x2, y2, kind) { return { x1: x1, y1: y1, x2: x2, y2: y2, kind: kind || 'move' }; }
@@ -4311,12 +4480,35 @@
           return null;
         }
 
+        /* 自分で作った盤面かどうか（初期状態＝空の1場面だけなら「作っていない」扱い）。
+           場面が2つ以上、または矢印・ペン線・メモ・駒の移動のいずれかがあれば dirty */
+        function btBoardIsPristine() {
+          if (steps.length !== 1) return false;
+          var s = steps[0];
+          if (!s) return false;
+          if (s.memo) return false;
+          if ((s.arrows && s.arrows.length) || (s.pen && s.pen.length)) return false;
+          var def = btBoardDefaultPositions();
+          for (var id in def) {
+            var p = s.pos[id], d = def[id];
+            if (!p || Math.abs(p[0] - d[0]) > 0.5 || Math.abs(p[1] - d[1]) > 0.5) return false;
+          }
+          return true;
+        }
+
         function btBoardLoadExample(ex) {
+          if (!btBoardIsPristine()) {
+            var okLoad = true;
+            try { okLoad = window.confirm('今の盤面は置き換わります。お手本「' + ex.name + '」を読み込みますか？'); } catch (e) { okLoad = true; }
+            if (!okLoad) return;
+          }
           btBoardStopPlay();
           btBoardSetMode(ex.mode);
           steps = ex.build();
           cur = 0;
+          btBoardCloseExamples();
           btBoardRender();
+          btBoardScrollToBoard(); // 読み込んだら盤面が見える位置へ戻す
         }
         function btBoardLoadDoubles() { btBoardLoadExample(btBoardFindExample('rot-basic')); }
         function btBoardLoadSingles() { btBoardLoadExample(btBoardFindExample('singles-fw')); }
@@ -4428,8 +4620,9 @@
           btBoardScrollToBoard();
           holdTimer = setTimeout(function () { btBoardAdvanceChain(0); }, CHAIN_START_DELAY_MS);
         }
-        chainBtn.addEventListener('click', function () { btBoardPlaySelected(); });
+        chainBtn.addEventListener('click', function () { btBoardCloseExamples(); btBoardPlaySelected(); });
 
+        btBoardSetView('show');
         btBoardRender();
 
         // テスト・連携用API（画面の状態は書き換えない読み取りと、お手本読込などの既存操作の公開のみ）
@@ -4465,10 +4658,14 @@
           setVision: function (on) { visionOn = !!on; btBoardRender(); },
           getTool: function () { return tool; },
           setTool: btBoardSetTool,
-          isPinned: function () { return pinOn; },
-          setPin: btBoardSetPin,
-          isLocked: function () { return lockOn; },
-          setLock: btBoardSetLock,
+          getViewMode: function () { return viewMode; },
+          setViewMode: btBoardSetView,
+          getTempPenCount: function () { return tempStrokes.length; },
+          clearTempPen: function () { btBoardClearTemp(); btBoardRenderChrome(); },
+          isExamplesOpen: function () { return examplesPanel.style.display !== 'none'; },
+          openExamples: btBoardOpenExamples,
+          closeExamples: btBoardCloseExamples,
+          isPristine: btBoardIsPristine,
           getPenCount: function () { return (steps[cur].pen || []).length; },
           rotate: btBoardRotate,
           goTo: btBoardGoTo,
