@@ -618,6 +618,162 @@
 
 
 
+    /* ===== ガット張りガイダンス（tab-stringing） ===== */
+
+    .bt-string-desc { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.6; }
+
+    .bt-string-picker { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+    .bt-string-picker .btn { flex: 1 1 140px; min-height: 3rem; font-size: 0.95rem; flex-direction: column; gap: 2px; padding: 10px 12px; }
+
+    .bt-string-picker .btn small { color: var(--text-secondary); font-weight: 600; font-size: 0.78rem; }
+
+    .bt-string-picker .btn.on { background: var(--accent-primary); color: #020617; border-color: transparent; }
+
+    .bt-string-picker .btn.on small { color: #020617; opacity: 0.75; }
+
+    .bt-string-tension { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .bt-string-tcard { flex: 1 1 150px; background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; }
+
+    .bt-string-tcard .lbl { font-size: 0.8rem; color: var(--text-secondary); font-weight: 700; }
+
+    .bt-string-tedit { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+
+    .bt-string-tedit input { width: 4.2rem; font-size: 1.4rem; font-weight: 800; text-align: center; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--bg-card); color: var(--text-primary); padding: 4px 2px; font-family: inherit; }
+
+    .bt-string-tedit .unit { font-size: 0.9rem; font-weight: 700; color: var(--text-secondary); }
+
+    .bt-string-step-btn { width: 2.75rem; height: 2.75rem; flex: 0 0 auto; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); border-radius: 10px; font-size: 1.2rem; font-weight: 800; cursor: pointer; padding: 0; }
+
+    .bt-string-mode { display: inline-block; font-size: 0.72rem; font-weight: 800; color: var(--accent-primary); background: var(--bg-card); border-radius: 999px; padding: 1px 8px; margin-left: 4px; white-space: nowrap; }
+
+    .bt-string-mode.manual { color: var(--accent-highlight); }
+
+    .bt-string-recalc { margin-top: 8px; width: 100%; min-height: 2.75rem; border: 1px solid var(--accent-primary); background: transparent; color: var(--accent-primary); border-radius: 10px; font-weight: 700; font-size: 0.85rem; padding: 6px 8px; cursor: pointer; font-family: inherit; }
+
+    .bt-string-warn { background: rgba(251, 191, 36, 0.14); border: 1px solid var(--accent-highlight); color: var(--text-primary); border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; margin-top: 10px; line-height: 1.6; }
+
+    .bt-string-warn b { color: var(--accent-highlight); }
+
+    .bt-string-split { font-size: 0.9rem; font-weight: 700; padding-top: 10px; }
+
+    .bt-string-stage { text-align: center; }
+
+    .bt-string-stage svg { width: 100%; max-width: 400px; height: auto; }
+
+    .bt-string-legend { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-secondary); padding: 8px 4px 2px; }
+
+    .bt-string-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: -1px; margin-right: 4px; }
+
+    .bt-string-phase { display: inline-block; font-size: 0.78rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--bg-panel); color: var(--text-secondary); margin-bottom: 8px; }
+
+    .bt-string-phase.main { color: var(--accent-secondary); }
+
+    .bt-string-phase.cross { color: #fb7185; }
+
+    .bt-string-step-title { font-size: 1.05rem; font-weight: 800; margin: 0 0 6px; line-height: 1.4; color: var(--text-primary); }
+
+    .bt-string-step-body { font-size: 0.95rem; margin: 0 0 10px; line-height: 1.65; color: var(--text-primary); }
+
+    .bt-string-step-body strong { color: var(--accent-highlight); }
+
+    .bt-string-tip { background: rgba(251, 191, 36, 0.12); border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; margin: 0 0 6px; line-height: 1.6; }
+
+    .bt-string-tip b { color: var(--accent-highlight); }
+
+    .bt-string-knot { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; margin: 0 0 6px; line-height: 1.6; }
+
+    .bt-string-knot .bt-knot-head { font-weight: 800; color: var(--accent-highlight); margin-bottom: 6px; }
+
+    .bt-string-knot svg { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto 8px; }
+
+    .bt-string-knot ol { margin: 0; padding-left: 1.3em; }
+
+    .bt-string-knot li { margin: 2px 0; }
+
+    .bts-knot-line { stroke: var(--text-secondary); stroke-width: 3; fill: none; stroke-linecap: round; }
+
+    .bts-knot-work { stroke: var(--accent-highlight); stroke-width: 3; fill: none; stroke-linecap: round; }
+
+    .bts-knot-frame { stroke: var(--text-secondary); stroke-width: 6; stroke-linecap: round; }
+
+    .bts-knot-blob { fill: var(--accent-highlight); }
+
+    .bts-knot-lab { fill: var(--text-secondary); font-size: 10px; font-weight: 700; text-anchor: middle; }
+
+    .bts-knot-num { fill: var(--accent-highlight); font-size: 12px; font-weight: 800; }
+
+    .bt-string-holes-now { font-size: 0.9rem; font-weight: 700; margin: 8px 0 0; }
+
+    .bt-string-chip { display: inline-block; background: var(--accent-primary); color: #020617; border-radius: 8px; padding: 2px 9px; margin: 2px 3px 2px 0; font-size: 0.88rem; }
+
+    .bt-string-progress-row { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; }
+
+    .bt-string-bar { flex: 1; height: 10px; background: var(--bg-panel); border-radius: 99px; overflow: hidden; }
+
+    .bt-string-bar i { display: block; height: 100%; background: var(--accent-primary); border-radius: 99px; transition: width .3s; }
+
+    .bt-string-count { font-size: 0.85rem; color: var(--text-secondary); font-weight: 700; white-space: nowrap; }
+
+    .bt-string-nav { display: flex; gap: 10px; margin-top: 12px; }
+
+    .bt-string-nav .btn { flex: 1; min-height: 3.5rem; font-size: 1.05rem; border-radius: 12px; }
+
+    .bt-string-auto-row { display: flex; gap: 8px; margin-top: 10px; }
+
+    .bt-string-auto-row .btn { flex: 1; min-height: 3rem; font-size: 0.9rem; }
+
+    .bt-string-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+
+    .bt-string-list li button { width: 100%; text-align: left; border: 0; background: transparent; color: var(--text-primary); border-radius: 10px; padding: 10px; font-size: 0.92rem; cursor: pointer; display: flex; gap: 9px; align-items: baseline; font-family: inherit; min-height: 2.75rem; }
+
+    .bt-string-list li button .n { font-weight: 800; color: var(--text-secondary); min-width: 1.6em; }
+
+    .bt-string-list li.cur button { background: var(--bg-panel); font-weight: 800; box-shadow: inset 0 0 0 1.5px var(--accent-primary); }
+
+    .bt-string-list li.done button { color: var(--text-secondary); }
+
+    .bt-string-list li.done button .n::after { content: " ✓"; color: var(--accent-primary); }
+
+    .bt-string-note { font-size: 0.85rem; color: var(--text-secondary); margin-top: 12px; line-height: 1.7; }
+
+    .bt-string-note a { color: var(--accent-secondary); font-weight: 700; }
+
+    .bts-frame { fill: none; stroke: var(--text-primary); stroke-width: 7; }
+
+    .bts-frame-in { fill: none; stroke: var(--border-subtle); stroke-width: 1.5; }
+
+    .bts-shaft { stroke: var(--text-primary); stroke-width: 9; stroke-linecap: round; }
+
+    .bts-grip { stroke: var(--text-secondary); stroke-width: 13; stroke-linecap: round; }
+
+    .bts-str-m { stroke: var(--accent-secondary); stroke-width: 2; opacity: .85; }
+
+    .bts-str-c { stroke: #fb7185; stroke-width: 2; opacity: .85; }
+
+    .bts-str-dim { opacity: .14; }
+
+    .bts-hole { fill: var(--bg-card); stroke: var(--text-secondary); stroke-width: 1.6; }
+
+    .bts-hole.done { fill: var(--text-secondary); stroke: var(--text-secondary); opacity: .55; }
+
+    .bts-hole.hot { fill: var(--accent-highlight); stroke: #f59e0b; stroke-width: 2.5; }
+
+    .bts-hole.warn { fill: var(--bg-card); stroke: var(--accent-highlight); stroke-width: 2.5; stroke-dasharray: 3 2; }
+
+    .bts-pulse { fill: none; stroke: var(--accent-highlight); stroke-width: 3; opacity: .9; animation: btsPl 1.1s ease-out infinite; transform-origin: center; transform-box: fill-box; }
+
+    @keyframes btsPl { 0% { transform: scale(.55); opacity: .95; } 100% { transform: scale(1.9); opacity: 0; } }
+
+    @media (prefers-reduced-motion: reduce) { .bts-pulse { animation: none; opacity: .5; } }
+
+    .bts-lab { font-size: 13px; font-weight: 800; fill: var(--text-primary); }
+
+    .bts-lab.hot { fill: var(--accent-highlight); font-size: 15px; }
+
+    .bts-side-lab { font-size: 12px; fill: var(--text-secondary); font-weight: 700; }
+
     .card {
 
       background: var(--bg-card);
@@ -2330,11 +2486,13 @@
 
     <button class="nav-tab" onclick="switchTab('tab-racket')" id="btn-tab-racket">🏸 9.ラケット</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-profile')" id="btn-tab-profile">👤 10.メンバー</button>
+    <button class="nav-tab" onclick="switchTab('tab-stringing')" id="btn-tab-stringing">🧵 10.ガット張り</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-progress')" id="btn-tab-progress">👥 11.進捗</button>
+    <button class="nav-tab" onclick="switchTab('tab-profile')" id="btn-tab-profile">👤 11.メンバー</button>
 
-    <button class="nav-tab" onclick="switchTab('tab-guide')" id="btn-tab-guide">📖 12.ガイド</button>
+    <button class="nav-tab" onclick="switchTab('tab-progress')" id="btn-tab-progress">👥 12.進捗</button>
+
+    <button class="nav-tab" onclick="switchTab('tab-guide')" id="btn-tab-guide">📖 13.ガイド</button>
 
   </nav>
 
@@ -2359,7 +2517,7 @@
           <div class="card-title">👀 使い方を選んでください</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <div style="font-size:0.85rem;">このアプリをどう使いますか？ あとから「10.メンバー」タブでいつでも変えられます。</div>
+          <div style="font-size:0.85rem;">このアプリをどう使いますか？ あとから「11.メンバー」タブでいつでも変えられます。</div>
           <button type="button" class="btn btn-emerald" style="min-height:48px;font-size:0.95rem;" onclick="btModeChoose('player')">🏃 自分が練習する</button>
           <button type="button" class="btn btn-cyan-outline" style="min-height:48px;font-size:0.95rem;" onclick="btModeChoose('watcher')">👀 見守る・教える（親・コーチ）</button>
         </div>
@@ -2388,7 +2546,7 @@
         window.btModeApply = function () {
           var mode = window.btModeGet();
           var watcher = mode === 'watcher';
-          var ALL = ['tab-footwork', 'tab-reflex', 'tab-menu', 'tab-drills', 'tab-board', 'tab-basics', 'tab-pose', 'tab-score', 'tab-racket', 'tab-profile', 'tab-progress', 'tab-guide'];
+          var ALL = ['tab-footwork', 'tab-reflex', 'tab-menu', 'tab-drills', 'tab-board', 'tab-basics', 'tab-pose', 'tab-score', 'tab-racket', 'tab-stringing', 'tab-profile', 'tab-progress', 'tab-guide'];
           var WATCH = ['tab-progress', 'tab-board', 'tab-score', 'tab-profile', 'tab-guide'];
           var missing = false;
           ALL.forEach(function (t) {
@@ -3204,6 +3362,968 @@
         </div>
 
       </div>
+
+    </section>
+
+
+
+    <!-- =========================================================
+
+         TAB 10: 🧵 ガット張りガイダンス
+
+    ========================================================== -->
+
+    <section id="tab-stringing" class="tab-panel">
+
+      <div class="card">
+
+        <div class="card-header">
+
+          <div class="card-title">🧵 ガット張りガイダンス</div>
+
+          <span class="badge-version">ヨネックス張り</span>
+
+        </div>
+
+        <p class="bt-string-desc">99 PRO／77 PRO／ナノフレア800／アークセイバー11・11 PRO／アストロクス88S・88D 共通のヨネックス張り（2本張り）です。「次へ」を押すたびに、今通す穴が黄色く光ります。図は模式図です（左右対称）。</p>
+
+        <div class="bt-string-picker" id="btStringPicker" role="group" aria-label="ラケット選択"></div>
+
+        <div class="bt-string-tension">
+
+          <div class="bt-string-tcard">
+
+            <div class="lbl"><label for="btStringMainInput">メイン（縦）</label></div>
+
+            <div class="bt-string-tedit">
+
+              <button type="button" class="bt-string-step-btn" id="btStringMainMinus" aria-label="縦テンションを1下げる">−</button>
+
+              <input type="number" id="btStringMainInput" value="25" min="10" max="40" step="1" inputmode="numeric">
+
+              <span class="unit">lbs</span>
+
+              <button type="button" class="bt-string-step-btn" id="btStringMainPlus" aria-label="縦テンションを1上げる">＋</button>
+
+            </div>
+
+          </div>
+
+          <div class="bt-string-tcard">
+
+            <div class="lbl"><label for="btStringCrossInput">クロス（横）</label><span class="bt-string-mode" id="btStringCrossMode">自動：縦の+10%</span></div>
+
+            <div class="bt-string-tedit">
+
+              <button type="button" class="bt-string-step-btn" id="btStringCrossMinus" aria-label="横テンションを1下げる">−</button>
+
+              <input type="number" id="btStringCrossInput" value="28" min="10" max="40" step="1" inputmode="numeric">
+
+              <span class="unit">lbs</span>
+
+              <button type="button" class="bt-string-step-btn" id="btStringCrossPlus" aria-label="横テンションを1上げる">＋</button>
+
+            </div>
+
+            <button type="button" class="bt-string-recalc" id="btStringRecalcBtn" hidden>ヨネックス張り（縦+10%）で計算し直す</button>
+
+          </div>
+
+          <div class="bt-string-tcard">
+
+            <div class="lbl">糸の振り分け</div>
+
+            <div class="bt-string-split">メイン約5.5m ／ クロス約4.5m</div>
+
+          </div>
+
+        </div>
+
+        <p class="bt-string-warn" id="btStringTensionWarn" hidden></p>
+
+      </div>
+
+      <div class="card">
+
+        <div class="bt-string-stage">
+
+          <svg id="btStringSvg" viewBox="0 0 360 540" role="img" aria-label="ラケットの模式図。今通す穴が光ります">
+
+            <g id="btStringStringsM"></g>
+
+            <g id="btStringStringsC"></g>
+
+            <ellipse class="bts-frame" cx="180" cy="185" rx="128" ry="158"/>
+
+            <ellipse class="bts-frame-in" cx="180" cy="185" rx="117" ry="147"/>
+
+            <line class="bts-shaft" x1="180" y1="338" x2="180" y2="452"/>
+
+            <line class="bts-grip" x1="180" y1="452" x2="180" y2="512"/>
+
+            <text class="bts-side-lab" x="180" y="532" text-anchor="middle">シャフト側（下）＝ B</text>
+
+            <text class="bts-side-lab" x="180" y="18" text-anchor="middle">ヘッド側（上）＝ A</text>
+
+            <g id="btStringHoles"></g>
+
+            <g id="btStringPulses"></g>
+
+            <g id="btStringLabels"></g>
+
+          </svg>
+
+          <div class="bt-string-legend">
+
+            <span><span class="bt-string-dot" style="background:var(--accent-highlight)"></span>今通す穴</span>
+
+            <span><span class="bt-string-dot" style="background:var(--accent-secondary)"></span>メイン（縦）</span>
+
+            <span><span class="bt-string-dot" style="background:#fb7185"></span>クロス（横）</span>
+
+            <span><span class="bt-string-dot" style="background:var(--text-secondary)"></span>通し終わり</span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="card">
+
+        <span class="bt-string-phase" id="btStringPhase">準備</span>
+
+        <p class="bt-string-step-title" id="btStringStepTitle"></p>
+
+        <p class="bt-string-step-body" id="btStringStepBody"></p>
+
+        <p class="bt-string-tip" id="btStringStepTip" hidden></p>
+
+        <div class="bt-string-knot" id="btStringKnot" hidden></div>
+
+        <p class="bt-string-holes-now" id="btStringHolesNow"></p>
+
+        <div class="bt-string-progress-row"><div class="bt-string-bar"><i id="btStringBarFill"></i></div><span class="bt-string-count" id="btStringCount"></span></div>
+
+        <div class="bt-string-nav">
+
+          <button type="button" class="btn" id="btStringPrevBtn">← 前へ</button>
+
+          <button type="button" class="btn btn-emerald" id="btStringNextBtn">次へ →</button>
+
+        </div>
+
+        <div class="bt-string-auto-row">
+
+          <button type="button" class="btn" id="btStringAutoBtn">▶ 自動で進める（6秒ごと）</button>
+
+          <button type="button" class="btn" id="btStringRestartBtn">最初から</button>
+
+        </div>
+
+      </div>
+
+      <div class="card">
+
+        <div class="card-header">
+
+          <div class="card-title">全ステップ（タップで移動）</div>
+
+        </div>
+
+        <ol class="bt-string-list" id="btStringStepList"></ol>
+
+        <p class="bt-string-note">迷ったら公式動画も併用を：ヨネックス「#StringScience | How To String A Badminton Racquet」（YouTube・日本語字幕あり）→ <a href="https://www.youtube.com/watch?v=5Yy4vIUy6Ew" target="_blank" rel="noopener">動画を開く</a><br>張りかけで中断するときは、糸を中心から切って外してから休んでください。片寄ったテンションのまま置かないこと。</p>
+
+      </div>
+
+      <script>
+
+        (function () {
+
+          /* ===== ガット張りガイダンス: 状態はメモリ内のみ（保存しない） ===== */
+
+          var HOLES = {
+
+            "TOP": { a: -6, label: "上部中央", dx: 18, dy: 17 },
+
+            "A5": { a: 36, label: "A5", dx: 16, dy: -6 },
+
+            "A7": { a: 56, label: "A7", dx: 18, dy: 0 },
+
+            "A10": { a: 84, label: "A10", dx: 18, dy: 2 },
+
+            "A12": { a: 106, label: "A12", dx: 18, dy: 4 },
+
+            "A14": { a: 126, label: "A14", dx: 18, dy: 6 },
+
+            "A16": { a: 140, label: "A16", dx: 20, dy: 10 },
+
+            "B12": { bx: 70, row: 1, label: "B12" },
+
+            "B10": { bx: 48, row: 0, label: "B10" },
+
+            "B9": { bx: 30, row: 1, label: "B9" },
+
+            "B8": { bx: 13, row: 0, label: "B8" },
+
+            "B6": { label: "B6", dx: 0, dy: 52, throat: true }
+
+          };
+
+          var HOLE_KEYS = ["TOP", "A5", "A7", "A10", "A12", "A14", "A16", "B12", "B10", "B9", "B8", "B6"];
+
+          var CX = 180, CY = 185, RX = 128, RY = 158;
+
+          function btStrPos(h) {
+
+            if (h.throat) { return { x: CX, y: CY + RY + 20 }; }
+
+            if (h.bx !== undefined) {
+
+              var f = Math.sqrt(Math.max(0, 1 - Math.pow(h.bx / RX, 2)));
+
+              return { x: CX + h.bx, y: CY + RY * f };
+
+            }
+
+            var t = h.a * Math.PI / 180;
+
+            return { x: CX + RX * Math.sin(t), y: CY - RY * Math.cos(t) };
+
+          }
+
+          var holesG = document.getElementById('btStringHoles'),
+
+              labelsG = document.getElementById('btStringLabels'),
+
+              pulsesG = document.getElementById('btStringPulses');
+
+          var holeEls = {};
+
+          function btStrAddHole(key, mirror) {
+
+            var h = HOLES[key]; var p = btStrPos(h);
+
+            if (mirror) { p = { x: 2 * CX - p.x, y: p.y }; }
+
+            var c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+
+            c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', key === 'TOP' ? 7 : 6);
+
+            c.setAttribute('class', 'bts-hole'); c.setAttribute('data-key', key + (mirror ? '-L' : ''));
+
+            holesG.appendChild(c);
+
+            var t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+
+            var lx, ly, anchor;
+
+            if (h.bx !== undefined) {
+
+              lx = p.x; ly = p.y + 22 + h.row * 19; anchor = 'middle';
+
+            } else {
+
+              lx = p.x + (mirror ? -h.dx : h.dx); ly = p.y + h.dy; anchor = mirror ? 'end' : 'start';
+
+            }
+
+            if (key === 'B6') anchor = 'middle';
+
+            t.setAttribute('x', lx); t.setAttribute('y', ly); t.setAttribute('text-anchor', anchor);
+
+            t.setAttribute('class', 'bts-lab'); t.textContent = h.label;
+
+            labelsG.appendChild(t);
+
+            if (!holeEls[key]) holeEls[key] = [];
+
+            holeEls[key].push({ c: c, t: t, p: p });
+
+          }
+
+          HOLE_KEYS.forEach(function (k) {
+
+            if (k === 'TOP' || k === 'B6') { btStrAddHole(k, false); }
+
+            else { btStrAddHole(k, false); btStrAddHole(k, true); }
+
+          });
+
+          var sm = document.getElementById('btStringStringsM'), sc = document.getElementById('btStringStringsC');
+
+          var mainLines = [], crossLines = [];
+
+          var i, ln;
+
+          for (i = 0; i < 11; i++) {
+
+            var x = 84 + i * 19.2;
+
+            var dy = Math.sqrt(Math.max(0, 1 - Math.pow((x - CX) / 117, 2))) * 147;
+
+            ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+
+            ln.setAttribute('x1', x); ln.setAttribute('x2', x);
+
+            ln.setAttribute('y1', CY - dy + 4); ln.setAttribute('y2', CY + dy - 4);
+
+            ln.setAttribute('class', 'bts-str-m bts-str-dim'); sm.appendChild(ln); mainLines.push(ln);
+
+          }
+
+          for (i = 0; i < 13; i++) {
+
+            var y = 62 + i * 20.5;
+
+            var dx = Math.sqrt(Math.max(0, 1 - Math.pow((y - CY) / 147, 2))) * 117;
+
+            ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+
+            ln.setAttribute('y1', y); ln.setAttribute('y2', y);
+
+            ln.setAttribute('x1', CX - dx + 4); ln.setAttribute('x2', CX + dx - 4);
+
+            ln.setAttribute('class', 'bts-str-c bts-str-dim'); sc.appendChild(ln); crossLines.push(ln);
+
+          }
+
+          var mainOrder = [5, 4, 6, 3, 7, 2, 8, 1, 9, 0, 10];
+
+          var SKIP_MAIN = "A7・A9・A11", WARN_MAIN = ["A7"], O1 = "A16", O2 = "A14", LC = "A7",
+
+              SKIP_CROSS = "A12・A10", WARN_CROSS = ["A12", "A10"];
+
+          var SVG_TIEOFF =
+
+            '<svg viewBox="0 0 360 116" role="img" aria-label="パーネルノットの図">' +
+
+            '<text class="bts-knot-num" x="8" y="14">1</text>' +
+
+            '<line class="bts-knot-line" x1="8" y1="48" x2="112" y2="48"/>' +
+
+            '<path class="bts-knot-work" d="M34 96 L54 60"/>' +
+
+            '<circle class="bts-knot-work" cx="60" cy="48" r="11"/>' +
+
+            '<path class="bts-knot-work" d="M68 56 L86 92"/>' +
+
+            '<text class="bts-knot-lab" x="60" y="110">輪を作る</text>' +
+
+            '<text class="bts-knot-num" x="128" y="14">2</text>' +
+
+            '<line class="bts-knot-line" x1="128" y1="48" x2="232" y2="48"/>' +
+
+            '<path class="bts-knot-work" d="M154 96 L174 60"/>' +
+
+            '<circle class="bts-knot-work" cx="180" cy="48" r="11"/>' +
+
+            '<circle class="bts-knot-work" cx="180" cy="48" r="17"/>' +
+
+            '<path class="bts-knot-work" d="M188 56 L206 92"/>' +
+
+            '<text class="bts-knot-lab" x="180" y="110">糸端を2回通す</text>' +
+
+            '<text class="bts-knot-num" x="248" y="14">3</text>' +
+
+            '<line class="bts-knot-line" x1="248" y1="48" x2="352" y2="48"/>' +
+
+            '<circle class="bts-knot-blob" cx="300" cy="48" r="6"/>' +
+
+            '<path class="bts-knot-work" d="M305 53 L316 66"/>' +
+
+            '<text class="bts-knot-lab" x="330" y="70">5mm</text>' +
+
+            '<text class="bts-knot-lab" x="300" y="110">締めて5mm残して切る</text>' +
+
+            '</svg>';
+
+          var KNOT_TIEOFF =
+
+            '<div class="bt-knot-head">結び方：パーネルノット</div>' + SVG_TIEOFF +
+
+            '<ol>' +
+
+            '<li>結ぶ間は、最後の糸を<strong>クランプで保持</strong>したままにします。</li>' +
+
+            '<li>糸端を、隣の張ってある糸に沿わせて輪を作り、その輪の中に糸端を<strong>2回</strong>通します。</li>' +
+
+            '<li>糸端を引いて結び目を<strong>グロメットの根元まで滑らせて</strong>から締めます。締める時はペンチで<strong>結び目に近い側</strong>を持ちます（離れた所を持つと糸を傷つけます）。</li>' +
+
+            '<li>余り糸は<strong>5mmほど残して</strong>切ります。</li>' +
+
+            '</ol>';
+
+          var SVG_START =
+
+            '<svg viewBox="0 0 360 116" role="img" aria-label="スターティングノットの図">' +
+
+            '<text class="bts-knot-num" x="8" y="14">1</text>' +
+
+            '<line class="bts-knot-frame" x1="8" y1="26" x2="53" y2="26"/>' +
+
+            '<line class="bts-knot-frame" x1="67" y1="26" x2="112" y2="26"/>' +
+
+            '<path class="bts-knot-work" d="M56 26 L56 86 M64 26 L64 86"/>' +
+
+            '<text class="bts-knot-lab" x="60" y="110">糸端を二重にする</text>' +
+
+            '<text class="bts-knot-num" x="128" y="14">2</text>' +
+
+            '<line class="bts-knot-frame" x1="128" y1="26" x2="173" y2="26"/>' +
+
+            '<line class="bts-knot-frame" x1="187" y1="26" x2="232" y2="26"/>' +
+
+            '<path class="bts-knot-work" d="M180 27 L180 47"/>' +
+
+            '<circle class="bts-knot-work" cx="180" cy="60" r="13"/>' +
+
+            '<path class="bts-knot-work" d="M174 70 L169 94 M186 70 L192 94"/>' +
+
+            '<text class="bts-knot-lab" x="180" y="110">太めに結ぶ</text>' +
+
+            '<text class="bts-knot-num" x="248" y="14">3</text>' +
+
+            '<line class="bts-knot-frame" x1="248" y1="26" x2="293" y2="26"/>' +
+
+            '<line class="bts-knot-frame" x1="307" y1="26" x2="352" y2="26"/>' +
+
+            '<circle class="bts-knot-blob" cx="300" cy="38" r="9"/>' +
+
+            '<path class="bts-knot-work" d="M308 42 L342 80"/>' +
+
+            '<text class="bts-knot-lab" x="300" y="110">穴に引き込まれない大きさに</text>' +
+
+            '</svg>';
+
+          var KNOT_START =
+
+            '<div class="bt-knot-head">結び方：スターティングノット</div>' + SVG_START +
+
+            '<ol>' +
+
+            '<li>糸端を<strong>二重（2つ折り）</strong>にして、太めの結び目を作ります。</li>' +
+
+            '<li>結び目が <strong>B6 の穴より大きく</strong>なるのが目安です。クロス1本目を引いても、穴に引き込まれません。</li>' +
+
+            '<li>結んだら糸を<strong>クランプで保持</strong>して、次のステップ（B9）から編み始めます。</li>' +
+
+            '</ol>';
+
+          function btStrBuildSteps(r) {
+
+            return [
+
+            { phase: "準備", cls: "", title: "テンションと糸を用意する",
+
+              body: "機械のテンションを設定します（上の欄で機種を選び、テンションを入力してください。横は縦の+10%で自動計算されます）。ガット10mを <strong>メイン約5.5m／クロス約4.5m</strong> に切って分けます。道具はニッパー・千枚通し・ラジオペンチ・ハサミ。",
+
+              tip: r.note,
+
+              hot: [], done: [], mains: 0, crosses: 0 },
+
+            { phase: "準備", cls: "", title: "フレームを固定する",
+
+              body: "6点サポートで固定します。<strong>フレームが縮むほど締めない</strong>こと。ついでにグロメット（穴の樹脂）の割れ・欠けを見て、傷んだものは交換します（新しい糸を切る原因になります）。",
+
+              tip: "古いガットが付いている場合は、中心から縦・横を交互に、左右バランスよく切ってから外してください。6点固定は締めすぎない。ラケットが動かない程度に軽く当てる（締めすぎはフレーム変形の原因）。",
+
+              hot: [], done: [], mains: 0, crosses: 0 },
+
+            { phase: "メイン（縦）", cls: "main", title: "① メイン開始：糸の真ん中を上部中央へ",
+
+              body: "メイン糸の<strong>真ん中</strong>を、ヘッド上部の<strong>中央2穴</strong>に通します。スタートの形は「糸の真ん中が上の中央、両端が下（シャフト側）から出ている」状態です。ここが一番迷う所なので、まずこの形を作ってください。",
+
+              tip: "両端の長さがだいたい同じになるように。片方だけ長く残すと、最後に足りなくなります。",
+
+              hot: ["TOP"], done: [], mains: 0, crosses: 0, holesText: ["上部中央 2穴"] },
+
+            { phase: "メイン（縦）", cls: "main", title: "② 中央2本を引いてクランプ",
+
+              body: "中央の2本を1本ずつテンションまで引いて、クランプで止めます。この2本が全体の基準です。",
+
+              hot: ["TOP"], done: ["TOP"], mains: 2, crosses: 0, holesText: ["中央2本"] },
+
+            { phase: "メイン（縦）", cls: "main", title: "③ 左右交互に1本ずつ広げる",
+
+              body: "中央から <strong>左1本 → 右1本</strong> と交互に広げます。通し方は <strong>下から出たら上へ、上から出たら下へ</strong> の蛇行です。1本引くごとにクランプを付け替えます。焦らず、左右の本数が揃っているか時々数えてください。",
+
+              tip: "片側だけ先に進めるとフレームに片寄った力がかかります。必ず左右交互に。",
+
+              hot: ["B9"], done: ["TOP"], mains: 7, crosses: 0, holesText: ["下の穴 B9 まで"] },
+
+            { phase: "メイン（縦）", cls: "main", title: "④ B9まで張る（飛ばす穴に注意）",
+
+              body: "そのまま広げて、両側とも <strong>B9</strong> まで張ります。途中の <strong>" + SKIP_MAIN + " はメインを通さない共有ホール</strong>なので飛ばします（後でクロスと共用します）。",
+
+              tip: "点線で光っているのが飛ばす穴です。ここにメインを入れてしまうと、後のクロスが通せなくなります。",
+
+              hot: ["B9"], warn: WARN_MAIN, done: ["TOP"], mains: 11, crosses: 0, holesText: ["B9（両側）", SKIP_MAIN + " は飛ばす"] },
+
+            { phase: "メイン（縦）", cls: "main", title: "⑤ B9の次は B12へ",
+
+              body: "ここからがメインの仕上げの回し方です。B9まで来たら、次は外側を回って <strong>B12</strong> へ通します。左右とも同じです。",
+
+              hot: ["B12"], done: ["TOP", "B9"], mains: 11, crosses: 0, holesText: ["B12（両側）"] },
+
+            { phase: "メイン（縦）", cls: "main", title: "⑥ B12 → " + O1 + "へ",
+
+              body: "B12からフレームの外側を上がって <strong>" + O1 + "</strong> へ通します。",
+
+              tip: "糸はフレームの外側に沿わせて真っ直ぐ引き上げる。内側で糸が交差するとテンションが抜ける",
+
+              hot: [O1], done: ["TOP", "B9", "B12"], mains: 11, crosses: 0, holesText: [O1 + "（両側）"] },
+
+            { phase: "メイン（縦）", cls: "main", title: "⑦ " + O1 + " → " + O2 + "へ",
+
+              body: O1 + "の次は1つ戻って <strong>" + O2 + "</strong> へ通します。",
+
+              hot: [O2], done: ["TOP", "B9", "B12", O1], mains: 11, crosses: 0, holesText: [O2 + "（両側）"] },
+
+            { phase: "メイン（縦）", cls: "main", title: "⑧ " + O2 + " → B10へ",
+
+              body: O2 + "から下へ回して <strong>B10</strong> へ通します。",
+
+              hot: ["B10"], done: ["TOP", "B9", "B12", O1, O2], mains: 11, crosses: 0, holesText: ["B10（両側）"] },
+
+            { phase: "メイン（縦）", cls: "main", title: "⑨ B10 → B8で結ぶ",
+
+              body: "最後は <strong>B8</strong> へ通して、そこで結びます（両側とも）。結び方は<strong>パーネルノット</strong>です（下の図）。これでメイン完成です。",
+
+              tip: "結ぶ間はクランプで糸を保持したまま。離すのは、結び目が締まってからです。",
+
+              knot: KNOT_TIEOFF,
+
+              hot: ["B8"], done: ["TOP", "B9", "B12", O1, O2, "B10"], mains: 11, crosses: 0, holesText: ["B8で結ぶ（両側）"] },
+
+            { phase: "クロス（横）", cls: "cross", title: "① B6でスターティングノット",
+
+              body: "クロス糸に切り替えます。まずシャフト側の <strong>B6</strong> で<strong>スターティングノット</strong>（大きめの結び目）を作ります。ここがクロスの起点です。作り方は下の図を見てください。",
+
+              tip: "結び目が小さいと、クロスを引いた時に穴へ引き込まれてしまいます。結び目はしっかり締め、引く前に手で糸の遊びを取っておく。",
+
+              knot: KNOT_START,
+
+              hot: ["B6"], done: ["TOP", "B9", "B12", O1, O2, "B10", "B8"], mains: 11, crosses: 0, holesText: ["B6で結び目"] },
+
+            { phase: "クロス（横）", cls: "cross", title: "② B9から編み始める（上へ進む）",
+
+              body: "結んだら、最初の1本は <strong>B9</strong> から通します。縦糸を <strong>上・下・上・下</strong> と交互に編みながら横へ通し、引いてクランプ。クロスはここから<strong>上へ</strong>進みます（下へではありません）。",
+
+              tip: "「1本先に通してから、手前の1本を引く」と摩擦が少なく、糸も傷みにくいです。クロスは1本ずつ通して引く。まとめて編んでから引くと摩擦でテンションが落ちる。",
+
+              hot: ["B9"], done: ["TOP", "B12", O1, O2, "B10", "B8", "B6"], mains: 11, crosses: 1, holesText: ["B9から開始"] },
+
+            { phase: "クロス（横）", cls: "cross", title: "③ 上へ1本ずつ進める（飛ばす穴に注意）",
+
+              body: "編みながら1本ずつ上へ進めます。編み目の上下が<strong>1本ごとに逆</strong>になっているか確認しながら。<strong>" + SKIP_CROSS + " はクロスを通さない</strong>ので飛ばします（点線の穴）。",
+
+              tip: "編み間違いは後から直せません。3〜4本ごとに面を見て、上下が交互になっているかチェックを。",
+
+              hot: [LC], warn: WARN_CROSS, done: ["TOP", "B12", O1, O2, "B10", "B8", "B6", "B9"], mains: 11, crosses: 8, holesText: [SKIP_CROSS + " は飛ばす"] },
+
+            { phase: "クロス（横）", cls: "cross", title: "④ " + LC + "まで張る",
+
+              body: "最後のクロスは <strong>" + LC + "</strong> まで。ここまで来たら残りは結びだけです。",
+
+              hot: [LC], done: ["TOP", "B12", O1, O2, "B10", "B8", "B6", "B9"], mains: 11, crosses: 13, holesText: [LC + "（最終）"] },
+
+            { phase: "クロス（横）", cls: "cross", title: "⑤ A5で結んで終了",
+
+              body: "<strong>A5</strong> へ通して、メインの時と同じ<strong>パーネルノット</strong>で結びます（下の図）。",
+
+              tip: "余り糸は5mmほど残して切ります。短く切りすぎると、結び目がほどける原因になります。",
+
+              knot: KNOT_TIEOFF,
+
+              hot: ["A5"], done: ["TOP", "B12", O1, O2, "B10", "B8", "B6", "B9", LC], mains: 11, crosses: 13, holesText: ["A5で結ぶ"] },
+
+            { phase: "仕上げ", cls: "", title: "仕上げ確認",
+
+              body: "糸の面が歪んでいないか、緩い糸がないか、編み間違いがないかを見ます。はみ出たグロメットは押し込みます。おつかれさまでした。",
+
+              tip: "最初は1〜2時間かかって普通です。次はもっと速くなります。",
+
+              hot: [], done: ["TOP", "B12", O1, O2, "B10", "B8", "B6", "B9", LC, "A5"], mains: 11, crosses: 13 }
+
+            ];
+
+          }
+
+          var STEPS = [];
+
+          var cur = 0, timer = null;
+
+          var phaseEl = document.getElementById('btStringPhase'), titleEl = document.getElementById('btStringStepTitle'),
+
+              bodyEl = document.getElementById('btStringStepBody'), tipEl = document.getElementById('btStringStepTip'),
+
+              knotEl = document.getElementById('btStringKnot'),
+
+              holesEl = document.getElementById('btStringHolesNow'), barEl = document.getElementById('btStringBarFill'),
+
+              countEl = document.getElementById('btStringCount'), prevBtn = document.getElementById('btStringPrevBtn'),
+
+              nextBtn = document.getElementById('btStringNextBtn'), listEl = document.getElementById('btStringStepList');
+
+          function btStrBuildStepList() {
+
+            listEl.innerHTML = '';
+
+            STEPS.forEach(function (s, idx) {
+
+              var li = document.createElement('li');
+
+              var b = document.createElement('button'); b.type = 'button';
+
+              b.innerHTML = '<span class="n">' + (idx + 1) + '</span><span></span>';
+
+              b.lastChild.textContent = s.title;
+
+              b.addEventListener('click', function () { btStrStopAuto(); btStrGo(idx); });
+
+              li.appendChild(b); listEl.appendChild(li);
+
+            });
+
+          }
+
+          function btStrRender() {
+
+            var s = STEPS[cur];
+
+            if (!s) return;
+
+            phaseEl.textContent = s.phase; phaseEl.className = 'bt-string-phase ' + s.cls;
+
+            titleEl.textContent = s.title; bodyEl.innerHTML = s.body;
+
+            if (s.tip) { tipEl.hidden = false; tipEl.innerHTML = '<b>注意：</b>' + s.tip; } else tipEl.hidden = true;
+
+            if (s.knot) { knotEl.hidden = false; knotEl.innerHTML = s.knot; } else { knotEl.hidden = true; knotEl.innerHTML = ''; }
+
+            if (s.holesText) { holesEl.innerHTML = '今の位置：' + s.holesText.map(function (h) { return '<span class="bt-string-chip">' + h + '</span>'; }).join(''); }
+
+            else holesEl.textContent = '';
+
+            barEl.style.width = Math.round((cur + 1) / STEPS.length * 100) + '%';
+
+            countEl.textContent = (cur + 1) + ' / ' + STEPS.length;
+
+            prevBtn.disabled = cur === 0;
+
+            nextBtn.textContent = cur === STEPS.length - 1 ? '最初に戻る' : '次へ →';
+
+            Object.keys(holeEls).forEach(function (k) {
+
+              holeEls[k].forEach(function (o) {
+
+                o.c.setAttribute('class', 'bts-hole'); o.t.setAttribute('class', 'bts-lab');
+
+              });
+
+            });
+
+            pulsesG.innerHTML = '';
+
+            (s.done || []).forEach(function (k) { (holeEls[k] || []).forEach(function (o) { o.c.setAttribute('class', 'bts-hole done'); }); });
+
+            (s.warn || []).forEach(function (k) { (holeEls[k] || []).forEach(function (o) { o.c.setAttribute('class', 'bts-hole warn'); o.t.setAttribute('class', 'bts-lab hot'); }); });
+
+            (s.hot || []).forEach(function (k) {
+
+              (holeEls[k] || []).forEach(function (o) {
+
+                o.c.setAttribute('class', 'bts-hole hot'); o.t.setAttribute('class', 'bts-lab hot');
+
+                var p = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+
+                p.setAttribute('cx', o.p.x); p.setAttribute('cy', o.p.y); p.setAttribute('r', 13);
+
+                p.setAttribute('class', 'bts-pulse'); pulsesG.appendChild(p);
+
+              });
+
+            });
+
+            mainOrder.forEach(function (lineIdx, order) {
+
+              mainLines[lineIdx].setAttribute('class', order < s.mains ? 'bts-str-m' : 'bts-str-m bts-str-dim');
+
+            });
+
+            crossLines.forEach(function (l, idx) {
+
+              var fromBottom = crossLines.length - 1 - idx;
+
+              l.setAttribute('class', fromBottom < s.crosses ? 'bts-str-c' : 'bts-str-c bts-str-dim');
+
+            });
+
+            Array.prototype.forEach.call(listEl.children, function (li, idx) {
+
+              li.className = idx === cur ? 'cur' : (idx < cur ? 'done' : '');
+
+            });
+
+          }
+
+          function btStrGo(idx) { cur = Math.max(0, Math.min(STEPS.length - 1, idx)); btStrRender(); }
+
+          function btStrStopAuto() {
+
+            if (timer) { clearInterval(timer); timer = null; autoBtn.textContent = '▶ 自動で進める（6秒ごと）'; }
+
+          }
+
+          prevBtn.addEventListener('click', function () { btStrStopAuto(); btStrGo(cur - 1); });
+
+          nextBtn.addEventListener('click', function () {
+
+            btStrStopAuto();
+
+            if (cur === STEPS.length - 1) btStrGo(0); else btStrGo(cur + 1);
+
+          });
+
+          document.getElementById('btStringRestartBtn').addEventListener('click', function () { btStrStopAuto(); btStrGo(0); });
+
+          var autoBtn = document.getElementById('btStringAutoBtn');
+
+          autoBtn.addEventListener('click', function () {
+
+            if (timer) { btStrStopAuto(); return; }
+
+            autoBtn.textContent = '⏸ 自動を止める';
+
+            timer = setInterval(function () {
+
+              var panel = document.getElementById('tab-stringing');
+
+              if (!panel || !panel.classList.contains('active')) { btStrStopAuto(); return; }
+
+              if (cur >= STEPS.length - 1) { btStrStopAuto(); return; }
+
+              cur++; btStrRender();
+
+            }, 6000);
+
+          });
+
+          document.addEventListener('keydown', function (e) {
+
+            var panel = document.getElementById('tab-stringing');
+
+            if (!panel || !panel.classList.contains('active')) return;
+
+            var tag = e.target && e.target.tagName;
+
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+            if (e.key === 'ArrowRight') { btStrStopAuto(); if (cur < STEPS.length - 1) btStrGo(cur + 1); }
+
+            if (e.key === 'ArrowLeft') { btStrStopAuto(); btStrGo(cur - 1); }
+
+          });
+
+          var pickerEl = document.getElementById('btStringPicker');
+
+          var mainInput = document.getElementById('btStringMainInput'), crossInput = document.getElementById('btStringCrossInput');
+
+          var crossMode = document.getElementById('btStringCrossMode'), recalcBtn = document.getElementById('btStringRecalcBtn'), warnEl = document.getElementById('btStringTensionWarn');
+
+          var RACKETS = [
+
+            { key: '99', label: '99 PRO', sub: '縦25 ／ 横28 lbs',
+
+              name: '99 PRO', crossMax: 28, defMain: 25, defCross: 28,
+
+              note: '99 PROは縦25／横28で範囲内です（4Uの上限28 lbs）。' },
+
+            { key: '77', label: '77 PRO（4U）', sub: '縦25 ／ 横27 lbs（横は印字上限）',
+
+              name: '77 PRO（4U）', crossMax: 27, defMain: 25, defCross: 27,
+
+              note: '77 PRO（4U）の横28 lbsは印字上限27を超えます。横は27に下げてあります。' },
+
+            { key: 'NF', label: 'ナノフレア800', sub: '縦25 ／ 横28 lbs',
+
+              name: 'ナノフレア800', crossMax: 28, defMain: 25, defCross: 28,
+
+              note: 'ナノフレア800は縦25／横28で範囲内です（4Uの上限28 lbs）。' },
+
+            { key: 'ARC11', label: 'アークセイバー11', sub: '縦22 ／ 横24 lbs（上限が低め）',
+
+              name: 'アークセイバー11（無印）', crossMax: 24, defMain: 22, defCross: 24,
+
+              note: '無印アークセイバー11は推奨上限が低めです（横24 lbsまで）。初期値は縦22／横24にしてあります。フレームの印字を確認してください。' },
+
+            { key: 'ARC11P', label: 'アークセイバー11 PRO', sub: '縦25 ／ 横27 lbs（4U上限）',
+
+              name: 'アークセイバー11 PRO', crossMax: 27, defMain: 25, defCross: 27,
+
+              note: 'アークセイバー11 PROは4Uの上限が27 lbsなので、横は27に下げてあります（3Uは28 lbsまで）。' },
+
+            { key: '88S', label: 'アストロクス88S', sub: '縦25 ／ 横28 lbs',
+
+              name: 'アストロクス88S', crossMax: 28, defMain: 25, defCross: 28,
+
+              note: 'アストロクス88Sは縦25／横28で範囲内です（4Uの上限28 lbs、3Uは29 lbsまで）。' },
+
+            { key: '88D', label: 'アストロクス88D', sub: '縦25 ／ 横28 lbs',
+
+              name: 'アストロクス88D', crossMax: 28, defMain: 25, defCross: 28,
+
+              note: 'アストロクス88Dは縦25／横28で範囲内です（4Uの上限28 lbs、3Uは29 lbsまで）。' }
+
+          ];
+
+          var curRacket = RACKETS[0], crossManual = false;
+
+          function btStrYonexCross(m) { return Math.round(m * 1.1); }
+
+          function btStrNum(el) { var v = parseFloat(el.value); return isNaN(v) ? null : v; }
+
+          function btStrRefreshTension() {
+
+            var m = btStrNum(mainInput), c = btStrNum(crossInput);
+
+            if (crossManual) {
+
+              crossMode.textContent = '手動設定中'; crossMode.className = 'bt-string-mode manual';
+
+            } else if (m !== null && c === btStrYonexCross(m)) {
+
+              crossMode.textContent = '自動：縦の+10%'; crossMode.className = 'bt-string-mode';
+
+            } else {
+
+              crossMode.textContent = '機種の初期値'; crossMode.className = 'bt-string-mode';
+
+            }
+
+            recalcBtn.hidden = !crossManual;
+
+            var r = curRacket;
+
+            if (c !== null && c > r.crossMax) {
+
+              warnEl.hidden = false;
+
+              warnEl.innerHTML = '<b>注意：</b>横 ' + c + ' lbs は ' + r.name + ' の上限 ' + r.crossMax + ' lbs を超えています。フレーム破損の恐れがあるので、' + r.crossMax + ' lbs 以下に下げてください。';
+
+            } else {
+
+              warnEl.hidden = true; warnEl.innerHTML = '';
+
+            }
+
+          }
+
+          function btStrAutoCross() {
+
+            if (crossManual) return;
+
+            var m = btStrNum(mainInput);
+
+            if (m !== null) crossInput.value = btStrYonexCross(m);
+
+          }
+
+          mainInput.addEventListener('input', function () { crossManual = false; btStrAutoCross(); btStrRefreshTension(); });
+
+          crossInput.addEventListener('input', function () { crossManual = true; btStrRefreshTension(); });
+
+          function btStrBump(el, delta, isCross) {
+
+            var v = btStrNum(el); if (v === null) v = 25;
+
+            v = Math.max(10, Math.min(40, Math.round(v) + delta));
+
+            el.value = v;
+
+            if (isCross) { crossManual = true; }
+
+            else { crossManual = false; btStrAutoCross(); }
+
+            btStrRefreshTension();
+
+          }
+
+          document.getElementById('btStringMainMinus').addEventListener('click', function () { btStrBump(mainInput, -1, false); });
+
+          document.getElementById('btStringMainPlus').addEventListener('click', function () { btStrBump(mainInput, 1, false); });
+
+          document.getElementById('btStringCrossMinus').addEventListener('click', function () { btStrBump(crossInput, -1, true); });
+
+          document.getElementById('btStringCrossPlus').addEventListener('click', function () { btStrBump(crossInput, 1, true); });
+
+          recalcBtn.addEventListener('click', function () { crossManual = false; btStrAutoCross(); btStrRefreshTension(); });
+
+          var pickerBtns = [];
+
+          function btStrPick(r) {
+
+            curRacket = r; crossManual = false;
+
+            pickerBtns.forEach(function (b, idx) {
+
+              var on = RACKETS[idx] === r;
+
+              b.setAttribute('aria-pressed', on ? 'true' : 'false');
+
+              b.classList.toggle('on', on);
+
+            });
+
+            mainInput.value = r.defMain;
+
+            crossInput.value = r.defCross;
+
+            STEPS = btStrBuildSteps(r);
+
+            btStrBuildStepList();
+
+            cur = 0;
+
+            btStrRefreshTension();
+
+            btStrRender();
+
+          }
+
+          RACKETS.forEach(function (r) {
+
+            var b = document.createElement('button');
+
+            b.type = 'button'; b.className = 'btn'; b.setAttribute('aria-pressed', 'false');
+
+            b.appendChild(document.createTextNode(r.label));
+
+            var sm2 = document.createElement('small'); sm2.textContent = r.sub;
+
+            b.appendChild(sm2);
+
+            b.addEventListener('click', function () { btStrPick(r); });
+
+            pickerEl.appendChild(b); pickerBtns.push(b);
+
+          });
+
+          window.btStringGo = btStrGo;
+
+          window.btStringRender = btStrRender;
+
+          window.btStringPick = btStrPick;
+
+          window.btStringRackets = RACKETS;
+
+          btStrPick(RACKETS[0]);
+
+        })();
+
+      </script>
 
     </section>
 
@@ -5118,7 +6238,7 @@
 
           <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:6px;">
 
-            Googleでログインすると、練習記録・自己ベスト・XPがクラウドに自動保存され、別のスマホでも続きが見られます。家族グループを作ると「👥 11.進捗」で家族の進捗も共有できます。ログインしなくても今まで通り使えます。
+            Googleでログインすると、練習記録・自己ベスト・XPがクラウドに自動保存され、別のスマホでも続きが見られます。家族グループを作ると「👥 12.進捗」で家族の進捗も共有できます。ログインしなくても今まで通り使えます。
 
           </p>
 
@@ -12572,13 +13692,13 @@
       }
     };
 
-    // 📋 TAB 3: メニュー作成＋📚 TAB 4: ドリル集（反応の後・盤面の前に並べて配置。ガイドは12番目）
+    // 📋 TAB 3: メニュー作成＋📚 TAB 4: ドリル集（反応の後・盤面の前に並べて配置。ガイドは13番目）
     // AI相談は販売版（有料キー前提）で復活予定。それまで UI・実行経路とも Coming Soon でゲートする（Phase 2 課金の BILLING_COMING_SOON と同じパターン。本ファイルには課金コードが無いため、この定数が相談ゲートの単一の置き場）
     const AI_CONSULT_COMING_SOON = true;
     function injectMenuPlannerTab() {
       const nav = document.querySelector('.nav-scroller'), guideBtn = document.getElementById('btn-tab-guide');
       const anchorBtn = document.getElementById('btn-tab-board') || document.getElementById('btn-tab-basics') || document.getElementById('btn-tab-score') || document.getElementById('btn-tab-racket') || guideBtn;
-      if (guideBtn) guideBtn.textContent = '📖 12.ガイド';
+      if (guideBtn) guideBtn.textContent = '📖 13.ガイド';
       if (nav && !document.getElementById('btn-tab-menu')) {
         const b = document.createElement('button'); b.className = 'nav-tab'; b.id = 'btn-tab-menu'; b.textContent = '📋 3.メニュー';
         b.onclick = () => switchTab('tab-menu');
@@ -14346,7 +15466,7 @@ function sharePoseResultImage() {
   var STEPS = [
     { title: '👋 ようこそ、バドトレPROへ！', body: 'バドミントン専用のAI動作解析＆実践トレーニングアプリです。フットワーク・一歩目の速さ・フォーム分析・スコア管理まで、日々の練習をまるごとサポートします。' },
     { title: '🎥 AIフォーム分析の使い方', body: '「7.フォーム診断」タブで動画を読み込むかカメラを起動すると、姿勢を自動で解析してスコアと改善アドバイスを表示します。診断結果は「📸 診断結果を画像でシェア」ボタンから、画像で保存・共有もできます。' },
-    { title: '💾 データの保存について', body: '記録や自己ベストは、この端末の中に自動で保存されます。機種変更のときは「10.メンバー」タブの「📲 別の端末へデータを移す」でバックアップしておきましょう。詳しい使い方は「12.ガイド」タブにもあります。' }
+    { title: '💾 データの保存について', body: '記録や自己ベストは、この端末の中に自動で保存されます。機種変更のときは「11.メンバー」タブの「📲 別の端末へデータを移す」でバックアップしておきましょう。詳しい使い方は「13.ガイド」タブにもあります。' }
   ];
   var idx = 0;
   var overlay = null, titleEl = null, bodyEl = null, dotsEl = null, prevBtn = null, nextBtn = null;
@@ -15561,7 +16681,7 @@ function sharePoseResultImage() {
   }
 
   window.cloudCreateGroup = async function () {
-    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「10.メンバー」タブの☁️カードから）。'); return; }
+    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「11.メンバー」タブの☁️カードから）。'); return; }
     var input = document.getElementById('cloudGroupNameInput');
     var name = ((input && input.value) || '').trim() || '家族グループ';
     var gid = newUuid();
@@ -15575,7 +16695,7 @@ function sharePoseResultImage() {
   };
 
   window.cloudJoinGroup = async function () {
-    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「10.メンバー」タブの☁️カードから）。'); return; }
+    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「11.メンバー」タブの☁️カードから）。'); return; }
     var input = document.getElementById('cloudJoinCodeInput');
     var code = ((input && input.value) || '').trim();
     if (!code) { alert('招待コードを入力してください。'); return; }
@@ -15601,7 +16721,7 @@ function sharePoseResultImage() {
   var btMemberLabels = {};
 
   window.cloudRenameGroup = async function (gid) {
-    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「10.メンバー」タブの☁️カードから）。'); return; }
+    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「11.メンバー」タブの☁️カードから）。'); return; }
     var input = document.getElementById('btGroupRename-' + gid);
     var name = ((input && input.value) || '').trim();
     if (!name) { alert('グループ名を入力してください。'); return; }
@@ -15612,7 +16732,7 @@ function sharePoseResultImage() {
   };
 
   window.cloudRemoveMember = async function (gid, uid) {
-    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「10.メンバー」タブの☁️カードから）。'); return; }
+    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「11.メンバー」タブの☁️カードから）。'); return; }
     if (uid === cloudUser.id) { alert('オーナー自身は外せません。'); return; }
     var label = btMemberLabels[gid + ':' + uid] || 'このメンバー';
     if (!confirm('「' + label + '」をこのグループから外しますか？\n外すと、その人はこのグループの進捗を見られなくなります。')) return;
@@ -15623,7 +16743,7 @@ function sharePoseResultImage() {
   };
 
   window.cloudDisbandGroup = async function (gid) {
-    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「10.メンバー」タブの☁️カードから）。'); return; }
+    if (!sb || !cloudUser) { alert('先にGoogleでログインしてください（「11.メンバー」タブの☁️カードから）。'); return; }
     var gname = 'このグループ';
     try {
       var gRes = await sb.from('groups').select('name').eq('id', gid).maybeSingle();
@@ -15685,7 +16805,7 @@ function sharePoseResultImage() {
       return;
     }
     if (!cloudUser) {
-      var msg = '<div style="font-size:0.78rem;color:var(--text-secondary);">ログインすると家族の進捗が見られます。「10.メンバー」タブの「☁️ クラウド保存＆家族グループ共有」カードからGoogleでログインしてください。</div>';
+      var msg = '<div style="font-size:0.78rem;color:var(--text-secondary);">ログインすると家族の進捗が見られます。「11.メンバー」タブの「☁️ クラウド保存＆家族グループ共有」カードからGoogleでログインしてください。</div>';
       pc.innerHTML = msg;
       gc.innerHTML = '<div style="font-size:0.78rem;color:var(--text-secondary);">ログインすると、グループを作ったり、招待コードで参加したりできます。上の「☁️ クラウド保存＆家族グループ共有」カードからGoogleでログインしてください。</div>';
       return;
