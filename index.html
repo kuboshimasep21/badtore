@@ -682,6 +682,28 @@
 
     .bt-string-tip b { color: var(--accent-highlight); }
 
+    .bt-string-knot { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 10px 12px; font-size: 0.88rem; margin: 0 0 6px; line-height: 1.6; }
+
+    .bt-string-knot .bt-knot-head { font-weight: 800; color: var(--accent-highlight); margin-bottom: 6px; }
+
+    .bt-string-knot svg { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto 8px; }
+
+    .bt-string-knot ol { margin: 0; padding-left: 1.3em; }
+
+    .bt-string-knot li { margin: 2px 0; }
+
+    .bts-knot-line { stroke: var(--text-secondary); stroke-width: 3; fill: none; stroke-linecap: round; }
+
+    .bts-knot-work { stroke: var(--accent-highlight); stroke-width: 3; fill: none; stroke-linecap: round; }
+
+    .bts-knot-frame { stroke: var(--text-secondary); stroke-width: 6; stroke-linecap: round; }
+
+    .bts-knot-blob { fill: var(--accent-highlight); }
+
+    .bts-knot-lab { fill: var(--text-secondary); font-size: 10px; font-weight: 700; text-anchor: middle; }
+
+    .bts-knot-num { fill: var(--accent-highlight); font-size: 12px; font-weight: 800; }
+
     .bt-string-holes-now { font-size: 0.9rem; font-weight: 700; margin: 8px 0 0; }
 
     .bt-string-chip { display: inline-block; background: var(--accent-primary); color: #020617; border-radius: 8px; padding: 2px 9px; margin: 2px 3px 2px 0; font-size: 0.88rem; }
@@ -3477,6 +3499,8 @@
 
         <p class="bt-string-tip" id="btStringStepTip" hidden></p>
 
+        <div class="bt-string-knot" id="btStringKnot" hidden></div>
+
         <p class="bt-string-holes-now" id="btStringHolesNow"></p>
 
         <div class="bt-string-progress-row"><div class="bt-string-bar"><i id="btStringBarFill"></i></div><span class="bt-string-count" id="btStringCount"></span></div>
@@ -3671,6 +3695,122 @@
 
               SKIP_CROSS = "A12・A10", WARN_CROSS = ["A12", "A10"];
 
+          var SVG_TIEOFF =
+
+            '<svg viewBox="0 0 360 116" role="img" aria-label="パーネルノットの図">' +
+
+            '<text class="bts-knot-num" x="8" y="14">1</text>' +
+
+            '<line class="bts-knot-line" x1="8" y1="48" x2="112" y2="48"/>' +
+
+            '<path class="bts-knot-work" d="M34 96 L54 60"/>' +
+
+            '<circle class="bts-knot-work" cx="60" cy="48" r="11"/>' +
+
+            '<path class="bts-knot-work" d="M68 56 L86 92"/>' +
+
+            '<text class="bts-knot-lab" x="60" y="110">輪を作る</text>' +
+
+            '<text class="bts-knot-num" x="128" y="14">2</text>' +
+
+            '<line class="bts-knot-line" x1="128" y1="48" x2="232" y2="48"/>' +
+
+            '<path class="bts-knot-work" d="M154 96 L174 60"/>' +
+
+            '<circle class="bts-knot-work" cx="180" cy="48" r="11"/>' +
+
+            '<circle class="bts-knot-work" cx="180" cy="48" r="17"/>' +
+
+            '<path class="bts-knot-work" d="M188 56 L206 92"/>' +
+
+            '<text class="bts-knot-lab" x="180" y="110">糸端を2回通す</text>' +
+
+            '<text class="bts-knot-num" x="248" y="14">3</text>' +
+
+            '<line class="bts-knot-line" x1="248" y1="48" x2="352" y2="48"/>' +
+
+            '<circle class="bts-knot-blob" cx="300" cy="48" r="6"/>' +
+
+            '<path class="bts-knot-work" d="M305 53 L316 66"/>' +
+
+            '<text class="bts-knot-lab" x="330" y="70">5mm</text>' +
+
+            '<text class="bts-knot-lab" x="300" y="110">締めて5mm残して切る</text>' +
+
+            '</svg>';
+
+          var KNOT_TIEOFF =
+
+            '<div class="bt-knot-head">結び方：パーネルノット</div>' + SVG_TIEOFF +
+
+            '<ol>' +
+
+            '<li>結ぶ間は、最後の糸を<strong>クランプで保持</strong>したままにします。</li>' +
+
+            '<li>糸端を、隣の張ってある糸に沿わせて輪を作り、その輪の中に糸端を<strong>2回</strong>通します。</li>' +
+
+            '<li>糸端を引いて結び目を<strong>グロメットの根元まで滑らせて</strong>から締めます。締める時はペンチで<strong>結び目に近い側</strong>を持ちます（離れた所を持つと糸を傷つけます）。</li>' +
+
+            '<li>余り糸は<strong>5mmほど残して</strong>切ります。</li>' +
+
+            '</ol>';
+
+          var SVG_START =
+
+            '<svg viewBox="0 0 360 116" role="img" aria-label="スターティングノットの図">' +
+
+            '<text class="bts-knot-num" x="8" y="14">1</text>' +
+
+            '<line class="bts-knot-frame" x1="8" y1="26" x2="53" y2="26"/>' +
+
+            '<line class="bts-knot-frame" x1="67" y1="26" x2="112" y2="26"/>' +
+
+            '<path class="bts-knot-work" d="M56 26 L56 86 M64 26 L64 86"/>' +
+
+            '<text class="bts-knot-lab" x="60" y="110">糸端を二重にする</text>' +
+
+            '<text class="bts-knot-num" x="128" y="14">2</text>' +
+
+            '<line class="bts-knot-frame" x1="128" y1="26" x2="173" y2="26"/>' +
+
+            '<line class="bts-knot-frame" x1="187" y1="26" x2="232" y2="26"/>' +
+
+            '<path class="bts-knot-work" d="M180 27 L180 47"/>' +
+
+            '<circle class="bts-knot-work" cx="180" cy="60" r="13"/>' +
+
+            '<path class="bts-knot-work" d="M174 70 L169 94 M186 70 L192 94"/>' +
+
+            '<text class="bts-knot-lab" x="180" y="110">太めに結ぶ</text>' +
+
+            '<text class="bts-knot-num" x="248" y="14">3</text>' +
+
+            '<line class="bts-knot-frame" x1="248" y1="26" x2="293" y2="26"/>' +
+
+            '<line class="bts-knot-frame" x1="307" y1="26" x2="352" y2="26"/>' +
+
+            '<circle class="bts-knot-blob" cx="300" cy="38" r="9"/>' +
+
+            '<path class="bts-knot-work" d="M308 42 L342 80"/>' +
+
+            '<text class="bts-knot-lab" x="300" y="110">穴に引き込まれない大きさに</text>' +
+
+            '</svg>';
+
+          var KNOT_START =
+
+            '<div class="bt-knot-head">結び方：スターティングノット</div>' + SVG_START +
+
+            '<ol>' +
+
+            '<li>糸端を<strong>二重（2つ折り）</strong>にして、太めの結び目を作ります。</li>' +
+
+            '<li>結び目が <strong>B6 の穴より大きく</strong>なるのが目安です。クロス1本目を引いても、穴に引き込まれません。</li>' +
+
+            '<li>結んだら糸を<strong>クランプで保持</strong>して、次のステップ（B9）から編み始めます。</li>' +
+
+            '</ol>';
+
           function btStrBuildSteps(r) {
 
             return [
@@ -3747,15 +3887,21 @@
 
             { phase: "メイン（縦）", cls: "main", title: "⑨ B10 → B8で結ぶ",
 
-              body: "最後は <strong>B8</strong> へ通して、そこで結びます（両側とも）。結び方は<strong>ダブルハーフヒッチ</strong>：輪を2回作り、1回ずつしっかり締めます。これでメイン完成です。",
+              body: "最後は <strong>B8</strong> へ通して、そこで結びます（両側とも）。結び方は<strong>パーネルノット</strong>です（下の図）。これでメイン完成です。",
 
-              tip: "結び目をペンチで引いて締めてから、余り糸を少し残して切ります。",
+              tip: "結ぶ間はクランプで糸を保持したまま。離すのは、結び目が締まってからです。",
+
+              knot: KNOT_TIEOFF,
 
               hot: ["B8"], done: ["TOP", "B9", "B12", O1, O2, "B10"], mains: 11, crosses: 0, holesText: ["B8で結ぶ（両側）"] },
 
             { phase: "クロス（横）", cls: "cross", title: "① B6でスターティングノット",
 
-              body: "クロス糸に切り替えます。まずシャフト側の <strong>B6</strong> で<strong>スターティングノット</strong>（大きめの結び目）を作ります。ここがクロスの起点です。",
+              body: "クロス糸に切り替えます。まずシャフト側の <strong>B6</strong> で<strong>スターティングノット</strong>（大きめの結び目）を作ります。ここがクロスの起点です。作り方は下の図を見てください。",
+
+              tip: "結び目が小さいと、クロスを引いた時に穴へ引き込まれてしまいます。",
+
+              knot: KNOT_START,
 
               hot: ["B6"], done: ["TOP", "B9", "B12", O1, O2, "B10", "B8"], mains: 11, crosses: 0, holesText: ["B6で結び目"] },
 
@@ -3783,7 +3929,11 @@
 
             { phase: "クロス（横）", cls: "cross", title: "⑤ A5で結んで終了",
 
-              body: "<strong>A5</strong> へ通して結びます。結び目をペンチで引いて締め、余り糸を少し残して切ります。",
+              body: "<strong>A5</strong> へ通して、メインの時と同じ<strong>パーネルノット</strong>で結びます（下の図）。",
+
+              tip: "余り糸は5mmほど残して切ります。短く切りすぎると、結び目がほどける原因になります。",
+
+              knot: KNOT_TIEOFF,
 
               hot: ["A5"], done: ["TOP", "B12", O1, O2, "B10", "B8", "B6", "B9", LC], mains: 11, crosses: 13, holesText: ["A5で結ぶ"] },
 
@@ -3806,6 +3956,8 @@
           var phaseEl = document.getElementById('btStringPhase'), titleEl = document.getElementById('btStringStepTitle'),
 
               bodyEl = document.getElementById('btStringStepBody'), tipEl = document.getElementById('btStringStepTip'),
+
+              knotEl = document.getElementById('btStringKnot'),
 
               holesEl = document.getElementById('btStringHolesNow'), barEl = document.getElementById('btStringBarFill'),
 
@@ -3846,6 +3998,8 @@
             titleEl.textContent = s.title; bodyEl.innerHTML = s.body;
 
             if (s.tip) { tipEl.hidden = false; tipEl.innerHTML = '<b>注意：</b>' + s.tip; } else tipEl.hidden = true;
+
+            if (s.knot) { knotEl.hidden = false; knotEl.innerHTML = s.knot; } else { knotEl.hidden = true; knotEl.innerHTML = ''; }
 
             if (s.holesText) { holesEl.innerHTML = '今の位置：' + s.holesText.map(function (h) { return '<span class="bt-string-chip">' + h + '</span>'; }).join(''); }
 
