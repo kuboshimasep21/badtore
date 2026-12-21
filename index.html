@@ -754,6 +754,10 @@
 
     .bts-str-dim { opacity: .14; }
 
+    .bts-out { fill: none; }
+
+    .bts-tip { fill: var(--accent-highlight); stroke: #fff; stroke-width: 1.5; pointer-events: none; }
+
     .bts-hole { fill: var(--bg-card); stroke: var(--text-secondary); stroke-width: 1.6; }
 
     .bts-hole.done { fill: var(--text-secondary); stroke: var(--text-secondary); opacity: .55; }
@@ -3465,9 +3469,13 @@
 
             <text class="bts-side-lab" x="180" y="18" text-anchor="middle">ヘッド側（上）＝ A</text>
 
+            <g id="btStringOutside"></g>
+
             <g id="btStringHoles"></g>
 
             <g id="btStringPulses"></g>
+
+            <g id="btStringTips"></g>
 
             <g id="btStringLabels"></g>
 
@@ -3689,6 +3697,78 @@
 
           }
 
+          var outsideG = document.getElementById('btStringOutside'),
+
+              tipsG = document.getElementById('btStringTips');
+
+          // メイン仕上げの外側経路（B9→B12→A16→A14→B10→B8）。左右それぞれ、区間（穴から穴）ごとにパスを作る。
+
+          // 経路はフレームの外側に少し膨らませた2次ベジェで描く（糸が外側を回る様子）。
+
+          var OUT_ROUTE = ["B9", "B12", "A16", "A14", "B10", "B8"];
+
+          var outsideSegs = [];
+
+          function btStrBez(p0, pc, p2, t) {
+
+            var u = 1 - t;
+
+            return { x: u * u * p0.x + 2 * u * t * pc.x + t * t * p2.x,
+
+                     y: u * u * p0.y + 2 * u * t * pc.y + t * t * p2.y };
+
+          }
+
+          [0, 1].forEach(function (side) {
+
+            for (var si = 0; si < OUT_ROUTE.length - 1; si++) {
+
+              (function () {
+
+                var pa = holeEls[OUT_ROUTE[si]][side].p, pb = holeEls[OUT_ROUTE[si + 1]][side].p;
+
+                var mx = (pa.x + pb.x) / 2, my = (pa.y + pb.y) / 2;
+
+                var vx = mx - CX, vy = my - CY, vl = Math.sqrt(vx * vx + vy * vy) || 1;
+
+                var chord = Math.sqrt(Math.pow(pb.x - pa.x, 2) + Math.pow(pb.y - pa.y, 2));
+
+                var bow = chord * 0.22 + 3;
+
+                var pc = { x: mx + vx / vl * bow, y: my + vy / vl * bow };
+
+                var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+
+                path.setAttribute('d', 'M' + pa.x + ' ' + pa.y + ' Q' + pc.x.toFixed(1) + ' ' + pc.y.toFixed(1) + ' ' + pb.x + ' ' + pb.y);
+
+                path.setAttribute('class', 'bts-str-m bts-out bts-str-dim');
+
+                outsideG.appendChild(path);
+
+                // 弧の長さはサンプリングで近似（ブラウザの geometry API に依存しない）
+
+                var len = 0, prevP = btStrBez(pa, pc, pb, 0), q, curP;
+
+                for (q = 1; q <= 16; q++) {
+
+                  curP = btStrBez(pa, pc, pb, q / 16);
+
+                  len += Math.sqrt(Math.pow(curP.x - prevP.x, 2) + Math.pow(curP.y - prevP.y, 2));
+
+                  prevP = curP;
+
+                }
+
+                outsideSegs.push({ el: path, side: side, seg: si, len: len,
+
+                  pt: function (f) { return btStrBez(pa, pc, pb, f); } });
+
+              })();
+
+            }
+
+          });
+
           var mainOrder = [5, 4, 6, 3, 7, 2, 8, 1, 9, 0, 10];
 
           var SKIP_MAIN = "A7・A9・A11", WARN_MAIN = ["A7"], O1 = "A16", O2 = "A14", LC = "A7",
@@ -3865,7 +3945,7 @@
 
               body: "ここからがメインの仕上げの回し方です。B9まで来たら、次は外側を回って <strong>B12</strong> へ通します。左右とも同じです。",
 
-              hot: ["B12"], done: ["TOP", "B9"], mains: 11, crosses: 0, holesText: ["B12（両側）"] },
+              hot: ["B12"], done: ["TOP", "B9"], mains: 11, crosses: 0, out: 1, holesText: ["B12（両側）"] },
 
             { phase: "メイン（縦）", cls: "main", title: "⑥ B12 → " + O1 + "へ",
 
@@ -3873,19 +3953,19 @@
 
               tip: "糸はフレームの外側に沿わせて真っ直ぐ引き上げる。内側で糸が交差するとテンションが抜ける",
 
-              hot: [O1], done: ["TOP", "B9", "B12"], mains: 11, crosses: 0, holesText: [O1 + "（両側）"] },
+              hot: [O1], done: ["TOP", "B9", "B12"], mains: 11, crosses: 0, out: 2, holesText: [O1 + "（両側）"] },
 
             { phase: "メイン（縦）", cls: "main", title: "⑦ " + O1 + " → " + O2 + "へ",
 
               body: O1 + "の次は1つ戻って <strong>" + O2 + "</strong> へ通します。",
 
-              hot: [O2], done: ["TOP", "B9", "B12", O1], mains: 11, crosses: 0, holesText: [O2 + "（両側）"] },
+              hot: [O2], done: ["TOP", "B9", "B12", O1], mains: 11, crosses: 0, out: 3, holesText: [O2 + "（両側）"] },
 
             { phase: "メイン（縦）", cls: "main", title: "⑧ " + O2 + " → B10へ",
 
               body: O2 + "から下へ回して <strong>B10</strong> へ通します。",
 
-              hot: ["B10"], done: ["TOP", "B9", "B12", O1, O2], mains: 11, crosses: 0, holesText: ["B10（両側）"] },
+              hot: ["B10"], done: ["TOP", "B9", "B12", O1, O2], mains: 11, crosses: 0, out: 4, holesText: ["B10（両側）"] },
 
             { phase: "メイン（縦）", cls: "main", title: "⑨ B10 → B8で結ぶ",
 
@@ -3895,7 +3975,7 @@
 
               knot: KNOT_TIEOFF,
 
-              hot: ["B8"], done: ["TOP", "B9", "B12", O1, O2, "B10"], mains: 11, crosses: 0, holesText: ["B8で結ぶ（両側）"] },
+              hot: ["B8"], done: ["TOP", "B9", "B12", O1, O2, "B10"], mains: 11, crosses: 0, out: 5, holesText: ["B8で結ぶ（両側）"] },
 
             { phase: "クロス（横）", cls: "cross", title: "① B6でスターティングノット",
 
@@ -3905,7 +3985,7 @@
 
               knot: KNOT_START,
 
-              hot: ["B6"], done: ["TOP", "B9", "B12", O1, O2, "B10", "B8"], mains: 11, crosses: 0, holesText: ["B6で結び目"] },
+              hot: ["B6"], done: ["TOP", "B9", "B12", O1, O2, "B10", "B8"], mains: 11, crosses: 0, out: 5, holesText: ["B6で結び目"] },
 
             { phase: "クロス（横）", cls: "cross", title: "② B9から編み始める（上へ進む）",
 
@@ -3913,7 +3993,7 @@
 
               tip: "「1本先に通してから、手前の1本を引く」と摩擦が少なく、糸も傷みにくいです。クロスは1本ずつ通して引く。まとめて編んでから引くと摩擦でテンションが落ちる。",
 
-              hot: ["B9"], done: ["TOP", "B12", O1, O2, "B10", "B8", "B6"], mains: 11, crosses: 1, holesText: ["B9から開始"] },
+              hot: ["B9"], done: ["TOP", "B12", O1, O2, "B10", "B8", "B6"], mains: 11, crosses: 1, out: 5, holesText: ["B9から開始"] },
 
             { phase: "クロス（横）", cls: "cross", title: "③ 上へ1本ずつ進める（飛ばす穴に注意）",
 
@@ -3921,13 +4001,13 @@
 
               tip: "編み間違いは後から直せません。3〜4本ごとに面を見て、上下が交互になっているかチェックを。",
 
-              hot: [LC], warn: WARN_CROSS, done: ["TOP", "B12", O1, O2, "B10", "B8", "B6", "B9"], mains: 11, crosses: 8, holesText: [SKIP_CROSS + " は飛ばす"] },
+              hot: [LC], warn: WARN_CROSS, done: ["TOP", "B12", O1, O2, "B10", "B8", "B6", "B9"], mains: 11, crosses: 8, out: 5, holesText: [SKIP_CROSS + " は飛ばす"] },
 
             { phase: "クロス（横）", cls: "cross", title: "④ " + LC + "まで張る",
 
               body: "最後のクロスは <strong>" + LC + "</strong> まで。ここまで来たら残りは結びだけです。",
 
-              hot: [LC], done: ["TOP", "B12", O1, O2, "B10", "B8", "B6", "B9"], mains: 11, crosses: 13, holesText: [LC + "（最終）"] },
+              hot: [LC], done: ["TOP", "B12", O1, O2, "B10", "B8", "B6", "B9"], mains: 11, crosses: 13, out: 5, holesText: [LC + "（最終）"] },
 
             { phase: "クロス（横）", cls: "cross", title: "⑤ A5で結んで終了",
 
@@ -3937,7 +4017,7 @@
 
               knot: KNOT_TIEOFF,
 
-              hot: ["A5"], done: ["TOP", "B12", O1, O2, "B10", "B8", "B6", "B9", LC], mains: 11, crosses: 13, holesText: ["A5で結ぶ"] },
+              hot: ["A5"], done: ["TOP", "B12", O1, O2, "B10", "B8", "B6", "B9", LC], mains: 11, crosses: 13, out: 5, holesText: ["A5で結ぶ"] },
 
             { phase: "仕上げ", cls: "", title: "仕上げ確認",
 
@@ -3945,7 +4025,7 @@
 
               tip: "最初は1〜2時間かかって普通です。次はもっと速くなります。",
 
-              hot: [], done: ["TOP", "B12", O1, O2, "B10", "B8", "B6", "B9", LC, "A5"], mains: 11, crosses: 13 }
+              hot: [], done: ["TOP", "B12", O1, O2, "B10", "B8", "B6", "B9", LC, "A5"], mains: 11, crosses: 13, out: 5 }
 
             ];
 
@@ -3989,11 +4069,121 @@
 
           }
 
-          function btStrRender() {
+          // --- 糸が伸びていくアニメーション ---
+
+          // btStrShown = 画面に表示済みの本数。btStrRender(true) かつ「1つだけ進んだ」時だけ、
+
+          // 新しく増えた糸を始点→終点の向きに伸ばして描く。戻る・ジャンプ・機種切替では即時表示。
+
+          var btStrShown = { idx: -1, mains: 0, crosses: 0, out: 0 };
+
+          var btStrRaf = null, btStrAnimEls = [], btStrAnimToken = 0;
+
+          var btStrReduced = false;
+
+          try { btStrReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { btStrReduced = false; }
+
+          function btStrLineGeom(el, flip) {
+
+            var x1 = parseFloat(el.getAttribute('x1')), y1 = parseFloat(el.getAttribute('y1')),
+
+                x2 = parseFloat(el.getAttribute('x2')), y2 = parseFloat(el.getAttribute('y2'));
+
+            return { len: Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2)),
+
+              pt: function (f) { var t = flip ? 1 - f : f; return { x: x1 + (x2 - x1) * t, y: y1 + (y2 - y1) * t }; } };
+
+          }
+
+          function btStrCancelAnim() {
+
+            btStrAnimToken++;
+
+            if (btStrRaf !== null && typeof cancelAnimationFrame === 'function') { try { cancelAnimationFrame(btStrRaf); } catch (e) {} }
+
+            btStrRaf = null;
+
+            btStrAnimEls.forEach(function (el) { el.removeAttribute('stroke-dasharray'); el.removeAttribute('stroke-dashoffset'); });
+
+            btStrAnimEls = [];
+
+            if (tipsG) tipsG.innerHTML = '';
+
+          }
+
+          function btStrRunAnim(items) {
+
+            if (!items.length || typeof requestAnimationFrame !== 'function') return;
+
+            var token = ++btStrAnimToken, DUR = 850, t0 = null;
+
+            items.forEach(function (it) {
+
+              it.el.setAttribute('stroke-dasharray', it.len.toFixed(1));
+
+              it.el.setAttribute('stroke-dashoffset', it.len.toFixed(1));
+
+              var tip = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+
+              tip.setAttribute('r', 4); tip.setAttribute('class', 'bts-tip');
+
+              var p0 = it.pt(0); tip.setAttribute('cx', p0.x); tip.setAttribute('cy', p0.y);
+
+              tipsG.appendChild(tip); it.tip = tip;
+
+              btStrAnimEls.push(it.el);
+
+            });
+
+            function frame(ts) {
+
+              if (token !== btStrAnimToken) return;
+
+              if (t0 === null) t0 = ts;
+
+              var t = Math.min(1, Math.max(0, (ts - t0) / DUR));
+
+              var e = 1 - Math.pow(1 - t, 2);
+
+              items.forEach(function (it) {
+
+                it.el.setAttribute('stroke-dashoffset', (it.len * (1 - e)).toFixed(1));
+
+                if (it.tip) { var p = it.pt(e); it.tip.setAttribute('cx', p.x); it.tip.setAttribute('cy', p.y); }
+
+              });
+
+              if (t < 1) { btStrRaf = requestAnimationFrame(frame); }
+
+              else {
+
+                btStrRaf = null;
+
+                items.forEach(function (it) {
+
+                  it.el.removeAttribute('stroke-dasharray'); it.el.removeAttribute('stroke-dashoffset');
+
+                  if (it.tip && it.tip.parentNode) it.tip.parentNode.removeChild(it.tip);
+
+                });
+
+                btStrAnimEls = [];
+
+              }
+
+            }
+
+            btStrRaf = requestAnimationFrame(frame);
+
+          }
+
+          function btStrRender(animate) {
 
             var s = STEPS[cur];
 
             if (!s) return;
+
+            btStrCancelAnim();
 
             phaseEl.textContent = s.phase; phaseEl.className = 'bt-string-phase ' + s.cls;
 
@@ -4047,9 +4237,25 @@
 
             });
 
+            var prevShown = btStrShown, newItems = [];
+
+            var doAnim = !!animate && !btStrReduced && prevShown.idx >= 0 && cur === prevShown.idx + 1 &&
+
+              s.mains >= prevShown.mains && s.crosses >= prevShown.crosses && (s.out || 0) >= prevShown.out;
+
             mainOrder.forEach(function (lineIdx, order) {
 
-              mainLines[lineIdx].setAttribute('class', order < s.mains ? 'bts-str-m' : 'bts-str-m bts-str-dim');
+              var on = order < s.mains;
+
+              mainLines[lineIdx].setAttribute('class', on ? 'bts-str-m' : 'bts-str-m bts-str-dim');
+
+              if (doAnim && on && order >= prevShown.mains) {
+
+                var gm = btStrLineGeom(mainLines[lineIdx], false);
+
+                newItems.push({ el: mainLines[lineIdx], len: gm.len, pt: gm.pt });
+
+              }
 
             });
 
@@ -4057,9 +4263,35 @@
 
               var fromBottom = crossLines.length - 1 - idx;
 
-              l.setAttribute('class', fromBottom < s.crosses ? 'bts-str-c' : 'bts-str-c bts-str-dim');
+              var onC = fromBottom < s.crosses;
+
+              l.setAttribute('class', onC ? 'bts-str-c' : 'bts-str-c bts-str-dim');
+
+              if (doAnim && onC && fromBottom >= prevShown.crosses) {
+
+                // 編む向きらしく、段ごとに左右を交互に（偶数段は左→右、奇数段は右→左）
+
+                var gc = btStrLineGeom(l, fromBottom % 2 === 1);
+
+                newItems.push({ el: l, len: gc.len, pt: gc.pt });
+
+              }
 
             });
+
+            outsideSegs.forEach(function (sg) {
+
+              var onO = sg.seg < (s.out || 0);
+
+              sg.el.setAttribute('class', onO ? 'bts-str-m bts-out' : 'bts-str-m bts-out bts-str-dim');
+
+              if (doAnim && onO && sg.seg >= prevShown.out) newItems.push({ el: sg.el, len: sg.len, pt: sg.pt });
+
+            });
+
+            btStrShown = { idx: cur, mains: s.mains, crosses: s.crosses, out: s.out || 0 };
+
+            if (doAnim && newItems.length) btStrRunAnim(newItems);
 
             Array.prototype.forEach.call(listEl.children, function (li, idx) {
 
@@ -4069,7 +4301,7 @@
 
           }
 
-          function btStrGo(idx) { cur = Math.max(0, Math.min(STEPS.length - 1, idx)); btStrRender(); }
+          function btStrGo(idx, animate) { cur = Math.max(0, Math.min(STEPS.length - 1, idx)); btStrRender(animate); }
 
           function btStrStopAuto() {
 
@@ -4083,7 +4315,7 @@
 
             btStrStopAuto();
 
-            if (cur === STEPS.length - 1) btStrGo(0); else btStrGo(cur + 1);
+            if (cur === STEPS.length - 1) btStrGo(0); else btStrGo(cur + 1, true);
 
           });
 
@@ -4105,7 +4337,7 @@
 
               if (cur >= STEPS.length - 1) { btStrStopAuto(); return; }
 
-              cur++; btStrRender();
+              btStrGo(cur + 1, true);
 
             }, 6000);
 
@@ -4121,7 +4353,7 @@
 
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
-            if (e.key === 'ArrowRight') { btStrStopAuto(); if (cur < STEPS.length - 1) btStrGo(cur + 1); }
+            if (e.key === 'ArrowRight') { btStrStopAuto(); if (cur < STEPS.length - 1) btStrGo(cur + 1, true); }
 
             if (e.key === 'ArrowLeft') { btStrStopAuto(); btStrGo(cur - 1); }
 
