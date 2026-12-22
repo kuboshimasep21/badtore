@@ -620,17 +620,17 @@
 
     /* ===== ガット張りガイダンス（tab-stringing） ===== */
 
-    .bt-string-desc { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.6; }
+        <p class="bt-string-desc">ヨネックス公式資料で「通し順」と「テンション範囲」の両方を確認できた機種だけを載せています（2本張り）。プルダウンで機種と重さを選ぶと、その機種の通し順に切り替わります。「次へ」を押すたびに、今通す穴が黄色く光ります。図は模式図です（左右対称）。</p>
 
     .bt-string-picker { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 
-    .bt-string-picker .btn { flex: 1 1 140px; min-height: 3rem; font-size: 0.95rem; flex-direction: column; gap: 2px; padding: 10px 12px; }
+    .bt-string-sel { flex: 1 1 210px; display: flex; flex-direction: column; gap: 4px; }
 
-    .bt-string-picker .btn small { color: var(--text-secondary); font-weight: 600; font-size: 0.78rem; }
+    .bt-string-sel.weight { flex: 0 1 180px; }
 
-    .bt-string-picker .btn.on { background: var(--accent-primary); color: #020617; border-color: transparent; }
+    .bt-string-sel label { font-size: 0.8rem; color: var(--text-secondary); font-weight: 700; }
 
-    .bt-string-picker .btn.on small { color: #020617; opacity: 0.75; }
+    .bt-string-sel select { width: 100%; min-height: 3rem; font-size: 0.95rem; font-weight: 700; border: 1px solid var(--border-subtle); border-radius: 10px; background: var(--bg-card); color: var(--text-primary); padding: 8px 10px; font-family: inherit; }
 
     .bt-string-tension { display: flex; gap: 10px; flex-wrap: wrap; }
 
@@ -3391,7 +3391,25 @@
 
         <p class="bt-string-desc">99 PRO／77 PRO／ナノフレア800／アークセイバー11・11 PRO／アストロクス88S・88D 共通のヨネックス張り（2本張り）です。「次へ」を押すたびに、今通す穴が黄色く光ります。図は模式図です（左右対称）。</p>
 
-        <div class="bt-string-picker" id="btStringPicker" role="group" aria-label="ラケット選択"></div>
+        <div class="bt-string-picker" id="btStringPicker">
+
+          <div class="bt-string-sel">
+
+            <label for="btStringModelSel">ラケット（公式確認済みの機種のみ）</label>
+
+            <select id="btStringModelSel" aria-label="ラケット選択"></select>
+
+          </div>
+
+          <div class="bt-string-sel weight">
+
+            <label for="btStringWeightSel">重さ</label>
+
+            <select id="btStringWeightSel" aria-label="重さ選択"></select>
+
+          </div>
+
+        </div>
 
         <div class="bt-string-tension">
 
@@ -3557,17 +3575,31 @@
 
             "A5": { a: 36, label: "A5", dx: 16, dy: -6 },
 
+            "A6": { a: 46, label: "A6", dx: 17, dy: -3 },
+
             "A7": { a: 56, label: "A7", dx: 18, dy: 0 },
+
+            "A8": { a: 65, label: "A8", dx: 18, dy: 1 },
+
+            "A9": { a: 75, label: "A9", dx: 18, dy: 1 },
 
             "A10": { a: 84, label: "A10", dx: 18, dy: 2 },
 
+            "A11": { a: 95, label: "A11", dx: 18, dy: 3 },
+
             "A12": { a: 106, label: "A12", dx: 18, dy: 4 },
 
+            "A13": { a: 116, label: "A13", dx: 19, dy: 5 },
+
             "A14": { a: 126, label: "A14", dx: 18, dy: 6 },
+
+            "A15": { a: 133, label: "A15", dx: 19, dy: 8 },
 
             "A16": { a: 140, label: "A16", dx: 20, dy: 10 },
 
             "B12": { bx: 70, row: 1, label: "B12" },
+
+            "B14": { bx: 92, row: 0, label: "B14" },
 
             "B10": { bx: 48, row: 0, label: "B10" },
 
@@ -3579,7 +3611,6 @@
 
           };
 
-          var HOLE_KEYS = ["TOP", "A5", "A7", "A10", "A12", "A14", "A16", "B12", "B10", "B9", "B8", "B6"];
 
           var CX = 180, CY = 185, RX = 128, RY = 158;
 
@@ -3651,13 +3682,21 @@
 
           }
 
-          HOLE_KEYS.forEach(function (k) {
+          function btStrBuildHoles(keys) {
 
-            if (k === 'TOP' || k === 'B6') { btStrAddHole(k, false); }
+            holesG.innerHTML = ''; labelsG.innerHTML = ''; pulsesG.innerHTML = '';
 
-            else { btStrAddHole(k, false); btStrAddHole(k, true); }
+            holeEls = {};
 
-          });
+            keys.forEach(function (k) {
+
+              if (k === 'TOP' || k === 'B6') { btStrAddHole(k, false); }
+
+              else { btStrAddHole(k, false); btStrAddHole(k, true); }
+
+            });
+
+          }
 
           var sm = document.getElementById('btStringStringsM'), sc = document.getElementById('btStringStringsC');
 
@@ -3681,21 +3720,31 @@
 
           }
 
-          for (i = 0; i < 13; i++) {
+          function btStrBuildCrossLines(n) {
 
-            var y = 62 + i * 20.5;
+            while (sc.firstChild) sc.removeChild(sc.firstChild);
 
-            var dx = Math.sqrt(Math.max(0, 1 - Math.pow((y - CY) / 147, 2))) * 117;
+            crossLines = [];
 
-            ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            for (var ci = 0; ci < n; ci++) {
 
-            ln.setAttribute('y1', y); ln.setAttribute('y2', y);
+              var yy = 62 + ci * (246 / (n - 1));
 
-            ln.setAttribute('x1', CX - dx + 4); ln.setAttribute('x2', CX + dx - 4);
+              var ddx = Math.sqrt(Math.max(0, 1 - Math.pow((yy - CY) / 147, 2))) * 117;
 
-            ln.setAttribute('class', 'bts-str-c bts-str-dim'); sc.appendChild(ln); crossLines.push(ln);
+              var cl = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+
+              cl.setAttribute('y1', yy); cl.setAttribute('y2', yy);
+
+              cl.setAttribute('x1', CX - ddx + 4); cl.setAttribute('x2', CX + ddx - 4);
+
+              cl.setAttribute('class', 'bts-str-c bts-str-dim'); sc.appendChild(cl); crossLines.push(cl);
+
+            }
 
           }
+
+          btStrBuildCrossLines(13);
 
           var outsideG = document.getElementById('btStringOutside'),
 
@@ -3704,8 +3753,6 @@
           // メイン仕上げの外側経路（B9→B12→A16→A14→B10→B8）。左右それぞれ、区間（穴から穴）ごとにパスを作る。
 
           // 経路はフレームの外側に少し膨らませた2次ベジェで描く（糸が外側を回る様子）。
-
-          var OUT_ROUTE = ["B9", "B12", "A16", "A14", "B10", "B8"];
 
           var outsideSegs = [];
 
@@ -3719,61 +3766,70 @@
 
           }
 
-          [0, 1].forEach(function (side) {
+          // メイン仕上げの外側経路。routeKeys = [メインの最終穴, ...外側の経路, 結び穴]。
 
-            for (var si = 0; si < OUT_ROUTE.length - 1; si++) {
+          // 経路はフレームの外側に少し膨らませた2次ベジェで描く（糸が外側を回る様子）。
 
-              (function () {
+          function btStrBuildOutside(routeKeys) {
 
-                var pa = holeEls[OUT_ROUTE[si]][side].p, pb = holeEls[OUT_ROUTE[si + 1]][side].p;
+            while (outsideG.firstChild) outsideG.removeChild(outsideG.firstChild);
 
-                var mx = (pa.x + pb.x) / 2, my = (pa.y + pb.y) / 2;
+            outsideSegs = [];
 
-                var vx = mx - CX, vy = my - CY, vl = Math.sqrt(vx * vx + vy * vy) || 1;
+            [0, 1].forEach(function (side) {
 
-                var chord = Math.sqrt(Math.pow(pb.x - pa.x, 2) + Math.pow(pb.y - pa.y, 2));
+              for (var si = 0; si < routeKeys.length - 1; si++) {
 
-                var bow = chord * 0.22 + 3;
+                (function () {
 
-                var pc = { x: mx + vx / vl * bow, y: my + vy / vl * bow };
+                  var pa = holeEls[routeKeys[si]][side].p, pb = holeEls[routeKeys[si + 1]][side].p;
 
-                var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                  var mx = (pa.x + pb.x) / 2, my = (pa.y + pb.y) / 2;
 
-                path.setAttribute('d', 'M' + pa.x + ' ' + pa.y + ' Q' + pc.x.toFixed(1) + ' ' + pc.y.toFixed(1) + ' ' + pb.x + ' ' + pb.y);
+                  var vx = mx - CX, vy = my - CY, vl = Math.sqrt(vx * vx + vy * vy) || 1;
 
-                path.setAttribute('class', 'bts-str-m bts-out bts-str-dim');
+                  var chord = Math.sqrt(Math.pow(pb.x - pa.x, 2) + Math.pow(pb.y - pa.y, 2));
 
-                outsideG.appendChild(path);
+                  var bow = chord * 0.22 + 3;
 
-                // 弧の長さはサンプリングで近似（ブラウザの geometry API に依存しない）
+                  var pc = { x: mx + vx / vl * bow, y: my + vy / vl * bow };
 
-                var len = 0, prevP = btStrBez(pa, pc, pb, 0), q, curP;
+                  var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
 
-                for (q = 1; q <= 16; q++) {
+                  path.setAttribute('d', 'M' + pa.x + ' ' + pa.y + ' Q' + pc.x.toFixed(1) + ' ' + pc.y.toFixed(1) + ' ' + pb.x + ' ' + pb.y);
 
-                  curP = btStrBez(pa, pc, pb, q / 16);
+                  path.setAttribute('class', 'bts-str-m bts-out bts-str-dim');
 
-                  len += Math.sqrt(Math.pow(curP.x - prevP.x, 2) + Math.pow(curP.y - prevP.y, 2));
+                  outsideG.appendChild(path);
 
-                  prevP = curP;
+                  // 弧の長さはサンプリングで近似（ブラウザの geometry API に依存しない）
 
-                }
+                  var len = 0, prevP = btStrBez(pa, pc, pb, 0), q, curP;
 
-                outsideSegs.push({ el: path, side: side, seg: si, len: len,
+                  for (q = 1; q <= 16; q++) {
 
-                  pt: function (f) { return btStrBez(pa, pc, pb, f); } });
+                    curP = btStrBez(pa, pc, pb, q / 16);
 
-              })();
+                    len += Math.sqrt(Math.pow(curP.x - prevP.x, 2) + Math.pow(curP.y - prevP.y, 2));
 
-            }
+                    prevP = curP;
 
-          });
+                  }
+
+                  outsideSegs.push({ el: path, side: side, seg: si, len: len,
+
+                    pt: function (f) { return btStrBez(pa, pc, pb, f); } });
+
+                })();
+
+              }
+
+            });
+
+          }
 
           var mainOrder = [5, 4, 6, 3, 7, 2, 8, 1, 9, 0, 10];
 
-          var SKIP_MAIN = "A7・A9・A11", WARN_MAIN = ["A7"], O1 = "A16", O2 = "A14", LC = "A7",
-
-              SKIP_CROSS = "A12・A10", WARN_CROSS = ["A12", "A10"];
 
           var SVG_TIEOFF =
 
@@ -3893,11 +3949,23 @@
 
           function btStrBuildSteps(r) {
 
+            var P = r.pattern, R = P.main_outer_route, MU = P.main_until, CU = P.cross_until,
+
+                CS = P.cross_start, CK = P.cross_knot, TO = P.main_tieoff, CT = P.cross_tieoff,
+
+                SKM = P.main_skip.join('・'), SKC = P.cross_skip.join('・'),
+
+                cTotal = crossLines.length, cMid = Math.max(1, Math.round(cTotal * 8 / 13)),
+
+                doneMain = ["TOP", MU, R[0], R[1], R[2], R[3], TO],
+
+                doneCross = ["TOP", R[0], R[1], R[2], R[3], TO, CK];
+
             return [
 
             { phase: "準備", cls: "", title: "テンションと糸を用意する",
 
-              body: "機械のテンションを設定します（上の欄で機種を選び、テンションを入力してください。横は縦の+10%で自動計算されます）。ガット10mを <strong>メイン約5.5m／クロス約4.5m</strong> に切って分けます。道具はニッパー・千枚通し・ラジオペンチ・ハサミ。",
+              body: "機械のテンションを設定します（上の欄で機種と重さを選び、テンションを入力してください。横は縦の+10%で自動計算されます）。ガット10mを <strong>メイン約5.5m／クロス約4.5m</strong> に切って分けます。道具はニッパー・千枚通し・ラジオペンチ・ハサミ。",
 
               tip: r.note,
 
@@ -3931,93 +3999,101 @@
 
               tip: "片側だけ先に進めるとフレームに片寄った力がかかります。必ず左右交互に。",
 
-              hot: ["B9"], done: ["TOP"], mains: 7, crosses: 0, holesText: ["下の穴 B9 まで"] },
+              hot: [MU], done: ["TOP"], mains: 7, crosses: 0, holesText: ["下の穴 " + MU + " まで"] },
 
-            { phase: "メイン（縦）", cls: "main", title: "④ B9まで張る（飛ばす穴に注意）",
+            { phase: "メイン（縦）", cls: "main", title: "④ " + MU + "まで張る" + (P.main_skip.length ? "（飛ばす穴に注意）" : ""),
 
-              body: "そのまま広げて、両側とも <strong>B9</strong> まで張ります。途中の <strong>" + SKIP_MAIN + " はメインを通さない共有ホール</strong>なので飛ばします（後でクロスと共用します）。",
+              body: P.main_skip.length ?
 
-              tip: "点線で光っているのが飛ばす穴です。ここにメインを入れてしまうと、後のクロスが通せなくなります。",
+                "そのまま広げて、両側とも <strong>" + MU + "</strong> まで張ります。途中の <strong>" + SKM + " はメインを通さない共有ホール</strong>なので飛ばします（後でクロスと共用します）。" :
 
-              hot: ["B9"], warn: WARN_MAIN, done: ["TOP"], mains: 11, crosses: 0, holesText: ["B9（両側）", SKIP_MAIN + " は飛ばす"] },
+                "そのまま広げて、両側とも <strong>" + MU + "</strong> まで張ります。この機種はメインで飛ばす穴はありません。",
 
-            { phase: "メイン（縦）", cls: "main", title: "⑤ B9の次は B12へ",
+              tip: P.main_skip.length ? "点線で光っているのが飛ばす穴です。ここにメインを入れてしまうと、後のクロスが通せなくなります。" : "",
 
-              body: "ここからがメインの仕上げの回し方です。B9まで来たら、次は外側を回って <strong>B12</strong> へ通します。左右とも同じです。",
+              hot: [MU], warn: P.main_skip.length ? P.main_skip : null, done: ["TOP"], mains: 11, crosses: 0, holesText: P.main_skip.length ? [MU + "（両側）", SKM + " は飛ばす"] : [MU + "（両側）"] },
 
-              hot: ["B12"], done: ["TOP", "B9"], mains: 11, crosses: 0, out: 1, holesText: ["B12（両側）"] },
+            { phase: "メイン（縦）", cls: "main", title: "⑤ " + MU + "の次は " + R[0] + "へ",
 
-            { phase: "メイン（縦）", cls: "main", title: "⑥ B12 → " + O1 + "へ",
+              body: "ここからがメインの仕上げの回し方です。" + MU + "まで来たら、次は外側を回って <strong>" + R[0] + "</strong> へ通します。左右とも同じです。",
 
-              body: "B12からフレームの外側を上がって <strong>" + O1 + "</strong> へ通します。",
+              hot: [R[0]], done: ["TOP", MU], mains: 11, crosses: 0, out: 1, holesText: [R[0] + "（両側）"] },
+
+            { phase: "メイン（縦）", cls: "main", title: "⑥ " + R[0] + " → " + R[1] + "へ",
+
+              body: R[0] + "からフレームの外側を上がって <strong>" + R[1] + "</strong> へ通します。",
 
               tip: "糸はフレームの外側に沿わせて真っ直ぐ引き上げる。内側で糸が交差するとテンションが抜ける",
 
-              hot: [O1], done: ["TOP", "B9", "B12"], mains: 11, crosses: 0, out: 2, holesText: [O1 + "（両側）"] },
+              hot: [R[1]], done: ["TOP", MU, R[0]], mains: 11, crosses: 0, out: 2, holesText: [R[1] + "（両側）"] },
 
-            { phase: "メイン（縦）", cls: "main", title: "⑦ " + O1 + " → " + O2 + "へ",
+            { phase: "メイン（縦）", cls: "main", title: "⑦ " + R[1] + " → " + R[2] + "へ",
 
-              body: O1 + "の次は1つ戻って <strong>" + O2 + "</strong> へ通します。",
+              body: R[1] + "の次は <strong>" + R[2] + "</strong> へ通します。",
 
-              hot: [O2], done: ["TOP", "B9", "B12", O1], mains: 11, crosses: 0, out: 3, holesText: [O2 + "（両側）"] },
+              hot: [R[2]], done: ["TOP", MU, R[0], R[1]], mains: 11, crosses: 0, out: 3, holesText: [R[2] + "（両側）"] },
 
-            { phase: "メイン（縦）", cls: "main", title: "⑧ " + O2 + " → B10へ",
+            { phase: "メイン（縦）", cls: "main", title: "⑧ " + R[2] + " → " + R[3] + "へ",
 
-              body: O2 + "から下へ回して <strong>B10</strong> へ通します。",
+              body: R[2] + "から下へ回して <strong>" + R[3] + "</strong> へ通します。",
 
-              hot: ["B10"], done: ["TOP", "B9", "B12", O1, O2], mains: 11, crosses: 0, out: 4, holesText: ["B10（両側）"] },
+              hot: [R[3]], done: ["TOP", MU, R[0], R[1], R[2]], mains: 11, crosses: 0, out: 4, holesText: [R[3] + "（両側）"] },
 
-            { phase: "メイン（縦）", cls: "main", title: "⑨ B10 → B8で結ぶ",
+            { phase: "メイン（縦）", cls: "main", title: "⑨ " + R[3] + " → " + TO + "で結ぶ",
 
-              body: "最後は <strong>B8</strong> へ通して、そこで結びます（両側とも）。結び方は<strong>パーネルノット</strong>です（下の図）。これでメイン完成です。",
+              body: "最後は <strong>" + TO + "</strong> へ通して、そこで結びます（両側とも）。結び方は<strong>パーネルノット</strong>です（下の図）。これでメイン完成です。",
 
               tip: "結ぶ間はクランプで糸を保持したまま。離すのは、結び目が締まってからです。",
 
               knot: KNOT_TIEOFF,
 
-              hot: ["B8"], done: ["TOP", "B9", "B12", O1, O2, "B10"], mains: 11, crosses: 0, out: 5, holesText: ["B8で結ぶ（両側）"] },
+              hot: [TO], done: ["TOP", MU, R[0], R[1], R[2], R[3]], mains: 11, crosses: 0, out: 5, holesText: [TO + "で結ぶ（両側）"] },
 
-            { phase: "クロス（横）", cls: "cross", title: "① B6でスターティングノット",
+            { phase: "クロス（横）", cls: "cross", title: "① " + CK + "でスターティングノット",
 
-              body: "クロス糸に切り替えます。まずシャフト側の <strong>B6</strong> で<strong>スターティングノット</strong>（大きめの結び目）を作ります。ここがクロスの起点です。作り方は下の図を見てください。",
+              body: "クロス糸に切り替えます。まずシャフト側の <strong>" + CK + "</strong> で<strong>スターティングノット</strong>（大きめの結び目）を作ります。ここがクロスの起点です。作り方は下の図を見てください。",
 
               tip: "結び目が小さいと、クロスを引いた時に穴へ引き込まれてしまいます。結び目はしっかり締め、引く前に手で糸の遊びを取っておく。",
 
               knot: KNOT_START,
 
-              hot: ["B6"], done: ["TOP", "B9", "B12", O1, O2, "B10", "B8"], mains: 11, crosses: 0, out: 5, holesText: ["B6で結び目"] },
+              hot: [CK], done: doneMain, mains: 11, crosses: 0, out: 5, holesText: [CK + "で結び目"] },
 
-            { phase: "クロス（横）", cls: "cross", title: "② B9から編み始める（上へ進む）",
+            { phase: "クロス（横）", cls: "cross", title: "② " + CS + "から編み始める（上へ進む）",
 
-              body: "結んだら、最初の1本は <strong>B9</strong> から通します。縦糸を <strong>上・下・上・下</strong> と交互に編みながら横へ通し、引いてクランプ。クロスはここから<strong>上へ</strong>進みます（下へではありません）。",
+              body: "結んだら、最初の1本は <strong>" + CS + "</strong> から通します。縦糸を <strong>上・下・上・下</strong> と交互に編みながら横へ通し、引いてクランプ。クロスはここから<strong>上へ</strong>進みます（下へではありません）。",
 
               tip: "「1本先に通してから、手前の1本を引く」と摩擦が少なく、糸も傷みにくいです。クロスは1本ずつ通して引く。まとめて編んでから引くと摩擦でテンションが落ちる。",
 
-              hot: ["B9"], done: ["TOP", "B12", O1, O2, "B10", "B8", "B6"], mains: 11, crosses: 1, out: 5, holesText: ["B9から開始"] },
+              hot: [CS], done: doneCross, mains: 11, crosses: 1, out: 5, holesText: [CS + "から開始"] },
 
-            { phase: "クロス（横）", cls: "cross", title: "③ 上へ1本ずつ進める（飛ばす穴に注意）",
+            { phase: "クロス（横）", cls: "cross", title: "③ 上へ1本ずつ進める" + (P.cross_skip.length ? "（飛ばす穴に注意）" : ""),
 
-              body: "編みながら1本ずつ上へ進めます。編み目の上下が<strong>1本ごとに逆</strong>になっているか確認しながら。<strong>" + SKIP_CROSS + " はクロスを通さない</strong>ので飛ばします（点線の穴）。",
+              body: P.cross_skip.length ?
+
+                "編みながら1本ずつ上へ進めます。編み目の上下が<strong>1本ごとに逆</strong>になっているか確認しながら。<strong>" + SKC + " はクロスを通さない</strong>ので飛ばします（点線の穴）。" :
+
+                "編みながら1本ずつ上へ進めます。編み目の上下が<strong>1本ごとに逆</strong>になっているか確認しながら。この機種はクロスで飛ばす穴はありません。",
 
               tip: "編み間違いは後から直せません。3〜4本ごとに面を見て、上下が交互になっているかチェックを。",
 
-              hot: [LC], warn: WARN_CROSS, done: ["TOP", "B12", O1, O2, "B10", "B8", "B6", "B9"], mains: 11, crosses: 8, out: 5, holesText: [SKIP_CROSS + " は飛ばす"] },
+              hot: [CU], warn: P.cross_skip.length ? P.cross_skip : null, done: doneCross.concat([CS]), mains: 11, crosses: cMid, out: 5, holesText: P.cross_skip.length ? [SKC + " は飛ばす"] : [CU + " まで進める"] },
 
-            { phase: "クロス（横）", cls: "cross", title: "④ " + LC + "まで張る",
+            { phase: "クロス（横）", cls: "cross", title: "④ " + CU + "まで張る",
 
-              body: "最後のクロスは <strong>" + LC + "</strong> まで。ここまで来たら残りは結びだけです。",
+              body: "最後のクロスは <strong>" + CU + "</strong> まで。ここまで来たら残りは結びだけです。",
 
-              hot: [LC], done: ["TOP", "B12", O1, O2, "B10", "B8", "B6", "B9"], mains: 11, crosses: 13, out: 5, holesText: [LC + "（最終）"] },
+              hot: [CU], done: doneCross.concat([CS]), mains: 11, crosses: cTotal, out: 5, holesText: [CU + "（最終）"] },
 
-            { phase: "クロス（横）", cls: "cross", title: "⑤ A5で結んで終了",
+            { phase: "クロス（横）", cls: "cross", title: "⑤ " + CT + "で結んで終了",
 
-              body: "<strong>A5</strong> へ通して、メインの時と同じ<strong>パーネルノット</strong>で結びます（下の図）。",
+              body: "<strong>" + CT + "</strong> へ通して、メインの時と同じ<strong>パーネルノット</strong>で結びます（下の図）。",
 
               tip: "余り糸は5mmほど残して切ります。短く切りすぎると、結び目がほどける原因になります。",
 
               knot: KNOT_TIEOFF,
 
-              hot: ["A5"], done: ["TOP", "B12", O1, O2, "B10", "B8", "B6", "B9", LC], mains: 11, crosses: 13, out: 5, holesText: ["A5で結ぶ"] },
+              hot: [CT], done: doneCross.concat([CS, CU]), mains: 11, crosses: cTotal, out: 5, holesText: [CT + "で結ぶ"] },
 
             { phase: "仕上げ", cls: "", title: "仕上げ確認",
 
@@ -4025,7 +4101,7 @@
 
               tip: "最初は1〜2時間かかって普通です。次はもっと速くなります。",
 
-              hot: [], done: ["TOP", "B12", O1, O2, "B10", "B8", "B6", "B9", LC, "A5"], mains: 11, crosses: 13, out: 5 }
+              hot: [], done: ["TOP", R[0], R[1], R[2], R[3], TO, CK, CS, CU, CT], mains: 11, crosses: cTotal, out: 5 }
 
             ];
 
@@ -4365,57 +4441,648 @@
 
           var crossMode = document.getElementById('btStringCrossMode'), recalcBtn = document.getElementById('btStringRecalcBtn'), warnEl = document.getElementById('btStringTensionWarn');
 
-          var RACKETS = [
+          /* ===== 機種データ：ヨネックス公式資料で「通し順」と「テンション範囲」の両方を確認できた機種のみ ===== */
 
-            { key: '99', label: '99 PRO', sub: '縦25 ／ 横28 lbs',
+          var PATTERNS = {
+            "A16": {
+              "key": "A16",
+              "label": "A16型（現行ガイドと同じ型）",
+              "mains": 22,
+              "crosses": 21,
+              "main_start": "上部中央",
+              "main_until": "B9",
+              "main_skip": [
+                "A7",
+                "A9",
+                "A11"
+              ],
+              "main_outer_route": [
+                "B12",
+                "A16",
+                "A14",
+                "B10"
+              ],
+              "main_tieoff": "B8",
+              "cross_knot": "B6",
+              "cross_start": "B9",
+              "cross_until": "A7",
+              "cross_skip": [
+                "A12",
+                "A10"
+              ],
+              "cross_tieoff": "A5",
+              "official_text": "MAIN: Start from top center, keep on stringing until B9 [skip A7, A9 & A11]. Go through B12, directly to A16, and then straight to A14, down to B10 and tie off at B8. CROSS: Make a knot at B6 and start crosses from B9. Keep on stringing until A7 [skip A12 & A10], then directly to A5 and tie off."
+            },
+            "A12": {
+              "key": "A12",
+              "label": "A12型",
+              "mains": 22,
+              "crosses": 21,
+              "main_start": "上部中央",
+              "main_until": "B9",
+              "main_skip": [],
+              "main_outer_route": [
+                "B12",
+                "A12",
+                "A10",
+                "B10"
+              ],
+              "main_tieoff": "B8",
+              "cross_knot": "B6",
+              "cross_start": "B9",
+              "cross_until": "A6",
+              "cross_skip": [],
+              "cross_tieoff": "A5",
+              "official_text": "MAIN: Start from top center, keep on stringing until B9. Go through B12, directly to A12, and then straight to A10, down to B10 and tie off at B8. CROSS: Make a knot at B6 and start crosses from B9. Keep on stringing until A6, then tie off at A5."
+            },
+            "A15": {
+              "key": "A15",
+              "label": "A15型（旧型）",
+              "mains": 22,
+              "crosses": 21,
+              "main_start": "上部中央",
+              "main_until": "B9",
+              "main_skip": [
+                "A8",
+                "A10"
+              ],
+              "main_outer_route": [
+                "B12",
+                "A15",
+                "A13",
+                "B10"
+              ],
+              "main_tieoff": "B8",
+              "cross_knot": "B6",
+              "cross_start": "B9",
+              "cross_until": "A8",
+              "cross_skip": [
+                "A11",
+                "A9"
+              ],
+              "cross_tieoff": "A5",
+              "official_text": "MAIN: Start from top center, keep on stringing until B9 [skip A8 & A10]. Go through B12, directly to A15, and then straight to A13, down to B10 and tie off at B8. CROSS: Make a knot at B6 and start crosses from B9. Keep on stringing until A8 [skip A11 & A9], then directly to A5 and tie off."
+            },
+            "B10-22x22": {
+              "key": "B10-22x22",
+              "label": "B10型（ナノフレア800 PRO型・22×22）",
+              "mains": 22,
+              "crosses": 22,
+              "main_start": "上部中央",
+              "main_until": "B10",
+              "main_skip": [
+                "A8",
+                "B9",
+                "A10"
+              ],
+              "main_outer_route": [
+                "B14",
+                "A15",
+                "A13",
+                "B12"
+              ],
+              "main_tieoff": "B8",
+              "cross_knot": "B6",
+              "cross_start": "B9",
+              "cross_until": "A8",
+              "cross_skip": [
+                "B10",
+                "B12",
+                "A11",
+                "A9"
+              ],
+              "cross_tieoff": "A5",
+              "official_text": "MAIN: Start from top center, keep on stringing until B10 [skip A8, B9 & A10]. Go through B14, directly to A15, and then straight to A13, down to B12 and tie off at B8. CROSS: Make a knot at B6 and start crosses from B9. Keep on stringing until A8 [skip B10, B12, A11 & A9], then directly to A5 and tie off."
+            },
+            "OTHER": {
+              "key": "OTHER",
+              "label": "OTHER型（A11型）",
+              "mains": 22,
+              "crosses": 21,
+              "main_start": "上部中央",
+              "main_until": "B9",
+              "main_skip": [],
+              "main_outer_route": [
+                "B12",
+                "A11",
+                "A10",
+                "B10"
+              ],
+              "main_tieoff": "B8",
+              "cross_knot": "B6",
+              "cross_start": "B9",
+              "cross_until": "A7",
+              "cross_skip": [
+                "A6"
+              ],
+              "cross_tieoff": "A5",
+              "official_text": "MAIN: Start from top center, keep on stringing until B9. Go through B12, directly to A11, and then straight to A10, down to B10 and tie off at B8. CROSS: Make a knot at B6 and start crosses from B9. Keep on stringing until A7, skip A6 and tie off at A5."
+            }
+          };
 
-              name: '99 PRO', crossMax: 28, defMain: 25, defCross: 28,
-
-              note: '99 PROは縦25／横28で範囲内です（4Uの上限28 lbs）。' },
-
-            { key: '77', label: '77 PRO（4U）', sub: '縦25 ／ 横27 lbs（横は印字上限）',
-
-              name: '77 PRO（4U）', crossMax: 27, defMain: 25, defCross: 27,
-
-              note: '77 PRO（4U）の横28 lbsは印字上限27を超えます。横は27に下げてあります。' },
-
-            { key: 'NF', label: 'ナノフレア800', sub: '縦25 ／ 横28 lbs',
-
-              name: 'ナノフレア800', crossMax: 28, defMain: 25, defCross: 28,
-
-              note: 'ナノフレア800は縦25／横28で範囲内です（4Uの上限28 lbs）。' },
-
-            { key: 'ARC11', label: 'アークセイバー11', sub: '縦22 ／ 横24 lbs（上限が低め）',
-
-              name: 'アークセイバー11（無印）', crossMax: 24, defMain: 22, defCross: 24,
-
-              note: '無印アークセイバー11は推奨上限が低めです（横24 lbsまで）。初期値は縦22／横24にしてあります。フレームの印字を確認してください。' },
-
-            { key: 'ARC11P', label: 'アークセイバー11 PRO', sub: '縦25 ／ 横27 lbs（4U上限）',
-
-              name: 'アークセイバー11 PRO', crossMax: 27, defMain: 25, defCross: 27,
-
-              note: 'アークセイバー11 PROは4Uの上限が27 lbsなので、横は27に下げてあります（3Uは28 lbsまで）。' },
-
-            { key: '88S', label: 'アストロクス88S', sub: '縦25 ／ 横28 lbs',
-
-              name: 'アストロクス88S', crossMax: 28, defMain: 25, defCross: 28,
-
-              note: 'アストロクス88Sは縦25／横28で範囲内です（4Uの上限28 lbs、3Uは29 lbsまで）。' },
-
-            { key: '88D', label: 'アストロクス88D', sub: '縦25 ／ 横28 lbs',
-
-              name: 'アストロクス88D', crossMax: 28, defMain: 25, defCross: 28,
-
-              note: 'アストロクス88Dは縦25／横28で範囲内です（4Uの上限28 lbs、3Uは29 lbsまで）。' }
-
+          var MODELS = [
+            {
+              "name_jp": "アストロクス 100ZZ",
+              "item_code": "AX100ZZ",
+              "series": "アストロクス",
+              "weights": [
+                {
+                  "class": "4U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 28
+                },
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 21,
+                  "tension_max_lbs": 29
+                }
+              ],
+              "pattern_key": "A16"
+            },
+            {
+              "name_jp": "アストロクス 99 PRO（第3世代）",
+              "item_code": "3AX99-P",
+              "series": "アストロクス",
+              "weights": [
+                {
+                  "class": "4U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 28
+                },
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 21,
+                  "tension_max_lbs": 29
+                }
+              ],
+              "pattern_key": "A16",
+              "note": "2025年発売の第3世代（ブラック／グリーン）。第2世代（AX99-P）とはパターンが異なるので、品番を確認してから選んでください。"
+            },
+            {
+              "name_jp": "アストロクス 99 PRO（第2世代）",
+              "item_code": "AX99-P",
+              "series": "アストロクス",
+              "weights": [
+                {
+                  "class": "4U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 28
+                },
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 21,
+                  "tension_max_lbs": 29
+                }
+              ],
+              "pattern_key": "A12",
+              "note": "第3世代（3AX99-P）とはパターンが異なります。品番を確認してから選んでください。"
+            },
+            {
+              "name_jp": "アストロクス 77 PRO",
+              "item_code": "AX77-P",
+              "series": "アストロクス",
+              "weights": [
+                {
+                  "class": "4U",
+                  "tension_min_lbs": 19,
+                  "tension_max_lbs": 27
+                },
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 28
+                }
+              ],
+              "pattern_key": "A16",
+              "note": "公式資料の版によってテンション範囲の表記が異なります（公式2025カタログでは4U 20–28／3U 21–29）。ここでは小さい方の上限を採用しています。"
+            },
+            {
+              "name_jp": "アストロクス 88D PRO（第2世代）",
+              "item_code": "AX88D-P",
+              "series": "アストロクス",
+              "weights": [
+                {
+                  "class": "4U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 28
+                },
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 21,
+                  "tension_max_lbs": 29
+                }
+              ],
+              "pattern_key": "A16"
+            },
+            {
+              "name_jp": "アストロクス 88S PRO（第3世代）",
+              "item_code": "3AX88S-P",
+              "series": "アストロクス",
+              "weights": [
+                {
+                  "class": "4U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 28
+                },
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 21,
+                  "tension_max_lbs": 29
+                }
+              ],
+              "pattern_key": "A16"
+            },
+            {
+              "name_jp": "アストロクス 88D PRO（第3世代）",
+              "item_code": "3AX88D-P",
+              "series": "アストロクス",
+              "weights": [
+                {
+                  "class": "4U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 28
+                },
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 21,
+                  "tension_max_lbs": 29
+                }
+              ],
+              "pattern_key": "A16"
+            },
+            {
+              "name_jp": "アストロクス 77",
+              "item_code": "AX77",
+              "series": "アストロクス",
+              "weights": [
+                {
+                  "class": "4U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 28
+                },
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 21,
+                  "tension_max_lbs": 29
+                }
+              ],
+              "pattern_key": "A16",
+              "note": "初代（2017年モデル）。"
+            },
+            {
+              "name_jp": "アストロクス 66",
+              "item_code": "AX66",
+              "series": "アストロクス",
+              "weights": [
+                {
+                  "class": "4U",
+                  "tension_min_lbs": 19,
+                  "tension_max_lbs": 27
+                }
+              ],
+              "pattern_key": "A16"
+            },
+            {
+              "name_jp": "アークセイバー 11 PRO",
+              "item_code": "ARC11-P",
+              "series": "アークセイバー",
+              "weights": [
+                {
+                  "class": "4U",
+                  "tension_min_lbs": 19,
+                  "tension_max_lbs": 27
+                },
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 28
+                }
+              ],
+              "pattern_key": "A16"
+            },
+            {
+              "name_jp": "アークセイバー 7 PRO",
+              "item_code": "ARC7-P",
+              "series": "アークセイバー",
+              "weights": [
+                {
+                  "class": "4U",
+                  "tension_min_lbs": 19,
+                  "tension_max_lbs": 27
+                }
+              ],
+              "pattern_key": "A16",
+              "note": "収録は4Uのみです。"
+            },
+            {
+              "name_jp": "アークセイバー 11",
+              "item_code": "ARC11",
+              "series": "アークセイバー",
+              "weights": [
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 19,
+                  "tension_max_lbs": 24
+                },
+                {
+                  "class": "2U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 25
+                }
+              ],
+              "pattern_key": "A15",
+              "note": "無印（2013年モデル）。PROとはパターンが異なるので、品番を確認してから選んでください。"
+            },
+            {
+              "name_jp": "ナノフレア 800",
+              "item_code": "NF-800",
+              "series": "ナノフレア",
+              "weights": [
+                {
+                  "class": "4U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 28
+                },
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 21,
+                  "tension_max_lbs": 29
+                }
+              ],
+              "pattern_key": "A16",
+              "note": "無印（2019年モデル）。PRO（22×22）とは別パターンです。"
+            },
+            {
+              "name_jp": "ナノフレア 800LT",
+              "item_code": "NF-800LT",
+              "series": "ナノフレア",
+              "weights": [
+                {
+                  "class": "4U",
+                  "tension_min_lbs": 19,
+                  "tension_max_lbs": 27
+                }
+              ],
+              "pattern_key": "A16"
+            },
+            {
+              "name_jp": "ナノフレア 380 シャープ",
+              "item_code": "NF-380SH",
+              "series": "ナノフレア",
+              "weights": [
+                {
+                  "class": "4U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 27
+                },
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 28
+                }
+              ],
+              "pattern_key": "A16"
+            },
+            {
+              "name_jp": "ナノフレア 800 PRO",
+              "item_code": "NF-800P",
+              "series": "ナノフレア",
+              "weights": [
+                {
+                  "class": "4U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 28
+                },
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 21,
+                  "tension_max_lbs": 29
+                }
+              ],
+              "pattern_key": "B10-22x22",
+              "note": "縦22本／横22本の専用パターンです。無印（2019年モデル）とはパターンが違います。"
+            },
+            {
+              "name_jp": "デュオラ Zストライク",
+              "item_code": "DUO-ZS",
+              "series": "デュオラ",
+              "weights": [
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 28
+                },
+                {
+                  "class": "2U",
+                  "tension_min_lbs": 21,
+                  "tension_max_lbs": 29
+                }
+              ],
+              "pattern_key": "A16"
+            },
+            {
+              "name_jp": "デュオラ 7",
+              "item_code": "DUO7",
+              "series": "デュオラ",
+              "weights": [
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 19,
+                  "tension_max_lbs": 24
+                },
+                {
+                  "class": "2U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 25
+                }
+              ],
+              "pattern_key": "A15"
+            },
+            {
+              "name_jp": "デュオラ 33",
+              "item_code": "DUO33",
+              "series": "デュオラ",
+              "weights": [
+                {
+                  "class": "4U",
+                  "tension_min_lbs": 19,
+                  "tension_max_lbs": 24
+                }
+              ],
+              "pattern_key": "A15"
+            },
+            {
+              "name_jp": "ナノレイ Zスピード",
+              "item_code": "NR-ZSP",
+              "series": "ナノレイ",
+              "weights": [
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 27
+                },
+                {
+                  "class": "2U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 28
+                }
+              ],
+              "pattern_key": "A16"
+            },
+            {
+              "name_jp": "ナノレイ グランツ",
+              "item_code": "NR-GZ",
+              "series": "ナノレイ",
+              "weights": [
+                {
+                  "class": "4U",
+                  "tension_min_lbs": 17,
+                  "tension_max_lbs": 22
+                }
+              ],
+              "pattern_key": "A16"
+            },
+            {
+              "name_jp": "ボルトリック グランツ",
+              "item_code": "VT-GZ",
+              "series": "ボルトリック",
+              "weights": [
+                {
+                  "class": "4U",
+                  "tension_min_lbs": 17,
+                  "tension_max_lbs": 22
+                }
+              ],
+              "pattern_key": "A16"
+            },
+            {
+              "name_jp": "アイソメトリック TR1",
+              "item_code": "ISO-TR1",
+              "series": "その他",
+              "weights": [
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 30
+                }
+              ],
+              "pattern_key": "OTHER",
+              "note": "トレーニングラケットです。"
+            },
+            {
+              "name_jp": "アイソメトリック TR0",
+              "item_code": "ISO-TR0",
+              "series": "その他",
+              "weights": [
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 20,
+                  "tension_max_lbs": 30
+                }
+              ],
+              "pattern_key": "OTHER",
+              "note": "トレーニングラケットです。"
+            },
+            {
+              "name_jp": "アイソメトリック ライト3",
+              "item_code": "ISOL3",
+              "series": "その他",
+              "weights": [
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 19,
+                  "tension_max_lbs": 24
+                }
+              ],
+              "pattern_key": "OTHER"
+            },
+            {
+              "name_jp": "カーボネックス 8000N",
+              "item_code": "CAB8000N",
+              "series": "その他",
+              "weights": [
+                {
+                  "class": "3U",
+                  "tension_min_lbs": 19,
+                  "tension_max_lbs": 24
+                }
+              ],
+              "pattern_key": "OTHER"
+            },
+            {
+              "name_jp": "カーボネックス 7000N",
+              "item_code": "CAB7000N",
+              "series": "その他",
+              "weights": [
+                {
+                  "class": "2U",
+                  "tension_min_lbs": 16,
+                  "tension_max_lbs": 20
+                }
+              ],
+              "pattern_key": "OTHER"
+            }
           ];
-
-          var curRacket = RACKETS[0], crossManual = false;
 
           function btStrYonexCross(m) { return Math.round(m * 1.1); }
 
           function btStrNum(el) { var v = parseFloat(el.value); return isNaN(v) ? null : v; }
+
+          function btStrNote(model, weight, defMain, defCross) {
+
+            var sText = model.name_jp + '（' + model.item_code + '）・' + weight.class + 'の公式推奨テンションは ' + weight.tension_min_lbs + '–' + weight.tension_max_lbs + ' lbs です。初期値は縦' + defMain + '／横' + defCross + ' lbs にしてあります。';
+
+            if (model.note) sText += model.note + ' ';
+
+            return sText + '実際に張る前に、フレーム印字の範囲と必ず照合してください。';
+
+          }
+
+          function btStrEntry(model, weight) {
+
+            var wMax = weight.tension_max_lbs, wMin = weight.tension_min_lbs;
+
+            var defMain = 25;
+
+            if (defMain > wMax) defMain = Math.round((wMin + wMax) / 2);
+
+            else if (defMain < wMin) defMain = wMin;
+
+            var defCross = Math.min(btStrYonexCross(defMain), wMax);
+
+            return { model: model, weight: weight, key: model.item_code,
+
+              pattern: PATTERNS[model.pattern_key],
+
+              name: model.name_jp + '（' + weight.class + '）',
+
+              crossMax: wMax, defMain: defMain, defCross: defCross,
+
+              note: btStrNote(model, weight, defMain, defCross) };
+
+          }
+
+          // 旧来の並び（99 PRO→77 PRO→…）を先頭に置いた互換リスト
+
+          var RACKETS = [];
+
+          ['3AX99-P', 'AX77-P', 'NF-800', 'ARC11', 'ARC11-P', '3AX88S-P', 'AX88D-P'].forEach(function (code) {
+
+            MODELS.forEach(function (mm) { if (mm.item_code === code) RACKETS.push(btStrEntry(mm, mm.weights[0])); });
+
+          });
+
+          MODELS.forEach(function (mm) {
+
+            var dup = false;
+
+            RACKETS.forEach(function (r) { if (r.key === mm.item_code) dup = true; });
+
+            if (!dup) RACKETS.push(btStrEntry(mm, mm.weights[0]));
+
+          });
+
+          var curRacket = RACKETS[0], crossManual = false;
 
           function btStrRefreshTension() {
 
@@ -4493,25 +5160,87 @@
 
           recalcBtn.addEventListener('click', function () { crossManual = false; btStrAutoCross(); btStrRefreshTension(); });
 
-          var pickerBtns = [];
+          var modelSel = document.getElementById('btStringModelSel'), weightSel = document.getElementById('btStringWeightSel');
+
+          (function () {
+
+            var seriesOrder = [];
+
+            MODELS.forEach(function (m) { if (seriesOrder.indexOf(m.series) < 0) seriesOrder.push(m.series); });
+
+            seriesOrder.forEach(function (sName) {
+
+              var og = document.createElement('optgroup'); og.label = sName;
+
+              MODELS.forEach(function (m) {
+
+                if (m.series !== sName) return;
+
+                var o = document.createElement('option');
+
+                o.value = m.item_code; o.textContent = m.name_jp + '（' + m.item_code + '）';
+
+                og.appendChild(o);
+
+              });
+
+              modelSel.appendChild(og);
+
+            });
+
+          })();
+
+          function btStrFillWeights(model, selClass) {
+
+            weightSel.innerHTML = '';
+
+            model.weights.forEach(function (wt) {
+
+              var o = document.createElement('option');
+
+              o.value = wt.class;
+
+              o.textContent = wt.class + '（' + wt.tension_min_lbs + '–' + wt.tension_max_lbs + ' lbs）';
+
+              weightSel.appendChild(o);
+
+            });
+
+            weightSel.value = selClass || model.weights[0].class;
+
+          }
+
+          function btStrRebuildDiagram(r) {
+
+            var P = r.pattern, keys = [], seen = {};
+
+            function add(k) { if (k && !seen[k]) { seen[k] = true; keys.push(k); } }
+
+            add('TOP');
+
+            [P.main_until].concat(P.main_skip, P.main_outer_route, [P.main_tieoff, P.cross_knot, P.cross_start, P.cross_until], P.cross_skip, [P.cross_tieoff]).forEach(add);
+
+            btStrBuildHoles(keys);
+
+            btStrBuildOutside([P.main_until].concat(P.main_outer_route, [P.main_tieoff]));
+
+            btStrBuildCrossLines(P.crosses === 22 ? 14 : 13);
+
+          }
 
           function btStrPick(r) {
 
             curRacket = r; crossManual = false;
 
-            pickerBtns.forEach(function (b, idx) {
+            modelSel.value = r.model.item_code;
 
-              var on = RACKETS[idx] === r;
-
-              b.setAttribute('aria-pressed', on ? 'true' : 'false');
-
-              b.classList.toggle('on', on);
-
-            });
+            btStrFillWeights(r.model, r.weight.class);
 
             mainInput.value = r.defMain;
 
             crossInput.value = r.defCross;
+
+            btStrRebuildDiagram(r);
 
             STEPS = btStrBuildSteps(r);
 
@@ -4525,21 +5254,31 @@
 
           }
 
-          RACKETS.forEach(function (r) {
+          function btStrModelByCode(code) {
 
-            var b = document.createElement('button');
+            var f = null;
 
-            b.type = 'button'; b.className = 'btn'; b.setAttribute('aria-pressed', 'false');
+            MODELS.forEach(function (m) { if (m.item_code === code) f = m; });
 
-            b.appendChild(document.createTextNode(r.label));
+            return f || MODELS[0];
 
-            var sm2 = document.createElement('small'); sm2.textContent = r.sub;
+          }
 
-            b.appendChild(sm2);
+          modelSel.addEventListener('change', function () {
 
-            b.addEventListener('click', function () { btStrPick(r); });
+            var m = btStrModelByCode(modelSel.value);
 
-            pickerEl.appendChild(b); pickerBtns.push(b);
+            btStrPick(btStrEntry(m, m.weights[0]));
+
+          });
+
+          weightSel.addEventListener('change', function () {
+
+            var m = btStrModelByCode(modelSel.value), w = m.weights[0];
+
+            m.weights.forEach(function (wt) { if (wt.class === weightSel.value) w = wt; });
+
+            btStrPick(btStrEntry(m, w));
 
           });
 
@@ -4550,6 +5289,10 @@
           window.btStringPick = btStrPick;
 
           window.btStringRackets = RACKETS;
+
+          window.btStringPatterns = PATTERNS;
+
+          window.btStringModels = MODELS;
 
           btStrPick(RACKETS[0]);
 
