@@ -4155,6 +4155,8 @@
 
           var btStrRaf = null, btStrAnimEls = [], btStrAnimToken = 0;
 
+          var btStrAnimTimer = null;
+
           var btStrReduced = false;
 
           try { btStrReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { btStrReduced = false; }
@@ -4175,6 +4177,8 @@
 
             btStrAnimToken++;
 
+            if (btStrAnimTimer !== null) { try { clearTimeout(btStrAnimTimer); } catch (e) {} btStrAnimTimer = null; }
+
             if (btStrRaf !== null && typeof cancelAnimationFrame === 'function') { try { cancelAnimationFrame(btStrRaf); } catch (e) {} }
 
             btStrRaf = null;
@@ -4187,7 +4191,7 @@
 
           }
 
-          function btStrRunAnim(items) {
+          function btStrRunAnim(items, delayMs) {
 
             if (!items.length || typeof requestAnimationFrame !== 'function') return;
 
@@ -4249,7 +4253,39 @@
 
             }
 
-            btStrRaf = requestAnimationFrame(frame);
+            if (delayMs && delayMs > 0) {
+
+              btStrAnimTimer = setTimeout(function () { btStrAnimTimer = null; btStrRaf = requestAnimationFrame(frame); }, delayMs);
+
+            } else btStrRaf = requestAnimationFrame(frame);
+
+          }
+
+          // 盤面（ラケット図）が画面外にあるときは、見える位置まで自動スクロールする。
+
+          // スクロールした場合は、アニメーション開始までの待ち時間（ms）を返す。
+
+          function btStrBoardScrollDelay() {
+
+            try {
+
+              var svg = document.getElementById('btStringSvg');
+
+              if (!svg || !svg.getBoundingClientRect || typeof window.scrollTo !== 'function') return 0;
+
+              var r = svg.getBoundingClientRect();
+
+              var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+
+              if (r.top >= 0 && r.bottom <= vh) return 0;
+
+              var y = (window.pageYOffset || 0) + r.top - 64;
+
+              window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+
+              return 500;
+
+            } catch (e) { return 0; }
 
           }
 
@@ -4367,7 +4403,7 @@
 
             btStrShown = { idx: cur, mains: s.mains, crosses: s.crosses, out: s.out || 0 };
 
-            if (doAnim && newItems.length) btStrRunAnim(newItems);
+            if (doAnim && newItems.length) btStrRunAnim(newItems, btStrBoardScrollDelay());
 
             Array.prototype.forEach.call(listEl.children, function (li, idx) {
 
@@ -4377,7 +4413,7 @@
 
           }
 
-          function btStrGo(idx, animate) { cur = Math.max(0, Math.min(STEPS.length - 1, idx)); btStrRender(animate); }
+          function btStrGo(idx, animate) { cur = Math.max(0, Math.min(STEPS.length - 1, idx)); btStrRender(animate); if (!animate) btStrBoardScrollDelay(); }
 
           function btStrStopAuto() {
 
