@@ -26249,7 +26249,8 @@ if (btBasicsFillIdeals() || ++tries > 40) clearInterval(iv);
 /* =========================================================================
    体づくり記録（進捗タブ）
    - localStorage キー badtore_bodylog_v1 にメンバー（プロフィール）ごとに保存
-     { profiles: { [profileId]: { goal: {...}|null, days: { 'YYYY-MM-DD': {run, snack, protein, weight} } } } }
+     { profiles: { [profileId]: { goal: {...}|null, days: { 'YYYY-MM-DD': {run, snack, protein:{am,pm,night}, weight} } } } }
+     ※ protein は朝・昼・夜の3スロット。旧形式の真偽値が残っていても読み替えでエラーにしない
    - goal: { type:'gain'|'keep', startWeight, targetWeight, startDate:'YYYY-MM-DD', deadline:'YYYY-MM-DD', runGoalKm }
    - 目標ラインは開始→目標を期限まで直線でつないだ「週ごとの目安」を点線で描く
    - クラウド同期・見守り共有には今回乗せない（端末内のみ・プレビュー）
@@ -26319,8 +26320,14 @@ if (btBasicsFillIdeals() || ++tries > 40) clearInterval(iv);
     return { all: all, rec: all.profiles[pid] };
   }
   function dayEntry(rec, iso) {
-    if (!rec.days[iso]) rec.days[iso] = { run: 0, snack: 0, protein: false, weight: null };
+    if (!rec.days[iso]) rec.days[iso] = { run: 0, snack: 0, protein: { am: false, pm: false, night: false }, weight: null };
     return rec.days[iso];
+  }
+  /* プロテインは朝・昼・夜の3スロット。旧形式（真偽値）は「朝だけON」として読み替え、壊さない */
+  function normProtein(v) {
+    if (v && typeof v === 'object') return { am: !!v.am, pm: !!v.pm, night: !!v.night };
+    if (v === true) return { am: true, pm: false, night: false };
+    return { am: false, pm: false, night: false };
   }
 
   /* ---------- 目標ライン ---------- */
@@ -26508,9 +26515,15 @@ if (btBasicsFillIdeals() || ++tries > 40) clearInterval(iv);
     };
     var snackInner = '<div style="display:flex;align-items:center;gap:10px;">' + snackBtn(1) + snackBtn(2) +
       '<span style="font-size:0.8rem;color:var(--text-secondary);">食べたらタップ（1日2回まで）</span></div>';
-    var proInner = '<button type="button" onclick="btBodyProteinToggle()" style="width:100%;min-height:52px;padding:6px 18px;border-radius:999px;border:2px solid ' + C_PRO + ';font-size:0.95rem;font-weight:900;cursor:pointer;' +
-      (t.protein ? 'background:' + C_PRO + ';color:#020617;' : 'background:transparent;color:var(--text-secondary);') + '">' +
-      (t.protein ? '飲んだ ✓' : '飲んでない') + '</button>';
+    var pro = normProtein(t.protein);
+    var proBtn = function (slot, label) {
+      var on = !!pro[slot];
+      return '<button type="button" onclick="btBodyProteinTap(\'' + slot + '\')" aria-label="プロテイン（' + label + '）" style="flex:1;min-height:52px;padding:6px 4px;border-radius:14px;border:2px solid ' + C_PRO + ';font-size:0.95rem;font-weight:900;cursor:pointer;' +
+        (on ? 'background:' + C_PRO + ';color:#020617;' : 'background:transparent;color:var(--text-secondary);') + '">' +
+        label + (on ? ' ✓' : '') + '</button>';
+    };
+    var proInner = '<div style="display:flex;gap:8px;">' + proBtn('am', '朝') + proBtn('pm', '昼') + proBtn('night', '夜') + '</div>' +
+      '<div style="font-size:0.78rem;color:var(--text-secondary);margin-top:6px;">飲んだらタップ（朝・昼・夜）</div>';
     var wVal = pendingWeight !== null ? pendingWeight : (typeof t.weight === 'number' ? t.weight : '');
     var wInner = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
       '<input type="number" id="btBodyWeightInput" step="0.1" min="20" max="200" placeholder="kg" value="' + esc(wVal) + '" oninput="btBodyWeightPending(this.value)" style="width:110px;padding:12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:0.95rem;box-sizing:border-box;">' +
@@ -26576,10 +26589,13 @@ if (btBasicsFillIdeals() || ++tries > 40) clearInterval(iv);
       e.snack = (cur === n) ? n - 1 : n;
     });
   };
-  window.btBodyProteinToggle = function () {
+  window.btBodyProteinTap = function (slot) {
+    if (slot !== 'am' && slot !== 'pm' && slot !== 'night') return;
     mutate(function (rec) {
       var e = dayEntry(rec, todayIso());
-      e.protein = !e.protein;
+      var p = normProtein(e.protein);
+      p[slot] = !p[slot];
+      e.protein = p;
     });
   };
   window.btBodyWeightPending = function (v) { pendingWeight = v; };
