@@ -2735,6 +2735,9 @@
           /* 体づくりも本人の記録用カードなので、見守るモードでは隠す */
           var blc = document.getElementById('btBodyLogCard');
           if (blc) blc.style.display = watcher ? 'none' : '';
+          /* 「今日の記録」見出しは配下のカードが全部隠れるので、見守るモードでは見出しも隠す（進捗タブ整理） */
+          var pht = document.getElementById('btProgHeadToday');
+          if (pht) pht.style.display = watcher ? 'none' : '';
           /* ガイド内のドリル導線ボタンは見守るモードでは隠す（レビュー第5回・指摘2。遷移自体は switchTab 側でもガード） */
           var gb = document.getElementById('btDrillGuideBtn');
           if (gb) gb.style.display = watcher ? 'none' : '';
@@ -8051,6 +8054,14 @@
 
     <section id="tab-progress" class="tab-panel">
 
+      <div id="btProgHeadToday" style="display:flex;align-items:center;gap:8px;margin:2px 2px 10px;">
+
+        <span style="width:4px;height:18px;border-radius:2px;background:var(--accent-primary);flex:none;"></span>
+
+        <span style="font-size:0.88rem;font-weight:900;">✏️ 今日の記録</span>
+
+      </div>
+
       <div class="card" id="btFocusTodayCard" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px;">
 
         <span style="font-weight:900;font-size:0.8rem;color:var(--accent-highlight);">🎯 今日の意識</span>
@@ -8058,6 +8069,30 @@
         <span style="font-size:0.8rem;color:var(--text-secondary);flex:1;">登録すると画面の上部に表示されます（最大3つ）</span>
 
         <button type="button" onclick="btFocusStartAdd()" style="font-size:0.8rem;font-weight:800;padding:4px 10px;border-radius:999px;border:1px dashed var(--accent-primary);background:transparent;color:var(--accent-secondary);cursor:pointer;">＋ 追加</button>
+
+      </div>
+
+      <div class="card" id="btBodyLogCard" style="border-top:3px solid var(--accent-primary);">
+
+        <div class="card-header">
+
+          <div class="card-title"><span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:var(--accent-primary);font-size:1rem;">🏃</span> 体づくり</div>
+
+        </div>
+
+        <div id="btBodyLogBody">
+
+          <div style="font-size:0.82rem;color:var(--text-secondary);">読み込み中…</div>
+
+        </div>
+
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;margin:18px 2px 10px;">
+
+        <span style="width:4px;height:18px;border-radius:2px;background:var(--accent-secondary);flex:none;"></span>
+
+        <span style="font-size:0.88rem;font-weight:900;">📚 ふりかえり</span>
 
       </div>
 
@@ -8080,23 +8115,6 @@
         <div id="btNotesList" style="margin-top:10px;"></div>
 
       </div>
-
-      <div class="card" id="btBodyLogCard">
-
-        <div class="card-header">
-
-          <div class="card-title">🏃 体づくり</div>
-
-        </div>
-
-        <div id="btBodyLogBody">
-
-          <div style="font-size:0.82rem;color:var(--text-secondary);">読み込み中…</div>
-
-        </div>
-
-      </div>
-
 
       <div class="card" id="progressMainCard">
 
@@ -8123,17 +8141,35 @@
       </div>
 
 
+      <div style="display:flex;align-items:center;gap:8px;margin:18px 2px 10px;">
+
+        <span style="width:4px;height:18px;border-radius:2px;background:var(--accent-highlight);flex:none;"></span>
+
+        <span style="font-size:0.88rem;font-weight:900;">🏅 実績</span>
+
+      </div>
+
       <div class="card" id="btBadgeCard">
 
         <div class="card-header">
 
           <div class="card-title">🏅 実績バッジ <span id="btBadgeCount" style="font-size:0.78rem;color:var(--text-secondary);font-weight:700;"></span></div>
 
+          <div class="btn-group">
+
+            <button class="btn" id="btBadgeToggleBtn" onclick="btProgToggleBadge()">ひらく</button>
+
+          </div>
+
         </div>
 
-        <div id="btBadgeNext" style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:8px;">読み込み中…</div>
+        <div id="btBadgeBody" style="display:none;">
 
-        <div id="btBadgeGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;"></div>
+          <div id="btBadgeNext" style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:8px;">読み込み中…</div>
+
+          <div id="btBadgeGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;"></div>
+
+        </div>
 
       </div>
 
@@ -26222,6 +26258,7 @@ if (btBasicsFillIdeals() || ++tries > 40) clearInterval(iv);
   'use strict';
   var LS_KEY = 'badtore_bodylog_v1';
   var goalEditing = false;
+  var goalFormOpen = false; // 目標フォーム（折りたたみ）の開閉状態を再描画でも保つ
   var pendingWeight = null; // 入力途中の体重（再描画で消えないように保持）
 
   /* ---------- 小物 ---------- */
@@ -26349,12 +26386,16 @@ if (btBasicsFillIdeals() || ++tries > 40) clearInterval(iv);
         s += '<text x="' + (W - PR) + '" y="' + (Y(goal.targetWeight) - 5) + '" text-anchor="end" style="font-size:9px;fill:var(--accent-highlight)">目標ライン</text>';
       }
     }
-    // 実測
+    // 実測（線の下をうすく塗り、点を強調して見やすく）
+    var xy = pts.map(function (p) { return [X(p.iso), Y(p.w)]; });
     if (pts.length > 1) {
-      s += '<polyline points="' + pts.map(function (p) { return X(p.iso).toFixed(1) + ',' + Y(p.w).toFixed(1); }).join(' ') + '" style="fill:none;stroke:var(--accent-primary);stroke-width:2"/>';
+      var linePts2 = xy.map(function (c) { return c[0].toFixed(1) + ',' + c[1].toFixed(1); }).join(' ');
+      s += '<polygon points="' + xy[0][0].toFixed(1) + ',' + (H - PB) + ' ' + linePts2 + ' ' + xy[xy.length - 1][0].toFixed(1) + ',' + (H - PB) + '" style="fill:var(--accent-primary);opacity:0.16"/>';
+      s += '<polyline points="' + linePts2 + '" style="fill:none;stroke:var(--accent-primary);stroke-width:2.5"/>';
     }
-    pts.forEach(function (p) {
-      s += '<circle cx="' + X(p.iso).toFixed(1) + '" cy="' + Y(p.w).toFixed(1) + '" r="3.5" style="fill:var(--accent-primary)"/>';
+    pts.forEach(function (p, i) {
+      var isLast = i === pts.length - 1;
+      s += '<circle cx="' + X(p.iso).toFixed(1) + '" cy="' + Y(p.w).toFixed(1) + '" r="' + (isLast ? 5.5 : 4) + '" style="fill:var(--accent-primary);stroke:#fff;stroke-width:1.5"/>';
     });
     var last = pts[pts.length - 1];
     s += '<text x="' + Math.min(X(last.iso), W - PR - 20) + '" y="' + (Y(last.w) - 8) + '" style="font-size:10px;font-weight:700;fill:var(--text-primary)">' + last.w + 'kg</text>';
@@ -26364,7 +26405,7 @@ if (btBasicsFillIdeals() || ++tries > 40) clearInterval(iv);
     return s;
   }
 
-  /* ---------- 今週のまとめ ---------- */
+  /* ---------- 今週のまとめ（数字がぱっと目に入るタイル表示） ---------- */
   function weekSummaryHtml(rec) {
     var ws = weekStartIso(todayIso());
     var runSum = 0, snackSum = 0;
@@ -26372,19 +26413,32 @@ if (btBasicsFillIdeals() || ++tries > 40) clearInterval(iv);
       var d = rec.days[addDays(ws, i)];
       if (d) { runSum += Number(d.run) || 0; snackSum += Number(d.snack) || 0; }
     }
-    var lines = [];
-    var runTxt = '今週のラン：合計 ' + round1(runSum) + ' km';
-    if (rec.goal && rec.goal.runGoalKm > 0) runTxt += '（目標 ' + round1(rec.goal.runGoalKm * 7) + ' km）';
-    lines.push(runTxt);
-    lines.push('今週の補食：' + snackSum + ' / 14 回');
-    var pts = weightPoints(rec);
-    if (rec.goal && pts.length) {
-      var lastP = pts[pts.length - 1];
-      var diff = lastP.w - goalLineAt(rec.goal, lastP.iso);
-      var word = diff >= 0.3 ? '目標ラインより上にいます' : (diff <= -0.3 ? '目標ラインより下にいます' : '目標ラインと同じくらいです');
-      lines.push('体重は ' + word + '（' + fmtMD(lastP.iso) + ' に ' + lastP.w + ' kg）');
+    function tile(label, value, unit, sub) {
+      return '<div style="background:var(--bg-panel);border:1px solid var(--border-subtle);border-radius:12px;padding:10px 6px;text-align:center;">' +
+        '<div style="font-size:0.75rem;color:var(--text-secondary);font-weight:700;">' + label + '</div>' +
+        '<div style="font-size:1.3rem;font-weight:900;line-height:1.25;margin-top:2px;">' + value + '<span style="font-size:0.8rem;font-weight:700;"> ' + unit + '</span></div>' +
+        (sub ? '<div style="font-size:0.72rem;color:var(--text-secondary);margin-top:2px;">' + sub + '</div>' : '') +
+        '</div>';
     }
-    return '<div style="font-size:0.85rem;line-height:1.7;margin-top:10px;">' + lines.map(esc).join('<br>') + '</div>';
+    var runSub = (rec.goal && rec.goal.runGoalKm > 0) ? '目標 ' + round1(rec.goal.runGoalKm * 7) + ' km' : '';
+    var pts = weightPoints(rec);
+    var wVal = '—', wUnit = '', wSub = 'まだ記録なし';
+    if (pts.length) {
+      var lastP = pts[pts.length - 1];
+      wVal = lastP.w; wUnit = 'kg';
+      wSub = fmtMD(lastP.iso) + ' の記録';
+      if (rec.goal) {
+        var diff = lastP.w - goalLineAt(rec.goal, lastP.iso);
+        wSub = diff >= 0.3 ? 'ラインより上' : (diff <= -0.3 ? 'ラインより下' : 'ラインと同じくらい');
+      }
+    }
+    return '<div style="margin-top:14px;">' +
+      '<div style="font-size:0.92rem;font-weight:900;margin-bottom:8px;">📊 今週のまとめ</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">' +
+      tile('🏃 ラン', round1(runSum), 'km', esc(runSub)) +
+      tile('🍙 補食', snackSum, '/ 14回', '') +
+      tile('⚖️ 体重', wVal, wUnit, esc(wSub)) +
+      '</div></div>';
   }
 
   /* ---------- 目標フォーム ---------- */
@@ -26433,53 +26487,70 @@ if (btBasicsFillIdeals() || ++tries > 40) clearInterval(iv);
     var t = dayEntry(JSON.parse(JSON.stringify(rec)), today); // 表示用コピー（保存しない）
     var h = '';
     if (name) h += '<div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:6px;">' + esc(name) + ' の記録</div>';
-    h += '<div style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:8px;">体重・ラン・補食を、タップだけで記録できます。</div>';
 
-    if (!rec.goal || goalEditing) {
-      if (!rec.goal) h += '<div style="font-size:0.85rem;line-height:1.6;">まず目標を決めると、体重グラフに「目標ライン」が出ます。</div>';
-      h += goalFormHtml(rec);
-    } else {
+    /* 1) 今日の記録（項目ごとに色分けした大きなタップ領域） */
+    var C_RUN = 'var(--accent-secondary)', C_SNACK = 'var(--accent-highlight)', C_PRO = 'var(--accent-primary)', C_W = '#c084fc';
+    var tile = function (color, tint, icon, label, inner) {
+      return '<div style="display:flex;gap:10px;align-items:flex-start;background:' + tint + ';border:1px solid var(--border-subtle);border-left:4px solid ' + color + ';border-radius:12px;padding:10px;margin-top:8px;">' +
+        '<span style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:' + color + ';font-size:1.15rem;">' + icon + '</span>' +
+        '<div style="flex:1;min-width:0;"><div style="font-size:0.88rem;font-weight:800;margin-bottom:6px;">' + label + '</div>' + inner + '</div></div>';
+    };
+    var stepBtn = function (delta, mark) {
+      return '<button type="button" onclick="btBodyRunStep(' + delta + ')" style="width:52px;height:52px;border-radius:14px;border:2px solid ' + C_RUN + ';background:transparent;color:' + C_RUN + ';font-size:1.4rem;font-weight:900;cursor:pointer;flex:none;">' + mark + '</button>';
+    };
+    var runInner = '<div style="display:flex;align-items:center;gap:10px;">' + stepBtn(-0.5, '−') +
+      '<span style="flex:1;text-align:center;font-size:1.35rem;font-weight:900;">' + round1(Number(t.run) || 0) + '<span style="font-size:0.85rem;font-weight:700;"> km</span></span>' +
+      stepBtn(0.5, '＋') + '</div>';
+    var snackBtn = function (n) {
+      var on = (Number(t.snack) || 0) >= n;
+      return '<button type="button" onclick="btBodySnackTap(' + n + ')" aria-label="補食' + n + '回目" style="width:52px;height:52px;border-radius:50%;border:2px solid ' + C_SNACK + ';font-size:1.1rem;font-weight:900;cursor:pointer;' +
+        (on ? 'background:' + C_SNACK + ';color:#020617;' : 'background:transparent;color:var(--text-secondary);') + '">' + (on ? '✓' : '○') + '</button>';
+    };
+    var snackInner = '<div style="display:flex;align-items:center;gap:10px;">' + snackBtn(1) + snackBtn(2) +
+      '<span style="font-size:0.8rem;color:var(--text-secondary);">食べたらタップ（1日2回まで）</span></div>';
+    var proInner = '<button type="button" onclick="btBodyProteinToggle()" style="width:100%;min-height:52px;padding:6px 18px;border-radius:999px;border:2px solid ' + C_PRO + ';font-size:0.95rem;font-weight:900;cursor:pointer;' +
+      (t.protein ? 'background:' + C_PRO + ';color:#020617;' : 'background:transparent;color:var(--text-secondary);') + '">' +
+      (t.protein ? '飲んだ ✓' : '飲んでない') + '</button>';
+    var wVal = pendingWeight !== null ? pendingWeight : (typeof t.weight === 'number' ? t.weight : '');
+    var wInner = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+      '<input type="number" id="btBodyWeightInput" step="0.1" min="20" max="200" placeholder="kg" value="' + esc(wVal) + '" oninput="btBodyWeightPending(this.value)" style="width:110px;padding:12px;border-radius:10px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:0.95rem;box-sizing:border-box;">' +
+      '<button type="button" class="btn" style="min-height:48px;font-size:0.85rem;padding:6px 14px;" onclick="btBodyWeightSave()">記録する</button>' +
+      '<span style="font-size:0.78rem;color:var(--text-secondary);">週に1回くらい</span></div>';
+    h += '<div style="background:var(--bg-panel);border:1px solid var(--border-subtle);border-radius:14px;padding:12px;">';
+    h += '<div style="font-size:0.92rem;font-weight:900;">📅 今日の記録（' + fmtMD(today) + '）</div>';
+    h += tile(C_RUN, 'rgba(6,182,212,0.10)', '🏃', 'ラン', runInner);
+    h += tile(C_SNACK, 'rgba(251,191,36,0.10)', '🍙', '補食', snackInner);
+    h += tile(C_PRO, 'rgba(16,185,129,0.10)', '🥤', 'プロテイン', proInner);
+    h += tile(C_W, 'rgba(192,132,252,0.10)', '⚖️', '体重', wInner);
+    h += '</div>';
+
+    /* 2) 今週のまとめ */
+    h += weekSummaryHtml(rec);
+
+    /* 3) 体重グラフ */
+    h += '<div style="margin-top:14px;background:var(--bg-panel);border:1px solid var(--border-subtle);border-radius:14px;padding:12px;">' +
+      '<div style="font-size:0.92rem;font-weight:900;">⚖️ 体重のグラフ</div>' + graphHtml(rec) + '</div>';
+
+    /* 4) 目標（毎日は触らないので、いちばん下。未設定のときは折りたたみ） */
+    if (rec.goal && !goalEditing) {
       var g = rec.goal;
-      h += '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-        '<div style="font-size:0.85rem;line-height:1.6;flex:1;">目標：' +
+      h += '<div style="margin-top:14px;background:var(--bg-panel);border:1px solid var(--border-subtle);border-radius:14px;padding:12px;">' +
+        '<div style="font-size:0.92rem;font-weight:900;margin-bottom:6px;">🎯 目標</div>' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+        '<div style="font-size:0.85rem;line-height:1.6;flex:1;">' +
         (g.type === 'keep' ? '今の体重をキープ' : esc(g.startWeight) + ' kg → ' + esc(g.targetWeight) + ' kg') +
         '（' + esc(fmtMD(g.deadline)) + 'まで）' +
         (g.runGoalKm > 0 ? '／ラン 1日 ' + esc(g.runGoalKm) + ' km' : '') +
         '</div>' +
-        '<button type="button" class="btn" style="min-height:44px;font-size:0.82rem;padding:4px 12px;" onclick="btBodyGoalEdit()">目標を直す</button></div>';
+        '<button type="button" class="btn" style="min-height:44px;font-size:0.82rem;padding:4px 12px;" onclick="btBodyGoalEdit()">目標を直す</button></div></div>';
+    } else if (!rec.goal && !goalEditing) {
+      h += '<details ' + (goalFormOpen ? 'open ' : '') + 'ontoggle="btBodyGoalDetailsToggle(this.open)" style="margin-top:14px;background:var(--bg-panel);border:1px solid var(--border-subtle);border-radius:14px;padding:12px;">' +
+        '<summary style="font-size:0.92rem;font-weight:900;cursor:pointer;">🎯 目標を決める</summary>' +
+        '<div style="font-size:0.85rem;line-height:1.6;margin-top:8px;">目標を決めると、体重グラフに「目標ライン」が出ます。</div>' +
+        goalFormHtml(rec) + '</details>';
+    } else {
+      h += '<div style="margin-top:14px;"><div style="font-size:0.92rem;font-weight:900;margin-bottom:2px;">🎯 目標</div>' + goalFormHtml(rec) + '</div>';
     }
-
-    /* 今日のカード */
-    var snackBtn = function (n) {
-      var on = (Number(t.snack) || 0) >= n;
-      return '<button type="button" onclick="btBodySnackTap(' + n + ')" aria-label="補食' + n + '回目" style="width:48px;height:48px;border-radius:50%;border:2px solid var(--accent-primary);font-size:1.05rem;cursor:pointer;' +
-        (on ? 'background:var(--accent-primary);color:#020617;' : 'background:transparent;color:var(--text-secondary);') + '">' + (on ? '✓' : '○') + '</button>';
-    };
-    var rowStyle = 'display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--border-subtle);';
-    var labStyle = 'font-size:0.88rem;font-weight:700;width:64px;flex:none;';
-    var stepBtn = 'width:48px;height:48px;border-radius:12px;border:1px solid var(--border-subtle);background:var(--bg-panel);color:var(--text-primary);font-size:1.2rem;font-weight:800;cursor:pointer;flex:none;';
-    h += '<div style="margin-top:12px;background:var(--bg-panel);border:1px solid var(--border-subtle);border-radius:10px;padding:10px 12px;">';
-    h += '<div style="font-size:0.88rem;font-weight:800;">今日（' + fmtMD(today) + '）</div>';
-    h += '<div style="' + rowStyle + '"><span style="' + labStyle + '">ラン</span>' +
-      '<button type="button" style="' + stepBtn + '" onclick="btBodyRunStep(-0.5)">−</button>' +
-      '<span style="font-size:1rem;font-weight:800;min-width:76px;text-align:center;">' + round1(Number(t.run) || 0) + ' km</span>' +
-      '<button type="button" style="' + stepBtn + '" onclick="btBodyRunStep(0.5)">＋</button></div>';
-    h += '<div style="' + rowStyle + '"><span style="' + labStyle + '">補食</span>' + snackBtn(1) + snackBtn(2) +
-      '<span style="font-size:0.8rem;color:var(--text-secondary);">食べたらタップ（1日2回まで）</span></div>';
-    h += '<div style="' + rowStyle + '"><span style="' + labStyle + '">プロテイン</span>' +
-      '<button type="button" onclick="btBodyProteinToggle()" style="min-height:48px;padding:6px 18px;border-radius:999px;border:2px solid var(--accent-primary);font-size:0.9rem;font-weight:800;cursor:pointer;' +
-      (t.protein ? 'background:var(--accent-primary);color:#020617;' : 'background:transparent;color:var(--text-secondary);') + '">' +
-      (t.protein ? '飲んだ ✓' : '飲んでない') + '</button></div>';
-    var wVal = pendingWeight !== null ? pendingWeight : (typeof t.weight === 'number' ? t.weight : '');
-    h += '<div style="' + rowStyle + '"><span style="' + labStyle + '">体重</span>' +
-      '<input type="number" id="btBodyWeightInput" step="0.1" min="20" max="200" placeholder="kg" value="' + esc(wVal) + '" oninput="btBodyWeightPending(this.value)" style="width:110px;padding:10px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:0.95rem;box-sizing:border-box;">' +
-      '<button type="button" class="btn" style="min-height:48px;font-size:0.85rem;padding:6px 14px;" onclick="btBodyWeightSave()">記録する</button>' +
-      '<span style="font-size:0.78rem;color:var(--text-secondary);">週に1回くらい</span></div>';
-    h += '</div>';
-
-    /* グラフ＋今週のまとめ */
-    h += graphHtml(rec);
-    h += weekSummaryHtml(rec);
     box.innerHTML = h;
   };
 
@@ -26529,6 +26600,7 @@ if (btBasicsFillIdeals() || ++tries > 40) clearInterval(iv);
     window.btBodyLogRender();
   };
   window.btBodyGoalEdit = function () { goalEditing = true; window.btBodyLogRender(); };
+  window.btBodyGoalDetailsToggle = function (open) { goalFormOpen = !!open; };
   window.btBodyGoalCancel = function () { goalEditing = false; window.btBodyLogRender(); };
   window.btBodyGoalTypeChange = function () {
     var sel = document.getElementById('btGoalType');
@@ -26554,12 +26626,14 @@ if (btBasicsFillIdeals() || ++tries > 40) clearInterval(iv);
       rec.goal = { type: type, startWeight: round1(start), targetWeight: round1(target), startDate: keepStart, deadline: deadline, runGoalKm: round1(runGoal) };
     });
     goalEditing = false;
+    goalFormOpen = false;
     window.btBodyLogRender();
   };
   window.btBodyGoalDelete = function () {
     if (!window.confirm('目標を消しますか？（記録は残ります）')) return;
     mutate(function (rec) { rec.goal = null; });
     goalEditing = false;
+    goalFormOpen = false;
     window.btBodyLogRender();
   };
 
@@ -26568,6 +26642,25 @@ if (btBasicsFillIdeals() || ++tries > 40) clearInterval(iv);
   } else {
     window.btBodyLogRender();
   }
+})();
+</script>
+
+<script id="badtore-progress-organize">
+/* =========================================================================
+   進捗タブ整理：実績バッジの開閉
+   - 普段あまり開かないバッジは閉じた状態から始める
+   - 開閉状態はメモリ上のみ（localStorage には何も書かない）
+   ========================================================================= */
+(function () {
+  'use strict';
+  var badgeOpen = false;
+  window.btProgToggleBadge = function () {
+    badgeOpen = !badgeOpen;
+    var body = document.getElementById('btBadgeBody');
+    var btn = document.getElementById('btBadgeToggleBtn');
+    if (body) body.style.display = badgeOpen ? '' : 'none';
+    if (btn) btn.textContent = badgeOpen ? 'とじる' : 'ひらく';
+  };
 })();
 </script>
 
